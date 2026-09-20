@@ -26,13 +26,12 @@ using System.Threading.Tasks;
 //     Public + visible, so this harness always supplies a private, hidden config.
 //     The SDK defines Private as invite-only; whether -joinlocal bypasses that policy is
 //     intentionally retained as a live P7 smoke requirement in TESTING.md.
-//   • Second client: launch sbox.exe with -joinlocal +instanceid N → boots a REAL game
-//     client in ~80 seconds that auto-joins the local session. Launch settings mirror
-//     the editor's built-in "Join via new instance" action. The exe is NEVER hardcoded:
-//     the editor IS
-//     sbox-dev.exe in the install folder, so Path.GetDirectoryName(Environment.ProcessPath)
-//     finds sbox.exe next to it; fallback = the same Steam libraryfolders.vdf scan the
-//     MCP server's log locator uses (sbox-mcp-server/src/tools/diagnostics.ts).
+//   • Second client: Editor.LocalInstances.Spawn() — the engine's OWN "Join via new
+//     instance" launcher (editor build 2026-09-04+; it also backs the native
+//     network_spawn_instance tool). It starts sbox.exe -joinlocal +net_local_port P
+//     +instanceid N, honours the local-instance editor preferences, and returns the PID
+//     → a REAL game client boots in ~80 seconds and auto-joins the local session. We
+//     call it rather than copy it, so launch arguments can never drift from the engine's.
 //   • Success signal, host-side: Sandbox.Connection.All.Count goes 1 → N+1
 //     (verified 1→2; the guest joined with the Steam guest account name).
 //   • Local transport is Sandbox.Network.TcpChannel — killing a client mid-connection
@@ -137,6 +136,15 @@ internal static class MultiplayerTestRunner
 		try
 		{
 			using var proc = System.Diagnostics.Process.GetProcessById( c.Pid );
+
+			// We track a bare PID, not a process handle, so the OS may have recycled it
+			// if the exit watcher missed the exit. Never kill anything but a game client.
+			if ( !string.Equals( proc.ProcessName, "sbox", StringComparison.OrdinalIgnoreCase ) )
+			{
+				MarkExited( c );
+				return new ClientStopResult { Client = c, Note = $"pid now belongs to '{proc.ProcessName}', not a game client; left alone", Alive = false };
+			}
+
 			proc.Kill( entireProcessTree: true );
 			bool exited = proc.WaitForExit( 2000 );
 			if ( exited )
@@ -201,17 +209,6 @@ internal static class MultiplayerTestRunner
 		}
 
 		return strays;
-	}
-
-	internal static void AddUserCommandLineArgs( System.Diagnostics.ProcessStartInfo startInfo, string argumentString )
-	{
-		if ( string.IsNullOrWhiteSpace( argumentString ) )
-			return;
-
-		var args = argumentString.Split( ' ',
-			StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries );
-		foreach ( var arg in args )
-			startInfo.ArgumentList.Add( arg );
 	}
 
 	internal static string BeginJoinWait( int expected, int waitSeconds )
@@ -294,66 +291,6 @@ internal static class MultiplayerTestRunner
 			EndJoinWait( "timeout", $"join-wait error: {ex.Message}" );
 		}
 	}
-
-	/// <summary>
-	/// Resolve the sbox.exe game client without hardcoding an install path.
-	/// 1) Next to the running editor process (the editor IS sbox-dev.exe in the install dir).
-	/// 2) Steam library scan: parse steamapps/libraryfolders.vdf in the default Steam roots,
-	///    then check steamapps/common/sbox/sbox.exe in each library (same discovery the MCP
-	///    server's log locator uses).
-	/// </summary>
-	internal static string ResolveSboxExe( out string how )
-	{
-		how = null;
-		try
-		{
-			var dir = System.IO.Path.GetDirectoryName( System.Environment.ProcessPath );
-			if ( !string.IsNullOrEmpty( dir ) )
-			{
-				var exe = System.IO.Path.Combine( dir, "sbox.exe" );
-				if ( System.IO.File.Exists( exe ) )
-				{
-					how = "next to the running editor process";
-					return exe;
-				}
-			}
-		}
-		catch { }
-
-		try
-		{
-			var roots = new[]
-			{
-				@"C:\Program Files (x86)\Steam",
-				@"C:\Program Files\Steam",
-			};
-			var libs = new List<string>();
-			foreach ( var root in roots )
-			{
-				var vdf = System.IO.Path.Combine( root, "steamapps", "libraryfolders.vdf" );
-				if ( !System.IO.File.Exists( vdf ) ) continue;
-				libs.Add( root );
-				var txt = System.IO.File.ReadAllText( vdf );
-				foreach ( System.Text.RegularExpressions.Match m in
-					System.Text.RegularExpressions.Regex.Matches( txt, "\"path\"\\s+\"([^\"]+)\"" ) )
-				{
-					libs.Add( m.Groups[1].Value.Replace( "\\\\", "\\" ) );
-				}
-			}
-			foreach ( var lib in libs )
-			{
-				var exe = System.IO.Path.Combine( lib, "steamapps", "common", "sbox", "sbox.exe" );
-				if ( System.IO.File.Exists( exe ) )
-				{
-					how = "Steam library scan (libraryfolders.vdf)";
-					return exe;
-				}
-			}
-		}
-		catch { }
-
-		return null;
-	}
 }
 
 /// <summary>
@@ -370,9 +307,8 @@ internal static class MultiplayerTestRunner
 ///                        frame-loop job that polls Connection.All.Count until it reaches
 ///                        expectedConnections or times out — poll multiplayer_test_status.
 ///                        0 = return right after spawning.
-/// Returns { hosting, isHost, lobbyCreated, maxPlayers, spawned:[pids], sboxExe,
-///           resolvedVia, baselineConnections, expectedConnections, jobId?, note }
-/// immediately.
+/// Returns { hosting, isHost, lobbyCreated, maxPlayers, spawned:[pids], spawnErrors?,
+///           baselineConnections, expectedConnections, jobId?, note } immediately.
 /// </summary>
 public class StartMultiplayerTestHandler : IBridgeHandler
 {
@@ -397,13 +333,7 @@ public class StartMultiplayerTestHandler : IBridgeHandler
 		if ( aliveAlready > 0 )
 			return Task.FromResult<object>( new { error = $"a multiplayer test is already running with {aliveAlready} tracked client(s). stop_multiplayer_test first; overlapping starts cannot attribute joins reliably." } );
 
-		// 1) Resolve sbox.exe before creating any network state — never hardcoded
-		//    (editor dir first, then Steam libraries).
-		var exe = MultiplayerTestRunner.ResolveSboxExe( out var how );
-		if ( exe == null )
-			return Task.FromResult<object>( new { error = "could not find sbox.exe — looked next to the running editor process, then in every Steam library from libraryfolders.vdf. Is this a non-Steam install? No lobby was created." } );
-
-		// 2) Host if nobody is. Play mode does NOT host by default: Networking.IsActive
+		// 1) Host if nobody is. Play mode does NOT host by default: Networking.IsActive
 		//    stays false until someone calls CreateLobby (proven live 2026-07-13).
 		bool lobbyCreated = false;
 		bool wasActive = false;
@@ -455,46 +385,16 @@ public class StartMultiplayerTestHandler : IBridgeHandler
 			try { baselineConnections = System.Math.Max( 1, Connection.All.Count ); } catch { }
 		}
 
-		// 3) Spawn N REAL game clients that auto-join the local session (editor is
-		//    unsandboxed — Process.Start is fine here).
+		// 2) Spawn N REAL game clients that auto-join the local session, through the
+		//    engine's own launcher. A failed launch throws (e.g. sbox.exe missing) and
+		//    lands in spawnErrors; if nothing spawned, the lobby rollback below runs.
 		var spawned = new List<int>();
 		var spawnErrors = new List<string>();
 		for ( int i = 0; i < clients; i++ )
 		{
 			try
 			{
-				var psi = new System.Diagnostics.ProcessStartInfo
-				{
-					FileName = exe,
-					WorkingDirectory = System.Environment.CurrentDirectory,
-					CreateNoWindow = true,
-					RedirectStandardOutput = true,
-					RedirectStandardError = true,
-					UseShellExecute = false,
-				};
-
-				// Match the engine's built-in "Join via new instance" launcher. Each
-				// client needs a distinct local instance id, and the editor preferences
-				// control whether local clients use the smaller windowed launch mode.
-				int instanceCount = System.Diagnostics.Process.GetProcessesByName( "sbox" ).Length;
-				psi.ArgumentList.Add( "-joinlocal" );
-				psi.ArgumentList.Add( "+instanceid" );
-				psi.ArgumentList.Add( (instanceCount + 1).ToString() );
-				if ( EditorPreferences.WindowedLocalInstances )
-				{
-					psi.ArgumentList.Add( "-sw" );
-					psi.ArgumentList.Add( "-720" );
-				}
-				MultiplayerTestRunner.AddUserCommandLineArgs( psi, EditorPreferences.NewInstanceCommandLineArgs );
-
-				var proc = System.Diagnostics.Process.Start( psi );
-				if ( proc == null )
-				{
-					spawnErrors.Add( $"client {i}: Process.Start returned null" );
-					continue;
-				}
-				int pid = proc.Id;
-				proc.Dispose();
+				int pid = Editor.LocalInstances.Spawn();
 				MultiplayerTestRunner.Track( new MultiplayerTestRunner.ClientProc
 				{
 					Pid = pid,
@@ -552,8 +452,6 @@ public class StartMultiplayerTestHandler : IBridgeHandler
 			maxPlayers = liveMaxPlayers,
 			spawned = spawned.ToArray(),
 			spawnErrors = spawnErrors.Count > 0 ? spawnErrors.ToArray() : null,
-			sboxExe = exe,
-			resolvedVia = how,
 			baselineConnections,
 			expectedConnections = expected,
 			jobId,
