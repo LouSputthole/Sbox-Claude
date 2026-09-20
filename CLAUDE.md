@@ -169,9 +169,14 @@ Asset Library GUI (Org sboxskinsgg, **IncludeSourceFiles=true** — false ships 
   controllers may ignore WishVelocity — teleport + aim + action instead.
 - Port 7269 bind can silently fail on a stale HTTP.sys registration (log shows
   `[MCP] Couldn't start`) — restart the editor after the holding process dies.
-- **Engine-watch** (build when they ship): loopback multi-instance socket (multiplayer test
-  harness — merged upstream 2026-07-02, not shipped), `MovieRecorder` record-to-clip,
-  offline lipsync/viseme API. Tracked in `docs/TOOL_BACKLOG.md`.
+- **Local multi-instance SHIPPED in the engine (2026-09-04)**: `Editor.LocalInstances.Spawn()`
+  / `MigrateHostAsync()` plus a native `network` toolset (`network_status`,
+  `network_start_hosting`, `network_spawn_instance`, `network_disconnect`,
+  `network_migrate_to_new_instance`). Our `start_multiplayer_test` calls `Spawn()` and adds
+  what the engine doesn't: private/hidden lobby, tracked-PID cleanup, join-wait job, RAM and
+  overlap guardrails. Never reuse a `network_*` name (collision = silent tool loss).
+- **Engine-watch** (build when they ship): `MovieRecorder` record-to-clip, offline
+  lipsync/viseme API. Tracked in `docs/TOOL_BACKLOG.md`.
 
 ### Legacy IPC (compatibility fallback retained)
 - File IPC = `req_<id>.json`/`res_<id>.json` in `%TEMP%/sbox-bridge-ipc/`, UTF-8 **without

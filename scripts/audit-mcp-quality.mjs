@@ -50,9 +50,12 @@ const BUILTIN_TOOLS = new Set([
   "get_selection", "list_scenes", "redo", "remove_component", "save_scene", "scene_trace",
   "scene_tree", "set_component", "set_editor_camera", "set_game_object", "set_selection",
   "spawn_model", "spawn_models", "undo",
+  // network (engine 2026-09-04, read from addons/tools/Code/Mcp/Network.cs — not a live sweep)
+  "network_disconnect", "network_migrate_to_new_instance", "network_spawn_instance",
+  "network_start_hosting", "network_status",
 ]);
 const BUILTIN_TOOLSETS = new Set([
-  "asset", "component", "editor", "log", "package", "play", "scene",
+  "asset", "component", "editor", "log", "network", "package", "play", "scene",
 ]);
 
 // Tools we deliberately DON'T ship natively (must match emit-mcp-wrappers.mjs).
