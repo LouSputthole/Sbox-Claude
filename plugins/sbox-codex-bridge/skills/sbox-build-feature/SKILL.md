@@ -7,40 +7,65 @@ description: Use when building, modifying, or polishing any feature in an s&box 
 
 ## Codex MCP tool mapping
 
-The plugin registers the enabled-by-default `sbox` server and the optional, disabled-by-default `sbox-lifeline` server. Codex exposes native-server wrappers such as `mcp__sbox__search_tools`, `mcp__sbox__call_tool`, and `mcp__sbox__call_tools`. Bridge names such as `get_bridge_status`, `describe_type`, and `capture_view` are arguments passed through `call_tool`; they are not assumed to be standalone host tools. If Codex exposes a slightly different normalized tool name, trust the current tool inventory.
+The plugin registers the enabled-by-default `sbox` server and the optional, disabled-by-default `sbox-lifeline` server. It runs s&box's sbox-cli, so Codex exposes its entry points such as `mcp__sbox__search_tools`, `mcp__sbox__call_tool`, and `mcp__sbox__call_tools`. Bridge names such as `get_bridge_status`, `describe_type`, and `capture_view` are arguments passed through `call_tool`; they are not assumed to be standalone host tools. If Codex exposes a slightly different normalized tool name, trust the current tool inventory.
 
 Use this workflow for every non-trivial player or scene change. Pair it with
 `$sbox-api`: that skill teaches the s&box C# model; this one drives the editor,
 compiles, runs, and verifies the result. Live reflection through `describe_type`,
 `search_types`, and `get_method_signature` is authoritative for the installed SDK.
 
-**Invocation (v2, native MCP):** find plain bridge tool names with
-`search_tools`, run them with `call_tool`, batch fixed sequences with `call_tools`,
-and browse groups with `list_toolsets` / `describe_toolset`. The native server also
-provides `spawn_model`, `list_scenes`, `save_scene`, `undo`, `redo`, and
-`remove_component` directly.
+**Invocation (v3, sbox-cli):** the `sbox` server is s&box's own MCP bridge. Its
+`tools/list` holds 8 entry points (`search_tools`, `list_toolsets`,
+`describe_toolset`, `call_tool`, `call_tools`, `editor_status`,
+`instance_status`, `read_console`); every other tool is found with `search_tools`
+and run with `call_tool {name, arguments}` — batch fixed sequences with `call_tools`.
+Use the returned input schema; don't guess arguments.
+
+**Two layers — use the right one:**
+- **Native (Facepunch) tools** for basic editing — they record editor undo:
+  `scene_tree`, `find_game_objects`, `get_game_object`, `create_game_object`,
+  `set_game_object`, `delete_game_object`, `add_component`, `set_component`,
+  `get_component_type`, `spawn_model`, `scene_trace`, `asset_search`, `asset_info`,
+  `asset_compile`, `play_start`/`play_stop`, `console_command`, `read_console`,
+  `compile_status`, `perf_overview`, `network_status`, `find_packages`/`install_package`,
+  `camera_screenshot`/`editor_camera_screenshot`, plus the `ui_*`, `hammer_*` and
+  `animgraph_*` toolsets. Conventions: vectors/angles are `"x,y,z"` strings, objects
+  by GUID, assets by relative path.
+- **Bridge tools** for what only the bridge does: the compile-verified `create_*`
+  scaffolds, lints/validators (`scene_validate`, `networking_lint`, `razor_lint`,
+  `sandbox_lint`, `find_broken_references`, `validate_project`,
+  `inspect_networked_object`, `save_inspect`), `checkpoint_scene` /
+  `restore_checkpoint`, batch ops with `dryRun`, prefab round-trips, terrain/forest/cave
+  builders, framed screenshots (`capture_view`, `screenshot_from`, `screenshot_orbit`,
+  `capture_camera_set`, `capture_topdown`), `playtest` / `drive_player` /
+  `simulate_input`, `start_multiplayer_test`, movie recording, `describe_type` /
+  `search_types`, `invoke_button` / `invoke_method`, `trigger_hotload`,
+  `restart_editor`.
 
 ## Hard rule: see every visual feature before calling it done
 
-`take_screenshot` renders the main camera. It may not face the changed object. Use
+Native `camera_screenshot` renders the main camera. It may not face the changed object. Use
 `capture_view id=<objectId>` (historical alias: `screenshot_from`) to auto-frame an
 object, `capture_view position=... lookAt=...` for a free camera, or
-`screenshot_orbit id=<objectId>` for several angles. These native wrappers return
-PNG images inline. Inspect the image; do not infer visual correctness from code.
+`screenshot_orbit id=<objectId>` for several angles. They return PNG images inline. Inspect the image; do not infer visual correctness from code.
 
 ## The six-step workflow
 
-### 1. Confirm the bridge is alive
+### 1. Confirm the editor and the bridge are alive
 
 ```
-get_bridge_status
+editor_status
+search_tools   query="bridge"
 ```
 
-If it does not answer, confirm s&box is running and **Editor → Preferences → MCP
-Server** is enabled at `http://127.0.0.1:7269/mcp`. A log line saying the server
-could not start on port 7269 usually means a stale editor process still owns the
-HTTP registration; restart after that process exits. Do not continue until the
-server responds.
+`editor_status` gives the project, active scene, play state and compile state.
+If it does not answer, confirm s&box is running with the project open and
+**Project Settings → AI → Enable MCP Communication** on, then restart the `sbox`
+MCP server. Native tools answering but no `bridge_*` tools = the s&box Codex Bridge
+library is missing from `Libraries/` or the project's code failed to compile — check
+the lifeline's `get_bridge_status` / `get_compile_errors`. ONE library failing to
+compile stops s&box loading ALL of the project's code until the editor restarts.
+Do not continue until both layers respond.
 
 ### 2. Design non-trivial behavior before coding
 
@@ -72,14 +97,15 @@ win on exact signatures.
 
 ```
 trigger_hotload
-compile_status
+editor_status      (poll until IsCompiling is false, then read LastCompileSucceeded)
+compile_status     (errors and warnings with file and line)
 ```
 
-If an externally edited project `.cs` file did not compile, `start_play` forces a
-project compile; inspect the status, then `stop_play` before more scene mutation.
+If an externally edited project `.cs` file did not compile, `play_start` forces a
+project compile; inspect the status, then `play_stop` before more scene mutation.
 Changes to the addon editor assembly under `Libraries/` require `restart_editor`.
 When the optional lifeline server is enabled, use its `get_compile_errors` and
-`read_log` tools when the native editor server is unavailable. Ignore old failure lines unless their timestamps and paths
+`read_log` tools when the `sbox` server is unavailable. Ignore old failure lines unless their timestamps and paths
 match the current change.
 
 ### 6. Capture, inspect, and iterate
@@ -98,7 +124,7 @@ after the returned image supports that claim.
 
 Play-mode tools prove behavior as well as layout:
 
-- `take_screenshot` shows the live main-camera view, including screen-space UI.
+- Native `camera_screenshot` shows the live main-camera view, including screen-space UI.
 - `capture_view` can render the active scene from the main camera or a temporary
   viewpoint. Temporary-camera captures include world-space UI but not fullscreen
   screen-space panels, so use both capture paths when UI matters.
@@ -112,7 +138,7 @@ Play-mode tools prove behavior as well as layout:
   as a gameplay failure.
 
 Runtime object IDs can differ from edit-scene IDs. Rediscover the target with
-`get_scene_hierarchy` or `find_objects` after entering play mode, then use that
+`scene_tree` or `find_game_objects` after entering play mode, then use that
 runtime ID for runtime tools.
 
 ## Coordinate multi-agent work around one editor

@@ -26,7 +26,7 @@ const DISPLAY = 's&box Codex Bridge';
 const cm = JSON.parse(readFileSync(join(SRC, '.claude-plugin', 'plugin.json'), 'utf8'));
 const ver = cm.version;
 const codexTag = `codex-v${ver}`;
-const codexReleaseDate = `2026-07-24`;
+const codexReleaseDate = `2026-12-05`;
 const codexArchiveUrl = `https://github.com/LouSputthole/Sbox-Claude/archive/refs/tags/${codexTag}.zip`;
 
 // ---- text transform: flip client-specific tokens; protect shared/repo/addon names ----
@@ -71,7 +71,6 @@ function toCodexSkill(text) {
     .replaceAll('`sbox-api`', '`$sbox-api`')
     .replaceAll('`sbox-build-feature`', '`$sbox-build-feature`')
     .replaceAll('`sbox-scaffold-game`', '`$sbox-scaffold-game`')
-    .replaceAll('codex mcp add --transport http sbox http://127.0.0.1:7269/mcp', 'codex mcp add sbox --url http://127.0.0.1:7269/mcp')
     .replaceAll('sbox-mcp-server@2 --lifeline', `sbox-mcp-server@${ver} --lifeline`)
     .replaceAll('/sbox-setup', '$sbox-setup');
 }
@@ -80,7 +79,7 @@ function makePortableSkill(text) {
   return text
     .replace(
       /Then tail the log:\n\n```bash\n[\s\S]*?\n```/,
-      "If the native editor server is unavailable, use the `sbox-lifeline` server's `get_compile_errors` and `read_log` tools. Only use a shell fallback after locating the actual s&box install log; never assume a drive letter or Steam library path."
+      "If the editor (and so sbox-cli) is unavailable, use the `sbox-lifeline` server's `get_compile_errors` and `read_log` tools. Only use a shell fallback after locating the actual s&box install log; never assume a drive letter or Steam library path."
     )
     .replace(
       /## Project-level AGENTS\.md\n\nIf the project you're working on has its own `AGENTS\.md`, \*\*read it first\*\*\.[^\n]*/,
@@ -185,7 +184,7 @@ function isBinaryAsset(relPath) {
 
 function addCodexMcpMap(skillName, text) {
   if (!['sbox-api', 'sbox-build-feature', 'sbox-cookbook', 'sbox-game-dev', 'sbox-scaffold-game', 'sbox-setup'].includes(skillName)) return text;
-  const block = `\n## Codex MCP tool mapping\n\nThe plugin registers the enabled-by-default \`sbox\` server and the optional, disabled-by-default \`sbox-lifeline\` server. Codex exposes native-server wrappers such as \`mcp__sbox__search_tools\`, \`mcp__sbox__call_tool\`, and \`mcp__sbox__call_tools\`. Bridge names such as \`get_bridge_status\`, \`describe_type\`, and \`capture_view\` are arguments passed through \`call_tool\`; they are not assumed to be standalone host tools. If Codex exposes a slightly different normalized tool name, trust the current tool inventory.\n`;
+  const block = `\n## Codex MCP tool mapping\n\nThe plugin registers the enabled-by-default \`sbox\` server and the optional, disabled-by-default \`sbox-lifeline\` server. It runs s&box's sbox-cli, so Codex exposes its entry points such as \`mcp__sbox__search_tools\`, \`mcp__sbox__call_tool\`, and \`mcp__sbox__call_tools\`. Bridge names such as \`get_bridge_status\`, \`describe_type\`, and \`capture_view\` are arguments passed through \`call_tool\`; they are not assumed to be standalone host tools. If Codex exposes a slightly different normalized tool name, trust the current tool inventory.\n`;
   return text.replace(/^(# .+\n)/m, `$1${block}`);
 }
 
@@ -268,7 +267,7 @@ for (const [skillName, [displayName, shortDescription, defaultPrompt]] of Object
 const codexManifest = {
   name: IDENT,
   version: cm.version,
-  description: 'Build s&box games with Codex through the native editor MCP bridge, an API brain, a code-grounded cookbook, and screenshot-driven workflows.',
+  description: 'Build s&box games with Codex through the official s&box sbox-cli plus 243 bridge game-building tools, an API brain, a code-grounded cookbook, and screenshot-driven workflows.',
   author: { name: 'sboxskins.gg', url: 'https://sboxskins.gg' },
   homepage: 'https://github.com/LouSputthole/Sbox-Claude/tree/main/plugins/sbox-codex-bridge',
   repository: 'https://github.com/LouSputthole/Sbox-Claude',
@@ -279,7 +278,7 @@ const codexManifest = {
   interface: {
     displayName: DISPLAY,
     shortDescription: 'Build and verify s&box games from Codex.',
-    longDescription: 'Connect Codex to the native s&box editor MCP server, write idiomatic s&box C# with a schema-grounded API brain, route through a code-grounded cookbook, scaffold playable starters, and verify runtime or visual changes through inline screenshots and lifeline diagnostics.',
+    longDescription: 'Connect Codex to the s&box editor through the official s&box sbox-cli (built-ins plus 243 bridge game-building tools), write idiomatic s&box C# with a schema-grounded API brain, route through a code-grounded cookbook, scaffold playable starters, and verify runtime or visual changes through inline screenshots and lifeline diagnostics.',
     developerName: 'sboxskins.gg',
     category: 'Developer Tools',
     capabilities: ['Interactive', 'Read', 'Write'],
@@ -294,9 +293,8 @@ const codexManifest = {
 };
 files.set(join('.codex-plugin', 'plugin.json'), JSON.stringify(codexManifest, null, 2) + '\n');
 
-// 3) .mcp.json — same MCP servers and pinned version. Codex can reach the
-// native editor immediately; keep the Node-based lifeline opt-in so installs
-// do not spawn npx or require registry access unless the user asks for it.
+// 3) .mcp.json — same MCP servers and pinned version. The sbox server is the
+// launcher that execs s&box's own sbox-cli (enabled); keep the lifeline opt-in.
 const mcp = JSON.parse(readFileSync(join(SRC, '.mcp.json'), 'utf8'));
 mcp.mcpServers.sbox.enabled = true;
 mcp.mcpServers['sbox-lifeline'].enabled = false;
@@ -347,7 +345,7 @@ First-party Codex distribution from [sboxskins.gg](https://sboxskins.gg), genera
 
 ## Included
 
-- Native s&box editor MCP at \`http://127.0.0.1:7269/mcp\`.
+- The live s&box editor through s&box's official \`sbox-cli\` (Facepunch's built-in tools plus the bridge's), via the pinned \`sbox-mcp-server@${ver} --cli\` launcher.
 - Optional \`sbox-lifeline\` diagnostics while the editor is unavailable, bundled but disabled by default.
 - The \`sbox-api\` brain and code-grounded \`sbox-cookbook\`.
 - Design, build/verify, playable-scaffold, setup, and focused game-development skills.
@@ -356,8 +354,8 @@ First-party Codex distribution from [sboxskins.gg](https://sboxskins.gg), genera
 ## Prerequisites
 
 - A current Codex release with plugin support. In Codex CLI, \`codex plugin --help\` must succeed and \`/plugins\` must open the plugin browser.
-- s&box with the \`sboxskinsgg.claudebridge\` editor library installed in the project and the native MCP server enabled.
-- Node.js 18 or newer, npm/npx, and npm registry access only if you enable the bundled \`sbox-lifeline\` diagnostics server. The native editor bridge and bundled skills do not require Node.js.
+- s&box November 2026 update or newer (it ships \`sbox-cli\`), with the \`sboxskinsgg.claudebridge\` editor library installed in the project and **Project Settings → AI → Enable MCP Communication** on.
+- Node.js 18 or newer, npm/npx, and npm registry access for the bundled launcher (and the optional \`sbox-lifeline\`). To skip Node, register \`sbox-cli\` directly (see MCP-only fallback).
 
 ## Install
 
@@ -390,7 +388,7 @@ codex plugin marketplace add <extracted-repo-folder>
 codex plugin add ${IDENT}@sboxskins
 \`\`\`
 
-Then install or update the editor addon, confirm the native MCP server is enabled, and start a **new Codex session** so the plugin's skills and native MCP server load. The optional lifeline remains disabled until you enable it.
+Then install or update the editor addon, confirm Project Settings → AI → Enable MCP Communication is on, and start a **new Codex session** from your project folder so the plugin's skills and the sbox server load. The optional lifeline remains disabled until you enable it.
 
 ## Update
 
@@ -462,8 +460,12 @@ codex mcp remove sbox-lifeline
 If you want the live editor tools without the bundled skills:
 
 \`\`\`bash
-codex mcp add sbox --url http://127.0.0.1:7269/mcp
+codex mcp add sbox -- npx -y sbox-mcp-server@${ver} --cli
+# or without Node:
+codex mcp add sbox -- "<s&box folder>/bin/managed/sbox-cli.exe" --connect
 \`\`\`
+
+Start Codex from your project folder with the editor open: sbox-cli connects to the editor that has that project open.
 
 Optionally add editor-down diagnostics; this separate lifeline command requires Node.js, npm/npx, and registry access:
 
@@ -474,7 +476,7 @@ codex mcp add sbox-lifeline -- npx -y sbox-mcp-server@${ver} --lifeline
 ## Editor addon (required)
 
 1. In the s&box editor open **Editor → Library Manager** (this is *not* the Asset Browser — the bridge is a **Library**), search for **\`sboxskinsgg.claudebridge\`**, and install it *into your project*. It lands in \`<your-project>/Libraries/\`.
-2. In **Editor → Preferences → MCP Server**, confirm the native server is enabled on port 7269. The legacy Claude Bridge dock is optional on v2 and does not need to remain open.
+2. In **Project Settings → AI**, confirm **Enable MCP Communication** is on (default). Never install the bridge in s&box's global \`addons/\` folder: an old copy there hangs the editor at startup.
 3. Start a new Codex session and ask: **"Use $sbox-setup to check the bridge and orient me."**
 
 ## Verify
@@ -501,10 +503,17 @@ files.set('CHANGELOG.md', `# Changelog
 
 ## [${ver}] - ${codexReleaseDate}
 
+Rebuilt on s&box's official \`sbox-cli\` (the editor's port-7269 HTTP server was removed in s&box's November 2026 update).
+
+- The \`sbox\` server is now \`sbox-mcp-server@${ver} --cli\`, which finds and runs s&box's \`sbox-cli\`; Facepunch's built-ins and the bridge's tools arrive on one connection.
+- 30 bridge tools that s&box's built-ins now cover were retired (see the main repository's docs/V3-MIGRATION.md); skills rewritten for the two layers.
+
+## [2.2.0] - 2026-07-24
+
 First public Codex distribution of the s&box Bridge product family.
 
 - Added the GitHub-backed \`sboxskins\` Codex marketplace and \`${IDENT}\` plugin.
-- Bundled the enabled native s&box MCP endpoint and the pinned, opt-in \`sbox-mcp-server@${ver}\` lifeline.
+- Bundled the enabled native s&box MCP endpoint and the pinned, opt-in lifeline.
 - Bundled the API brain, code-grounded cookbook, setup, design, build/verify, scaffold, and focused game-development skills.
 - Added reproducible generation, parity checks, product licensing, third-party notices, and install troubleshooting.
 
@@ -516,21 +525,25 @@ First public Codex distribution of the s&box Bridge product family.
 files.set('TROUBLESHOOTING.md', [
   "# Troubleshooting the s&box Codex Bridge",
   "",
-  "## Port 7269 does not answer",
+  "## Codex can't reach the editor",
   "",
-  "The native MCP server lives inside the s&box editor. Start s&box, open the project, and confirm **Editor → Preferences → MCP Server** is enabled at `http://127.0.0.1:7269/mcp`. If the editor log says the port could not start, wait for any stale s&box process to exit and restart the editor.",
+  "The connection is s&box's `sbox-cli`, which needs a running editor. Open s&box on your project, start Codex from that project's folder, and confirm **Project Settings → AI → Enable MCP Communication** is on. After an editor restart, start a new Codex session. Configs pointing at `http://127.0.0.1:7269/mcp` no longer work: s&box removed that server in its November 2026 update.",
+  "",
+  "## The editor hangs at startup: \"Base projects failed to compile\"",
+  "",
+  "Move any old `sbox-bridge-addon` out of s&box's global `addons/` folder and restart. The bridge belongs in your project's `Libraries/` only.",
   "",
   "## Native tools appear, but bridge tools do not",
   "",
-  "Install `sboxskinsgg.claudebridge` into the open project's `Libraries/` folder through **Editor → Library Manager**. Call `compile_status`; if editor tools are unavailable, enable the bundled `sbox-lifeline` in plugin MCP settings, or register the fallback below, then use `get_compile_errors`. Bridge toolsets register after a clean addon compile.",
+  "Install `sboxskinsgg.claudebridge` into the open project's `Libraries/` folder through **Editor → Library Manager**. Call `compile_status`; if editor tools are unavailable, enable the bundled `sbox-lifeline` in plugin MCP settings, or register the fallback below, then use `get_compile_errors`. Bridge toolsets register after a clean addon compile. One library that fails to compile stops s&box loading every library in the project (the bridge included) until the editor restarts, so fix that library first.",
   "",
   "## Project or addon edits do not recompile",
   "",
-  "For project `Code/` edits, call `trigger_hotload`, then `compile_status`. If an external edit was missed, `start_play` forces a project compile; stop play before more scene mutations. For addon files under `Libraries/claudebridge/Editor/`, use `restart_editor` and verify the live version through `get_bridge_status`.",
+  "For project `Code/` edits, call `trigger_hotload`, then `compile_status`. If an external edit was missed, `play_start` forces a project compile; stop play before more scene mutations. For addon files under `Libraries/claudebridge/Editor/`, use `restart_editor` and verify the live version through `get_bridge_status`.",
   "",
-  "## The editor crashed or every native tool is unavailable",
+  "## The editor crashed or every tool is unavailable",
   "",
-  "The native server dies with the editor. The bundled `sbox-lifeline` is disabled by default; enable it in plugin MCP settings. If that surface cannot toggle it, register this user-level fallback:",
+  "sbox-cli goes down with the editor. The bundled `sbox-lifeline` is disabled by default; enable it in plugin MCP settings. If that surface cannot toggle it, register this user-level fallback:",
   "",
   "```bash",
   "codex mcp add sbox-lifeline -- npx -y sbox-mcp-server@" + ver + " --lifeline",
@@ -538,7 +551,7 @@ files.set('TROUBLESHOOTING.md', [
   "",
   "## A scene mutation is refused",
   "",
-  "Stop play with `stop_play` (or the native `play_stop`) before persistent scene edits. Use `set_runtime_property` only for temporary play-mode tuning.",
+  "Stop play with `play_stop` before persistent scene edits. Use `set_runtime_property` only for temporary play-mode tuning.",
   "",
   "## Calls time out while the editor is open",
   "",
@@ -672,8 +685,8 @@ if (!files.has('CHANGELOG.md')) fail('generated Codex plugin must include CHANGE
   if (!generatedReadme.includes(codexArchiveUrl)) fail(`README is missing immutable archive URL ${codexArchiveUrl}`);
 
   const generatedMcp = JSON.parse(asText(files.get('.mcp.json')));
-  if (generatedMcp.mcpServers?.sbox?.url !== 'http://127.0.0.1:7269/mcp') fail('native MCP URL drifted');
-  if (generatedMcp.mcpServers?.sbox?.enabled !== true) fail('native MCP server must be enabled by default');
+  if (!generatedMcp.mcpServers?.sbox?.args?.includes(`sbox-mcp-server@${cm.version}`) || !generatedMcp.mcpServers.sbox.args.includes('--cli')) fail('sbox server must be the pinned --cli launcher');
+  if (generatedMcp.mcpServers?.sbox?.enabled !== true) fail('sbox server must be enabled by default');
   if (!generatedMcp.mcpServers?.['sbox-lifeline']?.args?.includes(`sbox-mcp-server@${cm.version}`)) fail('lifeline version must match the plugin version');
   if (generatedMcp.mcpServers?.['sbox-lifeline']?.enabled !== false) fail('lifeline MCP server must be disabled by default');
   if (marketplace.plugins[0].name !== IDENT || marketplace.plugins[0].source.path !== './plugins/sbox-codex-bridge') fail('marketplace path must target this plugin');

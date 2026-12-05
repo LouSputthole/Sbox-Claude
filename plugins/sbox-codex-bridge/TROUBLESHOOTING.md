@@ -1,28 +1,32 @@
 # Troubleshooting the s&box Codex Bridge
 
-## Port 7269 does not answer
+## Codex can't reach the editor
 
-The native MCP server lives inside the s&box editor. Start s&box, open the project, and confirm **Editor → Preferences → MCP Server** is enabled at `http://127.0.0.1:7269/mcp`. If the editor log says the port could not start, wait for any stale s&box process to exit and restart the editor.
+The connection is s&box's `sbox-cli`, which needs a running editor. Open s&box on your project, start Codex from that project's folder, and confirm **Project Settings → AI → Enable MCP Communication** is on. After an editor restart, start a new Codex session. Configs pointing at `http://127.0.0.1:7269/mcp` no longer work: s&box removed that server in its November 2026 update.
+
+## The editor hangs at startup: "Base projects failed to compile"
+
+Move any old `sbox-bridge-addon` out of s&box's global `addons/` folder and restart. The bridge belongs in your project's `Libraries/` only.
 
 ## Native tools appear, but bridge tools do not
 
-Install `sboxskinsgg.claudebridge` into the open project's `Libraries/` folder through **Editor → Library Manager**. Call `compile_status`; if editor tools are unavailable, enable the bundled `sbox-lifeline` in plugin MCP settings, or register the fallback below, then use `get_compile_errors`. Bridge toolsets register after a clean addon compile.
+Install `sboxskinsgg.claudebridge` into the open project's `Libraries/` folder through **Editor → Library Manager**. Call `compile_status`; if editor tools are unavailable, enable the bundled `sbox-lifeline` in plugin MCP settings, or register the fallback below, then use `get_compile_errors`. Bridge toolsets register after a clean addon compile. One library that fails to compile stops s&box loading every library in the project (the bridge included) until the editor restarts, so fix that library first.
 
 ## Project or addon edits do not recompile
 
-For project `Code/` edits, call `trigger_hotload`, then `compile_status`. If an external edit was missed, `start_play` forces a project compile; stop play before more scene mutations. For addon files under `Libraries/claudebridge/Editor/`, use `restart_editor` and verify the live version through `get_bridge_status`.
+For project `Code/` edits, call `trigger_hotload`, then `compile_status`. If an external edit was missed, `play_start` forces a project compile; stop play before more scene mutations. For addon files under `Libraries/claudebridge/Editor/`, use `restart_editor` and verify the live version through `get_bridge_status`.
 
-## The editor crashed or every native tool is unavailable
+## The editor crashed or every tool is unavailable
 
-The native server dies with the editor. The bundled `sbox-lifeline` is disabled by default; enable it in plugin MCP settings. If that surface cannot toggle it, register this user-level fallback:
+sbox-cli goes down with the editor. The bundled `sbox-lifeline` is disabled by default; enable it in plugin MCP settings. If that surface cannot toggle it, register this user-level fallback:
 
 ```bash
-codex mcp add sbox-lifeline -- npx -y sbox-mcp-server@2.3.0 --lifeline
+codex mcp add sbox-lifeline -- npx -y sbox-mcp-server@3.0.0 --lifeline
 ```
 
 ## A scene mutation is refused
 
-Stop play with `stop_play` (or the native `play_stop`) before persistent scene edits. Use `set_runtime_property` only for temporary play-mode tuning.
+Stop play with `play_stop` before persistent scene edits. Use `set_runtime_property` only for temporary play-mode tuning.
 
 ## Calls time out while the editor is open
 

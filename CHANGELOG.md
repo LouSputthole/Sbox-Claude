@@ -2,6 +2,86 @@
 
 All notable changes to the s&box Claude Bridge. Also online: [sboxskins.gg/claudebridge/changelog](https://sboxskins.gg/claudebridge/changelog).
 
+## [3.0.0] -- 2026-12-05
+
+Built on s&box's official CLI. s&box's November 2026 update (engine 26.11.24a) replaced the
+editor's built-in HTTP MCP server on `127.0.0.1:7269` with **`sbox-cli`**
+(`<engine>/bin/managed/sbox-cli.exe`), Facepunch's agent connection over a per-user named pipe.
+It serves every `[McpTool]` in the editor, so the bridge's v2 tool surface works through it
+unchanged, next to Facepunch's 131 built-ins (374 tools on one connection).
+
+### Changed
+
+- **Plugin connection:** the `sbox` server is now `npx -y sbox-mcp-server@3.0.0 --cli` (was
+  `http://127.0.0.1:7269/mcp`, which no longer exists). Lifeline unchanged.
+- **Skills and agent** rewritten for two layers: Facepunch built-ins for basic
+  scene/asset/play/console/perf/UI/Hammer/AnimGraph work (they record undo), bridge tools for
+  building the game. Facepunch's conventions adopted (comma-string vectors, GUID ids,
+  `editor_status` compile polling, `read_console` cursors). Tool descriptions that pointed at
+  retired tools now point at the built-ins.
+- `get_bridge_status` (lifeline) reports sbox-cli's running instances (`editors`, `sboxCli`) and
+  explains when the editor is up but the bridge library didn't load.
+- `scripts/audit-mcp-quality.mjs` reads the built-in inventory from the newest live dump
+  (`docs/toolsets-live-*.json`) instead of a hand-kept list.
+
+### Added
+
+- `sbox-mcp-server --cli [pid|project]`: finds sbox-cli (`SBOX_CLI_PATH`, then
+  `FACEPUNCH_ENGINE` incl. the Windows user-scope value, then every Steam library) and hands
+  stdio to `sbox-cli --connect`.
+- `scripts/superseded.json`, `docs/V3-MIGRATION.md`, live inventories
+  `docs/toolsets-live-2026-12-05.json` + `docs/native-tools-2026-12-05.json`.
+- Gotchas from update day (BRIDGE_GOTCHAS, sbox-setup, troubleshooting): a stale addon in the
+  global `<engine>/addons/` folder now hangs the editor at startup ("Base projects failed to
+  compile. Can't continue."); one library failing to compile stops s&box loading every library
+  in the project, bridge included, until an editor restart.
+
+### Removed (BREAKING)
+
+30 tool entries a built-in now matches or beats. Their handlers stay (legacy stdio surface and
+internal callers); only the `[McpTool]` wrappers are gone. 243 bridge tools remain across 28
+toolsets.
+
+| Retired bridge tool | Use instead |
+|---|---|
+| `add_component_to_new_object` | `create_game_object (components)` |
+| `add_component_with_properties` | `add_component (properties)` |
+| `console_run` | `console_command` |
+| `create_gameobject` | `create_game_object` |
+| `delete_gameobject` | `delete_game_object` |
+| `find_objects` | `find_game_objects` |
+| `get_all_properties` | `get_game_object (includeComponentProperties)` |
+| `get_asset_info` | `asset_info` |
+| `get_network_status` | `network_status` |
+| `get_package_details` | `get_package` |
+| `get_profiler_stats` | `perf_overview` |
+| `get_property` | `get_game_object (includeComponentProperties)` |
+| `get_scene_hierarchy` | `scene_tree` |
+| `get_selected_objects` | `get_selection` |
+| `install_asset` | `install_package` |
+| `is_playing` | `editor_status (IsPlaying)` |
+| `list_asset_library` | `find_packages` |
+| `load_scene` | `open_scene` |
+| `raycast` | `scene_trace` |
+| `recompile_asset` | `asset_compile` |
+| `rename_gameobject` | `set_game_object (name)` |
+| `search_assets` | `asset_search` |
+| `select_object` | `set_selection` |
+| `set_enabled` | `set_game_object (enabled)` |
+| `set_parent` | `set_game_object (parent)` |
+| `set_property` | `set_component` |
+| `set_transform` | `set_game_object (position/angles/scale)` |
+| `start_play` | `play_start` |
+| `stop_play` | `play_stop` |
+| `take_screenshot` | `camera_screenshot / editor_camera_screenshot` |
+
+### Verified
+
+Live on engine 26.11.24a (great_cheese_roll): clean compile, 243 `bridge_*` tools through
+sbox-cli, none of the 30 left, `get_bridge_status` reports 3.0.0 / 278 handlers,
+`describe_scene` / `scene_validate` / `networking_lint` / `list_checkpoints` answer via
+`call_tool`, and the `--cli` launcher completes an MCP handshake + `tools/list` + `call_tool`.
+
 ## [2.3.0] -- 2026-09-17
 
 ### Added
