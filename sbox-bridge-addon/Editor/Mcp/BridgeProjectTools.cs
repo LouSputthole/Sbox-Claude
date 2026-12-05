@@ -83,16 +83,6 @@ public static class BridgeProjectTools
 		=> McpGate.Run( "ensure_input_action", McpGate.Args( ( "name", name ), ( "keyboardKey", keyboardKey ), ( "group", group ), ( "update", update ) ) );
 
 	/// <summary>
-	/// Fetch package information from the s&amp;box package backend (Package.FetchAsync) by ident.
-	/// Returns { fullIdent, title, summary, description, org } — no download/rating/dependency data is
-	/// included. Use it to confirm a package exists and what it is before install_asset.
-	/// </summary>
-	/// <param name="ident">Package identifier (e.g. 'facepunch.flatgrass', 'myorg.mygame').</param>
-	[McpTool.ReadOnly( "get_package_details" )]
-	public static Task<object> GetPackageDetails( string ident )
-		=> McpGate.Run( "get_package_details", McpGate.Args( ( "ident", ident ) ) );
-
-	/// <summary>
 	/// Read the full project configuration from the .sbproj file including title, description, version,
 	/// type, package references, metadata, and raw JSON.
 	/// </summary>

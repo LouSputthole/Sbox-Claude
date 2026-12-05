@@ -29,14 +29,6 @@ public static class BridgeAssetTools
 		=> McpGate.Run( "copy_asset_with_dependencies", McpGate.Args( ( "sourcePath", sourcePath ), ( "targetDir", targetDir ), ( "overwrite", overwrite ) ) );
 
 	/// <summary>
-	/// Get detailed metadata about a specific asset — type, path, tags, package source.
-	/// </summary>
-	/// <param name="path">Asset path (e.g. 'models/citizen/citizen.vmdl').</param>
-	[McpTool.ReadOnly( "get_asset_info" )]
-	public static Task<object> GetAssetInfo( string path )
-		=> McpGate.Run( "get_asset_info", McpGate.Args( ( "path", path ) ) );
-
-	/// <summary>
 	/// Inspect a mounted model before placement without creating a GameObject. Returns
 	/// model-local/default-pose aggregate, render, and physics bounds with provenance; footprint,
 	/// height, pivot-to-bottom grounding offset; and capped model metadata. Rejects missing/error
@@ -47,52 +39,4 @@ public static class BridgeAssetTools
 	[McpTool.ReadOnly( "inspect_model_geometry" )]
 	public static Task<object> InspectModelGeometry( string path )
 		=> McpGate.Run( "inspect_model_geometry", McpGate.Args( ( "path", path ) ) );
-
-	/// <summary>
-	/// Install a community asset package into the project by its ident (e.g. 'facepunch.flatgrass').
-	/// Adds it as a project dependency. Returns { installed, ident, name, path, relativePath,
-	/// restartRecommended, note } — pass the returned path to spawn_model / assign_model. CAUTION: if
-	/// the package is a code LIBRARY (adds a PackageReference), trigger_hotload will NOT surface its
-	/// types — call restart_editor so the new package compiles into the project.
-	/// </summary>
-	/// <param name="ident">Package identifier (e.g. 'facepunch.flatgrass', 'author.package_name').</param>
-	[McpTool( "install_asset" )]
-	public static Task<object> InstallAsset( string ident )
-		=> McpGate.Run( "install_asset", McpGate.Args( ( "ident", ident ) ) );
-
-	/// <summary>
-	/// List assets visible to the editor's AssetSystem — project assets plus mounted
-	/// engine/installed-package content (it does NOT query the remote sbox.game library; use
-	/// install_asset to pull in new packages). Returns { count, assets:[{ name, path, relativePath,
-	/// assetType }] } — pass a returned path to spawn_model, assign_model, or get_asset_info.
-	/// </summary>
-	/// <param name="query">Search term, case-insensitive substring match against asset NAMES.</param>
-	/// <param name="type">Asset type filter, substring-matched against the asset's type (e.g. 'model', 'material', 'sound').</param>
-	/// <param name="maxResults">Maximum results. Defaults to 200.</param>
-	[McpTool.ReadOnly( "list_asset_library" )]
-	public static Task<object> ListAssetLibrary( string query = null, string type = null, double? maxResults = null )
-		=> McpGate.Run( "list_asset_library", McpGate.Args( ( "query", query ), ( "type", type ), ( "maxResults", maxResults ) ) );
-
-	/// <summary>
-	/// Compile a project asset by path — registers it with the editor's AssetSystem then compiles it
-	/// (e.g. .vmat → .vmat_c). Use after writing/editing an asset with write_file so the change takes
-	/// effect without a manual editor step. Verified on materials. NOTE: the engine exposes no
-	/// reachable particle (.vpcf) compiler, so this can't compile particles — author those in
-	/// s&amp;box's particle editor, then spawn_vpcf plays them.
-	/// </summary>
-	/// <param name="path">Asset path — project-relative (e.g. 'materials/foo.vmat') or absolute.</param>
-	[McpTool( "recompile_asset" )]
-	public static Task<object> RecompileAsset( string path )
-		=> McpGate.Run( "recompile_asset", McpGate.Args( ( "path", path ) ) );
-
-	/// <summary>
-	/// Search for assets in the project by name, type, or keyword. Returns models, materials, sounds,
-	/// textures, prefabs, etc.
-	/// </summary>
-	/// <param name="query">Search term to match against asset name or path.</param>
-	/// <param name="type">Asset type filter (e.g. 'model', 'material', 'sound', 'texture', 'prefab').</param>
-	/// <param name="maxResults">Maximum results to return. Defaults to 50.</param>
-	[McpTool.ReadOnly( "search_assets" )]
-	public static Task<object> SearchAssets( string query = null, string type = null, double? maxResults = null )
-		=> McpGate.Run( "search_assets", McpGate.Args( ( "query", query ), ( "type", type ), ( "maxResults", maxResults ) ) );
 }

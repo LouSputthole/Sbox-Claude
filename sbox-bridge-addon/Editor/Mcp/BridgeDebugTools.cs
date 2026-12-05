@@ -14,17 +14,6 @@ using Editor.Mcp;
 public static class BridgeDebugTools
 {
 	/// <summary>
-	/// Run an s&amp;box console command / ConCmd via Sandbox.ConsoleSystem.Run — e.g. a cvar
-	/// ('sv_cheats 1') or a registered command. Also the invocation primitive behind execute_csharp.
-	/// Fire-and-forget: returns only { ran, command } and does NOT capture console output — follow with
-	/// read_log to see what the command printed.
-	/// </summary>
-	/// <param name="command">The console command line to run.</param>
-	[McpTool( "console_run" )]
-	public static Task<object> ConsoleRun( string command )
-		=> McpGate.Run( "console_run", McpGate.Args( ( "command", command ) ) );
-
-	/// <summary>
 	/// Remove ALL debug-draw primitives at once by destroying the debug holder for the current scene
 	/// (edit or play) — there is no way to remove a single shape. Call before redrawing a fresh frame
 	/// of debug shapes. Returns { cleared, removed } where removed is how many primitives were
@@ -118,18 +107,6 @@ public static class BridgeDebugTools
 	[McpTool.ReadOnly( "get_bridge_status" )]
 	public static Task<object> GetBridgeStatus()
 		=> McpGate.Run( "get_bridge_status", McpGate.Args() );
-
-	/// <summary>
-	/// Read live engine performance counters (ported from Unity's get_profiler_stats): FPS, frame ms,
-	/// GPU ms, bytes allocated, process memory, exception count, and per-category timings
-	/// (update/physics/ui/render/network/gcPause) averaged over `frames`. Reads
-	/// Sandbox.Diagnostics.PerformanceStats. Most meaningful during play (call start_play first) but
-	/// populated in the editor too. Read-only.
-	/// </summary>
-	/// <param name="frames">Averaging window (frames) for the per-category timings. Default 60.</param>
-	[McpTool.ReadOnly( "get_profiler_stats" )]
-	public static Task<object> GetProfilerStats( int? frames = null )
-		=> McpGate.Run( "get_profiler_stats", McpGate.Args( ( "frames", frames ) ) );
 
 	/// <summary>
 	/// Restart the s&amp;box editor and wait for the bridge to reconnect — closes the C#-edit→recompile

@@ -15,20 +15,6 @@ using Sandbox;
 public static class BridgeScreenshotTools
 {
 	/// <summary>
-	/// Screenshot the scene's main camera view (the player's view in play mode) and return it
-	/// as an inline PNG image. To frame a specific object or position instead, use capture_view
-	/// or screenshot_orbit. KNOWN CAPTURE LIMIT (engine, not bridge): text in ScreenPanel/Razor
-	/// labels may rasterise as solid boxes while images and layout are correct — a blank HUD in
-	/// a capture is NOT a HUD bug; verify text another way (e.g. a Log.Info of the bound value).
-	/// </summary>
-	/// <param name="width">Image width in pixels (16-3840). Default 1280.</param>
-	/// <param name="height">Image height in pixels (16-2160). Default 720.</param>
-	/// <param name="renderUI">Include screen-space UI (HUD) in the capture. Default true.</param>
-	[McpTool.ReadOnly( "take_screenshot" )]
-	public static Task<object> TakeScreenshot( int width = 1280, int height = 720, bool renderUI = true )
-		=> CaptureAsync( McpGate.Args( ("width", width), ("height", height), ("renderUI", renderUI) ) );
-
-	/// <summary>
 	/// Screenshot the scene from a chosen viewpoint and return it as an inline PNG image.
 	/// Pass id to auto-frame a GameObject (3/4 elevated view sized to its bounds), or position
 	/// (+ lookAt or rotation) for a free camera. With neither, captures the main camera view.

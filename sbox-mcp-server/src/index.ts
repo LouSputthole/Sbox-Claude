@@ -7,7 +7,7 @@
  * via file-based IPC (a shared temp dir), and registers all tool handlers. Each tool domain (project,
  * scripts, console, scenes, etc.) has its own register function in src/tools/.
  *
- * CLI flags: --version / -v, --help / -h
+ * CLI flags: --cli [target] (v3 main path: sbox-cli), --lifeline, --version / -v, --help / -h
  * Environment: SBOX_BRIDGE_IPC_DIR (the IPC directory — must match the addon), SBOX_LOG_PATH (editor log override)
  */
 
@@ -75,6 +75,7 @@ import { registerGameplayRecorderTools } from "./tools/gameplayrecorder.js";
 import { registerDialogueFxTools } from "./tools/dialoguefx.js";
 import { registerMovieAuthoringTools } from "./tools/movieauthoring.js";
 import { registerCinematicRecordingTools } from "./tools/cinematicrecording.js";
+import { runCliMode } from "./sbox-cli.js";
 
 // ── CLI flags ──────────────────────────────────────────────────────
 const args = process.argv.slice(2);
@@ -98,24 +99,36 @@ if (args.includes("--version") || args.includes("-v")) {
   process.exit(0);
 }
 
+// v3: `--cli` hands stdio to s&box's own sbox-cli (the editor's [McpTool] registry: native
+// built-ins + Claude Bridge tools). Never falls through to the stdio server below.
+if (args.includes("--cli")) {
+  runCliMode(args.slice(args.indexOf("--cli") + 1));
+  await new Promise(() => {});
+}
+
 if (args.includes("--help") || args.includes("-h")) {
   console.log(`sbox-mcp ${getVersion()} — MCP Server for s&box game engine
 
 USAGE
-  node dist/index.js              Start the MCP server (stdio transport)
+  node dist/index.js --cli        v3 MAIN PATH: run s&box's sbox-cli --connect (all editor tools:
+                                  Facepunch built-ins + Claude Bridge). Extra args pass through.
+  node dist/index.js --lifeline   Editor-down diagnostics only (read_log, get_compile_errors, docs)
+  node dist/index.js              Legacy full-surface stdio server (file IPC fallback)
   node dist/index.js --help       Show this help
   node dist/index.js --version    Show version
 
 ENVIRONMENT VARIABLES
   SBOX_BRIDGE_IPC_DIR   IPC directory — MUST match the s&box addon's dir.
                         Default: <os tmpdir>/sbox-bridge-ipc
+  SBOX_CLI_PATH         Full path to sbox-cli(.exe) (auto-detected: FACEPUNCH_ENGINE,
+                        then every Steam library)
   SBOX_LOG_PATH         Full path to sbox-dev.log (auto-detected from Steam
                         on Windows/Linux/macOS; set it for Proton or non-Steam)
 
 CONNECT TO CLAUDE CODE
   claude mcp add sbox -- node /path/to/sbox-mcp-server/dist/index.js
 
-TOOLS (245 total / 237 editor handlers · v2: the native editor MCP server at http://127.0.0.1:7269/mcp is the primary path — this stdio server is the full-surface fallback; --lifeline exposes just the editor-down diagnostics)
+TOOLS (legacy stdio surface — v3's main path is --cli; --lifeline exposes just the editor-down diagnostics)
   Project:     get_project_info, list_project_files, read_file, write_file
   Scripts:     create_script, edit_script, delete_script, trigger_hotload
   Scenes:      list_scenes, load_scene, save_scene, create_scene

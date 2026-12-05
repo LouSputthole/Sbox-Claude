@@ -214,16 +214,6 @@ public static class BridgeNetworkingTools
 		=> McpGate.Run( "create_networked_player", McpGate.Args( ( "name", name ), ( "directory", directory ), ( "moveSpeed", moveSpeed ), ( "includeHealth", includeHealth ) ) );
 
 	/// <summary>
-	/// Check the current multiplayer status. Returns { isActive, isHost, isClient, isConnecting,
-	/// maxPlayers, serverName } read from Sandbox.Networking — meaningful mostly in play mode with
-	/// networking active. It does NOT return a player list or networked-object dump; use
-	/// inspect_networked_object for a specific object's Network/[Sync] state.
-	/// </summary>
-	[McpTool.ReadOnly( "get_network_status" )]
-	public static Task<object> GetNetworkStatus()
-		=> McpGate.Run( "get_network_status", McpGate.Args() );
-
-	/// <summary>
 	/// Read the host-side state of the local multiplayer test harness without changing it: play/network
 	/// state, connection roster, tracked client PIDs and uptime, and join-wait progress. The bridge
 	/// cannot inspect or drive the separate client windows; use host-side replication inspectors for

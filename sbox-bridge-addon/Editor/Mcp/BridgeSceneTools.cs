@@ -38,12 +38,4 @@ public static class BridgeSceneTools
 	[McpTool.ReadOnly( "describe_scene" )]
 	public static Task<object> DescribeScene()
 		=> McpGate.Run( "describe_scene", McpGate.Args() );
-
-	/// <summary>
-	/// Open a scene in the s&amp;box editor by its path.
-	/// </summary>
-	/// <param name="path">Relative path to the .scene file (e.g. 'scenes/main.scene').</param>
-	[McpTool( "load_scene" )]
-	public static Task<object> LoadScene( string path )
-		=> McpGate.Run( "load_scene", McpGate.Args( ( "path", path ) ) );
 }

@@ -70,22 +70,4 @@ public static class BridgePhysicsTools
 	[McpTool.ReadOnly( "physics_overlap" )]
 	public static Task<object> PhysicsOverlap( string center, double? radius = null, string size = null )
 		=> McpGate.Run( "physics_overlap", McpGate.Args( ( "center", center ), ( "radius", radius ), ( "size", size ) ) );
-
-	/// <summary>
-	/// Perform a physics raycast (Scene.Trace.Ray) from start to end — pass both; the handler traces
-	/// the start→end segment. Useful for line-of-sight checks, object placement, and collision
-	/// detection. Returns { hit, hitPosition, normal, distance, gameObjectId, gameObjectName } — feed
-	/// gameObjectId into get_all_properties/set_transform, or visualize the result with debug_draw_ray.
-	/// A 'Default Surface not found' error is a known transient; call restart_editor and retry.
-	/// </summary>
-	/// <param name="start">Ray start position (world space) — object {x,y,z} or comma string "x,y,z". As "x,y,z" (or JSON {x,y,z}).</param>
-	/// <param name="end">Ray end position. Use either end or direction+maxDistance. As "x,y,z" (or JSON {x,y,z}).</param>
-	/// <param name="direction">Ray direction (normalized). Used with maxDistance instead of end. As "x,y,z" (or JSON {x,y,z}).</param>
-	/// <param name="maxDistance">Maximum ray distance when using direction. Defaults to 10000.</param>
-	/// <param name="radius">Sphere/box trace radius. 0 = thin ray (default).</param>
-	/// <param name="ignoreIds">GUIDs of GameObjects to ignore.</param>
-	/// <param name="all">If true, returns all hits along the ray. Defaults to false (first hit only).</param>
-	[McpTool.ReadOnly( "raycast" )]
-	public static Task<object> Raycast( string start, string end = null, string direction = null, double? maxDistance = null, double? radius = null, string[] ignoreIds = null, bool? all = null )
-		=> McpGate.Run( "raycast", McpGate.Args( ( "start", start ), ( "end", end ), ( "direction", direction ), ( "maxDistance", maxDistance ), ( "radius", radius ), ( "ignoreIds", ignoreIds ), ( "all", all ) ) );
 }
