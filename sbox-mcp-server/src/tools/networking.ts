@@ -17,12 +17,12 @@ export function registerNetworkingTools(
   // ── add_network_helper ────────────────────────────────────────────
   server.tool(
     "add_network_helper",
-    "Add a NetworkHelper component (with StartServer=true) to an existing GameObject for quick multiplayer setup — at runtime it creates the lobby and spawns the player prefab per connection. Returns { added, id, component:'NetworkHelper' }. NOTE: the current handler requires id (create a holder with create_gameobject first) and does not apply maxPlayers/playerPrefab — wire PlayerPrefab afterward with set_prefab_ref/set_property",
+    "Add a NetworkHelper component (with StartServer=true) to an existing GameObject for quick multiplayer setup — at runtime it creates the lobby and spawns the player prefab per connection. Returns { added, id, component:'NetworkHelper' }. NOTE: the current handler requires id (create a holder with create_game_object first) and does not apply maxPlayers/playerPrefab — wire PlayerPrefab afterward with set_prefab_ref/set_component",
     {
       id: z
         .string()
         .optional()
-        .describe("GUID of the GameObject to attach to. Required in practice — the current handler errors when omitted (create a holder with create_gameobject first)"),
+        .describe("GUID of the GameObject to attach to. Required in practice — the current handler errors when omitted (create a holder with create_game_object first)"),
       name: z
         .string()
         .optional()
@@ -249,7 +249,7 @@ export function registerNetworkingTools(
   // ── create_lobby_manager ──────────────────────────────────────────
   server.tool(
     "create_lobby_manager",
-    "Generate a lobby manager Component implementing Component.INetworkListener: a static Instance singleton, a [Sync] PlayerCount maintained in OnActive/OnDisconnected, and a LobbyState [Property] that flips to 'playing' when the lobby fills. Writes <name>.cs and returns { created, path, className }. Follow with trigger_hotload, then get_compile_errors, then place via add_component_to_new_object",
+    "Generate a lobby manager Component implementing Component.INetworkListener: a static Instance singleton, a [Sync] PlayerCount maintained in OnActive/OnDisconnected, and a LobbyState [Property] that flips to 'playing' when the lobby fills. Writes <name>.cs and returns { created, path, className }. Follow with trigger_hotload, then get_compile_errors, then place via create_game_object",
     {
       name: z
         .string()
@@ -262,7 +262,7 @@ export function registerNetworkingTools(
       maxPlayers: z
         .number()
         .optional()
-        .describe("Currently not applied by the handler — the generated MaxPlayers [Property] defaults to 16; tune it per-instance with set_property"),
+        .describe("Currently not applied by the handler — the generated MaxPlayers [Property] defaults to 16; tune it per-instance with set_component"),
     },
     async (params) => {
       const res = await bridge.send("create_lobby_manager", params);

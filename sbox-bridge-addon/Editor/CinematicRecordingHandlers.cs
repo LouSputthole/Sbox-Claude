@@ -155,7 +155,7 @@ public class RecordPlaytestHandler : IBridgeHandler
 	public Task<object> Execute( JsonElement p )
 	{
 		if ( !Game.IsPlaying )
-			return Task.FromResult<object>( new { error = "record_playtest requires play mode — call start_play first" } );
+			return Task.FromResult<object>( new { error = "record_playtest requires play mode — call play_start first" } );
 
 		var scene = Game.ActiveScene;
 		if ( scene == null )
@@ -383,7 +383,7 @@ public class CreateKillcamHandler : IBridgeHandler
 				nextSteps = new[]
 				{
 					$"trigger_hotload to compile {className} into the game assembly.",
-					$"Attach {className} to a MANAGER GameObject (not the player itself): add_component_with_properties component=\"{className}\", then set_component_reference its Target to the player.",
+					$"Attach {className} to a MANAGER GameObject (not the player itself): add_component type=\"{className}\", then set_component_reference its Target to the player.",
 					$"Arm it: set WatchOnStart=true (starts buffering when the scene starts), or call StartWatching()/StartWatching(target) from game code — e.g. in your spawn/respawn logic.",
 					$"Replay: call TriggerReplay() from your death code (pairs with create_health_system — subscribe its death event). The last ≤{bufferSeconds.ToString( ci )}s replays through a MoviePlayer while the main camera chase-follows the target; the camera is restored exactly afterwards and {className}.OnReplayFinished fires (re-arm with StartWatching there for round-based games).",
 					"IMPORTANT: the replay REWINDS THE LIVE TARGET through its recorded past (MoviePlayer binds tracks back to the same objects). That is the classic killcam: the target is dead/inactive when it runs. If its controller is still alive it will fight the replay — disable it for the duration.",

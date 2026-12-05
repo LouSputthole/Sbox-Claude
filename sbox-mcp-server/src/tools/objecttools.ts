@@ -136,7 +136,7 @@ export function registerObjectTools(
   // ── remove_component ───────────────────────────────────────────────
   server.tool(
     "remove_component",
-    "Remove a component from a GameObject by type name (e.g. 'PointLight', 'ModelRenderer'). Removes the first match; pass all:true to remove every matching one. The counterpart to add_component_with_properties.",
+    "Remove a component from a GameObject by type name (e.g. 'PointLight', 'ModelRenderer'). Removes the first match; pass all:true to remove every matching one. The counterpart to add_component.",
     {
       id: z.string().describe("GUID of the GameObject"),
       component: z.string().describe("Component type name to remove"),
@@ -156,7 +156,7 @@ export function registerObjectTools(
   // ── get_tags ───────────────────────────────────────────────────────
   server.tool(
     "get_tags",
-    "Read the tags currently on a GameObject. (Pair with set_tags to add/remove/clear, and find_objects to query by tag.)",
+    "Read the tags currently on a GameObject. (Pair with set_tags to add/remove/clear, and find_game_objects to query by tag.)",
     {
       id: z.string().describe("GUID of the GameObject"),
     },

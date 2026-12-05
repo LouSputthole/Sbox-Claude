@@ -36,7 +36,7 @@ export function registerPrefabTools(
   // ── instantiate_prefab ────────────────────────────────────────────
   server.tool(
     "instantiate_prefab",
-    "Spawn a FULL prefab instance into the active scene — components and children recreated. Uses the engine's GameObject.Clone for registered prefabs, with a guid-remapped deserialize fallback for freshly-written files (repeat instantiations never collide). Returns { instantiated, prefab, method, gameObject, components, childCount } — gameObject.id is the new GUID for set_transform/set_property follow-ups. Optional name/position/rotation override the spawned root.",
+    "Spawn a FULL prefab instance into the active scene — components and children recreated. Uses the engine's GameObject.Clone for registered prefabs, with a guid-remapped deserialize fallback for freshly-written files (repeat instantiations never collide). Returns { instantiated, prefab, method, gameObject, components, childCount } — gameObject.id is the new GUID for set_game_object/set_component follow-ups. Optional name/position/rotation override the spawned root.",
     {
       path: z
         .string()

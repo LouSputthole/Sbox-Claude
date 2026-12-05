@@ -27,8 +27,8 @@ public static class BridgeDebugTools
 	/// Draw a wireframe debug box centered at a point. Renders in editor and play. Ideal for
 	/// visualizing a trigger_zone's bounds or a physics_overlap box volume. Accumulates until
 	/// debug_clear. Returns { drawn: 'box', count, mode } — count is the total accumulated primitives,
-	/// mode is 'edit' or 'play' (edit-mode gizmos are NOT in take_screenshot; use capture_view in play
-	/// mode).
+	/// mode is 'edit' or 'play' (edit-mode gizmos are NOT in camera_screenshot; use capture_view in
+	/// play mode).
 	/// </summary>
 	/// <param name="center">Box center, world-space "x,y,z".</param>
 	/// <param name="size">Full size "x,y,z" in units (default "32,32,32").</param>
@@ -41,7 +41,7 @@ public static class BridgeDebugTools
 	/// <summary>
 	/// Draw a debug line between two world points. Renders in the editor viewport (Gizmo) AND in play
 	/// mode (DebugOverlay), accumulating until debug_clear. NB: edit-mode gizmos show in the live
-	/// editor but NOT in take_screenshot/screenshot_from — use capture_view in play mode to see debug
+	/// editor but NOT in camera_screenshot/screenshot_from — use capture_view in play mode to see debug
 	/// draws through the bridge.
 	/// </summary>
 	/// <param name="from">Start point, world-space "x,y,z".</param>
@@ -56,7 +56,7 @@ public static class BridgeDebugTools
 	/// Draw a debug ray (drawn as an arrow) from an origin along a direction for a given length.
 	/// Renders in editor and play. Ideal for visualizing a raycast result or a facing/normal direction.
 	/// Accumulates until debug_clear. Returns { drawn: 'ray', count, mode } — count is the total
-	/// accumulated primitives, mode is 'edit' or 'play' (edit-mode gizmos are NOT in take_screenshot;
+	/// accumulated primitives, mode is 'edit' or 'play' (edit-mode gizmos are NOT in camera_screenshot;
 	/// use capture_view in play mode).
 	/// </summary>
 	/// <param name="origin">Ray origin, world-space "x,y,z".</param>
@@ -72,7 +72,7 @@ public static class BridgeDebugTools
 	/// Draw a wireframe debug sphere at a point. Renders in editor and play. Ideal for visualizing a
 	/// physics_overlap radius or an NPC's hearing/sight range. Accumulates until debug_clear. Returns {
 	/// drawn: 'sphere', count, mode } — count is the total accumulated primitives, mode is 'edit' or
-	/// 'play' (edit-mode gizmos are NOT in take_screenshot; use capture_view in play mode).
+	/// 'play' (edit-mode gizmos are NOT in camera_screenshot; use capture_view in play mode).
 	/// </summary>
 	/// <param name="center">Sphere center, world-space "x,y,z".</param>
 	/// <param name="radius">Radius in units (default 32).</param>
@@ -84,9 +84,9 @@ public static class BridgeDebugTools
 
 	/// <summary>
 	/// Aim the s&amp;box EDITOR viewport camera at a GameObject (by id) or a world point (position +
-	/// optional radius), then call take_screenshot to capture that view. This is how Claude points its
-	/// own screenshots at what it's working on — frame a spawned object, then screenshot to verify it
-	/// actually looks right.
+	/// optional radius), then call editor_camera_screenshot to capture that view. This is how Claude
+	/// points its own screenshots at what it's working on — frame a spawned object, then screenshot to
+	/// verify it actually looks right.
 	/// </summary>
 	/// <param name="id">GUID of a GameObject to frame on.</param>
 	/// <param name="position">World point to frame on (use instead of id) — object {x,y,z} or comma string "x,y,z". As "x,y,z" (or JSON {x,y,z}).</param>
@@ -124,7 +124,7 @@ public static class BridgeDebugTools
 	/// <summary>
 	/// Set the running game's time scale DURING PLAY MODE (ported from Unity's
 	/// playtest_set_time_scale). 0 = pause, 1 = normal, 0.1 = slow-mo to watch a fast interaction
-	/// frame-by-frame, 2+ = fast-forward idle/economy ticks. Requires start_play first — the edit scene
+	/// frame-by-frame, 2+ = fast-forward idle/economy ticks. Requires play_start first — the edit scene
 	/// doesn't tick, so this no-ops outside play mode and returns an error. Sets
 	/// Game.ActiveScene.TimeScale (clamped to 0–100). Returns the applied and previous values.
 	/// </summary>

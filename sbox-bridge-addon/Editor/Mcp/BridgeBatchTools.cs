@@ -8,9 +8,9 @@ using Editor.Mcp;
 
 /// <summary>
 /// Bulk operations across many GameObjects in one call, with dry-run validation before applying.
-/// Get target ids from find_objects or get_selected_objects.
+/// Get target ids from find_game_objects or get_selection.
 /// </summary>
-[McpToolset( "bridge_batch", "Bulk operations across many GameObjects in one call, with dry-run validation before applying. Get target ids from find_objects or get_selected_objects." )]
+[McpToolset( "bridge_batch", "Bulk operations across many GameObjects in one call, with dry-run validation before applying. Get target ids from find_game_objects or get_selection." )]
 public static class BridgeBatchTools
 {
 	/// <summary>
@@ -20,7 +20,7 @@ public static class BridgeBatchTools
 	/// skipped, dryRun, results }. Follow with batch_set_property to configure the new components.
 	/// Scene-mutating: refused during play mode.
 	/// </summary>
-	/// <param name="ids">GUIDs of the target GameObjects (from find_objects or get_selected_objects).</param>
+	/// <param name="ids">GUIDs of the target GameObjects (from find_game_objects or get_selection).</param>
 	/// <param name="component">Component type name to add, e.g. 'BoxCollider', 'PointLight' (search with list_available_components).</param>
 	/// <param name="skipExisting">Skip objects that already have this component type. Default true.</param>
 	/// <param name="dryRun">true = validate and report without adding anything. Default false.</param>
@@ -32,7 +32,7 @@ public static class BridgeBatchTools
 	/// Delete MANY GameObjects (and their entire subtrees) in one call. ALWAYS pass dryRun:true first —
 	/// it reports each object's name and child count WITHOUT deleting, so you can confirm the target
 	/// list. Returns { total, succeeded, failed, dryRun, results } with per-object ok/error.
-	/// Destructive and NOT undoable — get ids from find_objects or get_selected_objects and verify the
+	/// Destructive and NOT undoable — get ids from find_game_objects or get_selection and verify the
 	/// dry-run before applying. Scene-mutating: refused during play mode.
 	/// </summary>
 	/// <param name="ids">GUIDs of the GameObjects to delete (subtrees included).</param>
@@ -61,11 +61,11 @@ public static class BridgeBatchTools
 	/// dryRun:true first: it performs the same type coercion and reference resolution as apply, reports
 	/// current/proposed values, and sets wouldChange:false when they already match. Apply skips no-op
 	/// setters. Returns { total, succeeded, failed, dryRun, changed, unchanged, results }.
-	/// Scene-mutating: refused during play mode. Value coercion matches set_property.
+	/// Scene-mutating: refused during play mode. Value coercion matches set_component.
 	/// </summary>
-	/// <param name="ids">GUIDs of the GameObjects to modify (from find_objects, get_scene_hierarchy, or get_selected_objects).</param>
+	/// <param name="ids">GUIDs of the GameObjects to modify (from find_game_objects, scene_tree, or get_selection).</param>
 	/// <param name="component">Component type name present on each object, e.g. 'ModelRenderer', 'PointLight'.</param>
-	/// <param name="property">Property name to set, e.g. 'Tint', 'Enabled', 'LightColor' (see get_all_properties).</param>
+	/// <param name="property">Property name to set, e.g. 'Tint', 'Enabled', 'LightColor' (see get_game_object).</param>
 	/// <param name="value">New value — number, bool, string, enum name, 'x,y,z' vector, color, or asset path. JSON value.</param>
 	/// <param name="dryRun">true = validate and report current values without changing anything. Default false.</param>
 	[McpTool( "batch_set_property" )]

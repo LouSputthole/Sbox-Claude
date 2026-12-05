@@ -61,7 +61,7 @@ public class CopyAssetWithDependenciesHandler : IBridgeHandler
 						?? Editor.AssetSystem.FindByPath( absAttempt.Replace( '\\', '/' ) );
 			}
 			if ( sourceAsset == null )
-				return Task.FromResult<object>( new { error = $"Asset not found via AssetSystem: '{sourcePath}'. Make sure the asset is registered (visible in the asset browser). Use search_assets to find its exact path." } );
+				return Task.FromResult<object>( new { error = $"Asset not found via AssetSystem: '{sourcePath}'. Make sure the asset is registered (visible in the asset browser). Use asset_search to find its exact path." } );
 
 			// ---- 2. Target directory ----
 			var targetDir = p.TryGetProperty( "targetDir", out var td ) && !string.IsNullOrWhiteSpace( td.GetString() )

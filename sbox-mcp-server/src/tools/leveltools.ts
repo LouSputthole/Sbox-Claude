@@ -54,7 +54,7 @@ export function registerLevelTools(
   // ── align_objects ──────────────────────────────────────────────────
   server.tool(
     "align_objects",
-    "Align several GameObjects on one axis so they share a coordinate. mode = first (match the first object), min, max, or average; defaults to first. Returns { aligned, axis, mode, target } — aligned is the object count and target the shared coordinate; verify positions with get_scene_hierarchy or a screenshot.",
+    "Align several GameObjects on one axis so they share a coordinate. mode = first (match the first object), min, max, or average; defaults to first. Returns { aligned, axis, mode, target } — aligned is the object count and target the shared coordinate; verify positions with scene_tree or a screenshot.",
     {
       ids: z.array(z.string()).describe("GUIDs of the GameObjects to align (>= 2)"),
       axis: z.enum(["x", "y", "z"]).describe("Axis to align on"),

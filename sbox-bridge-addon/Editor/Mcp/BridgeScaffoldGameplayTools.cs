@@ -23,11 +23,11 @@ public static class BridgeScaffoldGameplayTools
 	/// unlock=true — with a once-only latch and optional destroy-after-fire. Returns { created, path,
 	/// className, achievementSetClass, achievementId, gameObject, attached, note, nextSteps }. The
 	/// generated component only attaches to the zone after trigger_hotload — until then `attached` is
-	/// false and nextSteps carries the exact add_component_with_properties follow-up. The generated
-	/// code references the set class BY NAME: run create_achievement_set first or the project will not
-	/// compile (the result warns via `note`). Re-running with the same name fails unless
-	/// reuseClass=true, which skips codegen and just places another zone (attaching + configuring
-	/// immediately since the class is already compiled). Refused during play mode.
+	/// false and nextSteps carries the exact add_component follow-up. The generated code references the
+	/// set class BY NAME: run create_achievement_set first or the project will not compile (the result
+	/// warns via `note`). Re-running with the same name fails unless reuseClass=true, which skips
+	/// codegen and just places another zone (attaching + configuring immediately since the class is
+	/// already compiled). Refused during play mode.
 	/// </summary>
 	/// <param name="achievementId">Id of the achievement to progress/unlock (sanitized to [a-z0-9_-]).</param>
 	/// <param name="name">Class name for the generated trigger component. Defaults to 'AchievementTrigger'.</param>
@@ -98,10 +98,10 @@ public static class BridgeScaffoldGameplayTools
 	/// (default every 12 s, also on disable/destroy). Baseline-delta bookkeeping means a partial flush
 	/// retries the un-sent remainder instead of double-counting, and deltas larger than maxChunk are
 	/// sent in chunks. Returns { created, path, className, placedOn, note, nextSteps }. Place ONE in
-	/// the scene after trigger_hotload (add_component_to_new_object), or pass targetId to attach
-	/// immediately when the type is already compiled. Stats are PER LOCAL PLAYER (each client reports
-	/// its own) and only exist on leaderboards once the stat is registered for the project ident on
-	/// sbox.game. Fails if the file already exists.
+	/// the scene after trigger_hotload (create_game_object), or pass targetId to attach immediately
+	/// when the type is already compiled. Stats are PER LOCAL PLAYER (each client reports its own) and
+	/// only exist on leaderboards once the stat is registered for the project ident on sbox.game. Fails
+	/// if the file already exists.
 	/// </summary>
 	/// <param name="name">Class name for the generated component. Defaults to 'StatReporter'.</param>
 	/// <param name="directory">Subdirectory for the generated .cs file. Defaults to 'Code'.</param>
@@ -204,8 +204,8 @@ public static class BridgeScaffoldGameplayTools
 	/// replicate (Balance does); proxies get an empty list. Bind the instance OnBalanceChanged(long)
 	/// for HUD labels. Single-player safe. Returns { created, path, className, startingBalance,
 	/// historySize, placedOn, note, nextSteps }. Next: trigger_hotload, then attach via targetId re-run
-	/// or add_component_to_new_object. Refuses if the file already exists; refused during play mode.
-	/// Use create_economy_wallet when you don't need the audit trail; pair with create_idle_economy (it
+	/// or create_game_object. Refuses if the file already exists; refused during play mode. Use
+	/// create_economy_wallet when you don't need the audit trail; pair with create_idle_economy (it
 	/// auto-wires this account's Money/TrySpend).
 	/// </summary>
 	/// <param name="name">Class name for the generated component. Defaults to 'CurrencyAccount'.</param>
@@ -375,7 +375,7 @@ public static class BridgeScaffoldGameplayTools
 	/// includeScore/includeTimer/includeSpawning params are not currently applied — the same minimal
 	/// manager is always generated (for richer game-loop scaffolds see create_round_phase_machine /
 	/// create_objective_system / create_economy_wallet). Follow with trigger_hotload, then
-	/// get_compile_errors, then place via add_component_to_new_object.
+	/// get_compile_errors, then place via create_game_object.
 	/// </summary>
 	/// <param name="name">Class name. Defaults to 'GameManager'.</param>
 	/// <param name="directory">Subdirectory under code/ for the file.</param>
@@ -439,7 +439,7 @@ public static class BridgeScaffoldGameplayTools
 	/// OnIncomeTick(amount, total). BuyMax steps down once past a whole-currency rounding edge rather
 	/// than failing. Returns { created, path, className, generators, tickSeconds, placedOn, note,
 	/// nextSteps }. Next: trigger_hotload, place it NEXT TO a wallet on the same GameObject, tune the
-	/// parallel GeneratorNames/BaseCosts/Growths/IncomesPerSecond lists with set_property. Refused
+	/// parallel GeneratorNames/BaseCosts/Growths/IncomesPerSecond lists with set_component. Refused
 	/// during play mode. Pair with create_offline_progress for away-time earnings; use
 	/// create_idle_income for a bare income ticker with no purchasing.
 	/// </summary>
@@ -536,8 +536,8 @@ public static class BridgeScaffoldGameplayTools
 	/// extension that is NOT a suffix of a built-in one (e.g. avoid 'cfg') or ResourceLibrary picks up
 	/// engine files as phantom instances. Returns { created, path, className, resolverClass, extension,
 	/// maxDepth, placedOn, note, nextSteps }. Next: trigger_hotload -&gt; author .loot assets in the
-	/// editor -&gt; assign the resolver's Table (set_property with the asset path). Refused during play
-	/// mode. Use create_weighted_loot_table for a single inline component with no asset files;
+	/// editor -&gt; assign the resolver's Table (set_component with the asset path). Refused during
+	/// play mode. Use create_weighted_loot_table for a single inline component with no asset files;
 	/// create_gacha_drop_table for pity + duplicate mechanics.
 	/// </summary>
 	/// <param name="name">Class name for the generated GameResource (the resolver becomes '&lt;name&gt;Resolver'). Defaults to 'LootTableResource'.</param>
@@ -584,18 +584,17 @@ public static class BridgeScaffoldGameplayTools
 	/// networked), and static OnNeedCritical (edge-triggered: fires once crossing below threshold,
 	/// re-arms above) + OnHappinessChanged (&gt;0.25-point moves) events. Returns {created, path,
 	/// className, needs[], propertyNames[], note}. Next: trigger_hotload, get_compile_errors, then
-	/// attach via targetId re-call or add_component_with_properties; drive from game code (e.g. a
-	/// create_interactable that calls Satisfy). Limits: per-need values live on the simulating machine
-	/// only (host) — sync per-need UI yourself via RPCs; events fire on the simulating machine only;
-	/// networked default true means a no-session solo playtest won't tick (everything is a proxy) —
-	/// pass networked:false to iterate solo. Refused during play mode; refuses to overwrite an existing
-	/// file.
+	/// attach via targetId re-call or add_component; drive from game code (e.g. a create_interactable
+	/// that calls Satisfy). Limits: per-need values live on the simulating machine only (host) — sync
+	/// per-need UI yourself via RPCs; events fire on the simulating machine only; networked default
+	/// true means a no-session solo playtest won't tick (everything is a proxy) — pass networked:false
+	/// to iterate solo. Refused during play mode; refuses to overwrite an existing file.
 	/// </summary>
 	/// <param name="name">Class/file name. Defaults to 'NeedsSystem'. Sanitized to a valid C# identifier.</param>
 	/// <param name="directory">Subdirectory under the project root for the .cs file. Defaults to 'Code'.</param>
 	/// <param name="needs">Need definitions baked as inspector-editable defaults. Defaults to the classic sim trio: Hunger(0.8/s), Energy(0.5/s), Fun(0.3/s). JSON array.</param>
 	/// <param name="networked">true (default): host-authoritative (IsProxy guard) + [Sync(FromHost)] Happiness — needs a host session. false: local build that ticks in a solo playtest.</param>
-	/// <param name="targetId">GUID of a GameObject to attach the component to (only attaches if the type is already in the TypeLibrary — hotload first, then re-call or use add_component_with_properties).</param>
+	/// <param name="targetId">GUID of a GameObject to attach the component to (only attaches if the type is already in the TypeLibrary — hotload first, then re-call or use add_component).</param>
 	[McpTool( "create_needs_system" )]
 	public static Task<object> CreateNeedsSystem( string name = null, string directory = null, JsonNode needs = null, bool? networked = null, string targetId = null )
 		=> McpGate.Run( "create_needs_system", McpGate.Args( ( "name", name ), ( "directory", directory ), ( "needs", needs ), ( "networked", networked ), ( "targetId", targetId ) ) );
@@ -620,7 +619,7 @@ public static class BridgeScaffoldGameplayTools
 	/// ObjectiveManager.Instance. Optionally placed as a scene singleton. Returns { created, path,
 	/// className, gameObject, note } — gameObject is the placed singleton, or null with a note when the
 	/// fresh type isn't in the TypeLibrary yet. Follow with trigger_hotload, then get_compile_errors;
-	/// if placement was skipped, place with add_component_to_new_object after the hotload.
+	/// if placement was skipped, place with create_game_object after the hotload.
 	/// </summary>
 	/// <param name="name">Class name. Defaults to 'ObjectiveManager'.</param>
 	/// <param name="directory">Subdirectory for the .cs file. Defaults to 'Code'.</param>
@@ -707,7 +706,7 @@ public static class BridgeScaffoldGameplayTools
 	/// <param name="moveSpeed">Movement speed in units/sec. Defaults to 300.</param>
 	/// <param name="jumpForce">Jump force (ignored for top_down). Defaults to 350.</param>
 	/// <param name="sprintMultiplier">Sprint speed multiplier (held 'run' action). Defaults to 1.5.</param>
-	/// <param name="placeInScene">If true, build a player rig in the scene: a GameObject (tagged 'player') with a CharacterController and (unless createCamera=false) a Camera. The generated controller component is NOT attached in this call — trigger_hotload then add_component_with_properties on the returned GameObject. Defaults to false (file-only).</param>
+	/// <param name="placeInScene">If true, build a player rig in the scene: a GameObject (tagged 'player') with a CharacterController and (unless createCamera=false) a Camera. The generated controller component is NOT attached in this call — trigger_hotload then add_component on the returned GameObject. Defaults to false (file-only).</param>
 	/// <param name="createCamera">When placeInScene is true, also create a Camera (FP/TP: child at eye/boom offset; top_down: fixed overhead). Defaults to true.</param>
 	/// <param name="spawnPosition">When placeInScene is true, the world position to spawn the player rig at — object {x,y,z} or comma string "x,y,z". Defaults to the origin. As "x,y,z" (or JSON {x,y,z}).</param>
 	[McpTool( "create_player_controller" )]
@@ -840,8 +839,8 @@ public static class BridgeScaffoldGameplayTools
 	/// Leaderboards.GetFromStat with min aggregation + ascending sort, has a clickable Friends-only
 	/// filter button, and overlays a local-best row read from the same save file. Returns { created,
 	/// path, className, panelRazorPath, panelScssPath, panelClassName, statName, placedOn, note,
-	/// nextSteps }. After trigger_hotload: place ONE timer (add_component_to_new_object or targetId)
-	/// and host the panel under a ScreenPanel/WorldPanel (add_screen_panel). maxRows clamps to 1..50;
+	/// nextSteps }. After trigger_hotload: place ONE timer (create_game_object or targetId) and host
+	/// the panel under a ScreenPanel/WorldPanel (add_screen_panel). maxRows clamps to 1..50;
 	/// makePanel=false skips the panel files. Fails if the .cs or panel .razor already exists.
 	/// </summary>
 	/// <param name="name">Class name for the generated timer component (panel becomes &lt;name&gt;Panel). Defaults to 'SpeedrunTimer'.</param>
@@ -901,7 +900,7 @@ public static class BridgeScaffoldGameplayTools
 	/// <param name="name">Class name. Defaults to 'TriggerZone'.</param>
 	/// <param name="directory">Subdirectory under code/ for the file.</param>
 	/// <param name="action">What happens on trigger (currently not applied by the handler — the generated zone always logs; implement the effect in OnPlayerEnter yourself). One of: log | teleport | damage | spawn.</param>
-	/// <param name="filterTag">Only trigger for objects with this tag (currently not applied at generation — the generated TriggerTag [Property] defaults to 'player'; change it per-instance with set_property).</param>
+	/// <param name="filterTag">Only trigger for objects with this tag (currently not applied at generation — the generated TriggerTag [Property] defaults to 'player'; change it per-instance with set_component).</param>
 	[McpTool( "create_trigger_zone" )]
 	public static Task<object> CreateTriggerZone( string name = null, string directory = null, string action = null, string filterTag = null )
 		=> McpGate.Run( "create_trigger_zone", McpGate.Args( ( "name", name ), ( "directory", directory ), ( "action", action ), ( "filterTag", filterTag ) ) );
@@ -940,8 +939,8 @@ public static class BridgeScaffoldGameplayTools
 	/// voteDurationSeconds, resultLingerSeconds, autoStart, note, nextSteps }. REQUIREMENTS: the
 	/// controller must sit on a NETWORK-SPAWNED object in multiplayer or [Sync] never replicates; if
 	/// maps is omitted the MapScenes list is generated EMPTY and StartVote() refuses with a warning
-	/// until you fill it in the inspector. Follow with trigger_hotload, attach via
-	/// add_component_with_properties, host the panel under add_screen_panel.
+	/// until you fill it in the inspector. Follow with trigger_hotload, attach via add_component, host
+	/// the panel under add_screen_panel.
 	/// </summary>
 	/// <param name="name">Class name for the controller; the panel is generated as &lt;Name&gt;Panel. Defaults to 'MapVote'.</param>
 	/// <param name="directory">Subdirectory for the generated .cs + .razor + .razor.scss. Defaults to 'Code'.</param>

@@ -81,7 +81,7 @@ export function registerVisualTools(server: McpServer, bridge: BridgeClient): vo
   // ── set_fog ────────────────────────────────────────────────────────
   server.tool(
     "set_fog",
-    "Add or update fog in the active scene. Types: 'gradient' (distance haze — great for mood/horror), 'cubemap' (sky-tinted distance fog), 'volumetric' (a localized fog volume). Re-running with the same targetId updates it rather than duplicating; without targetId each call creates a new fog object. Returns { created, type, gameObject } — gameObject.id addresses the fog object for later set_property/delete_gameobject; screenshot to verify the look.",
+    "Add or update fog in the active scene. Types: 'gradient' (distance haze — great for mood/horror), 'cubemap' (sky-tinted distance fog), 'volumetric' (a localized fog volume). Re-running with the same targetId updates it rather than duplicating; without targetId each call creates a new fog object. Returns { created, type, gameObject } — gameObject.id addresses the fog object for later set_component/delete_game_object; screenshot to verify the look.",
     {
       type: z
         .enum(["gradient", "cubemap", "volumetric"])

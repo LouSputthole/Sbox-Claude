@@ -13,7 +13,7 @@ export function registerAudioTools(
   // ── list_sounds ──────────────────────────────────────────────────
   server.tool(
     "list_sounds",
-    "List the project's .sound event files (recursive scan of the project root for *.sound). Returns { count, sounds } — project-relative paths ready to pass to assign_sound, play_sound_preview, or add_lipsync. NOTE: the current handler returns every match (filter/maxResults are not applied) and only covers .sound files in the project tree — use search_assets type='sound' for other sound assets",
+    "List the project's .sound event files (recursive scan of the project root for *.sound). Returns { count, sounds } — project-relative paths ready to pass to assign_sound, play_sound_preview, or add_lipsync. NOTE: the current handler returns every match (filter/maxResults are not applied) and only covers .sound files in the project tree — use asset_search type='sound' for other sound assets",
     {
       filter: z
         .string()

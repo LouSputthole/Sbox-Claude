@@ -88,11 +88,11 @@ public class CreateHostRpcActionHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject."
-						: $"Attach it to the object that owns this action (a player, a station, or your game manager): add_component_with_properties (component=\"{className}\") after the hotload, or re-run with targetId.",
+						: $"Attach it to the object that owns this action (a player, a station, or your game manager): add_component (type=\"{className}\") after the hotload, or re-run with targetId.",
 					$"Fire it from the owning client (input / UI button): GetComponent<{className}>()?.Request(); -- it routes to the host, which re-validates and rate-limits.",
 					$"Fill in the TODO host block with your authoritative action (spend currency, NetworkSpawn, grant a reward). Re-clamp any gameplay args there -- forged client args bypass NetFlags.",
 					$"React to accepted actions: {className}.OnActionExecuted += conn => Log.Info( $\"action by {{conn.DisplayName}}\" ); (fires on the host). Wrap an [Rpc.Broadcast] if every client should react.",
-					"Tune CooldownSeconds with set_property. The per-SteamId cooldown is host-only runtime state (not [Sync])."
+					"Tune CooldownSeconds with set_component. The per-SteamId cooldown is host-only runtime state (not [Sync])."
 				}
 			} );
 		}
@@ -222,7 +222,7 @@ public class AddTargetedRpcHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject."
-						: $"Attach it to a networked manager object: add_component_with_properties (component=\"{className}\") after the hotload, or re-run with targetId. The object must be NetworkSpawn'd for the RPC to route.",
+						: $"Attach it to a networked manager object: add_component (type=\"{className}\") after the hotload, or re-run with targetId. The object must be NetworkSpawn'd for the RPC to route.",
 					$"Send to ONE player from the host: GetComponent<{className}>()?.SendTo( player.Network.Owner, \"You're up next!\" ); -- only that client runs the body.",
 					$"Receive on the target: {className}.OnReceived += msg => ShowToast( msg ); -- fires only on the filtered client (and locally in solo).",
 					"Use this instead of [Rpc.Broadcast] + a client-side 'is this for me?' check -- FilterInclude scopes it server-side, so no data leaks and no wasted bandwidth."
@@ -333,7 +333,7 @@ public class CreateLocalPlayerResolverHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject."
-						: $"Attach ONE to a persistent object (your game manager): add_component_with_properties (component=\"{className}\") after the hotload, or re-run with targetId. Placing it lets you set PlayerTag in the inspector.",
+						: $"Attach ONE to a persistent object (your game manager): add_component (type=\"{className}\") after the hotload, or re-run with targetId. Placing it lets you set PlayerTag in the inspector.",
 					$"Tag each player GameObject with \"{tag}\" (set_tags) so the resolver can find them.",
 					$"Read your player from anywhere: var me = {className}.Local; -- online it is the object you OWN, offline it is the only player. Cached + revalidated automatically.",
 					$"Filter events to your own player: if ( {className}.IsLocal( someGameObject ) ) {{ ... }} -- kills the 'ran my UI/logic against a proxy' footgun."
@@ -478,7 +478,7 @@ public class AddHostMigrationRecoveryHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject."
-						: $"Attach it to your host-authoritative manager object: add_component_with_properties (component=\"{className}\") after the hotload, or re-run with targetId. The object should be NetworkSpawn'd.",
+						: $"Attach it to your host-authoritative manager object: add_component (type=\"{className}\") after the hotload, or re-run with targetId. The object should be NetworkSpawn'd.",
 					$"React to becoming host: {className}.OnBecameHost += go => Log.Info( \"I am the host now -- rebuilding\" );",
 					"Fill in the RebuildAfterMigration() TODO region: re-arm host-only loops/timers against your clock, TakeOwnership of orphans, rebuild handle maps by world position, reconcile your [Sync] registry against the real scene.",
 					"Fill in the deferred ValidateAfterMigration() TODO: sanity-check expected-vs-actual and hard-reset the round if it looks corrupt (SettleSeconds delay lets in-flight packets land first).",
@@ -601,7 +601,7 @@ internal static class NetPrimitivesHelpers
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }

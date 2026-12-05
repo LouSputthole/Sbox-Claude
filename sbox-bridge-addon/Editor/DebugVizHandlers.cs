@@ -51,7 +51,7 @@ public class SetTimeScaleHandler : IBridgeHandler
 			if ( scale > 100f ) scale = 100f;
 
 			if ( !Game.IsPlaying )
-				return Task.FromResult<object>( new { error = "set_time_scale only applies in play mode — call start_play first (the edit scene does not tick)" } );
+				return Task.FromResult<object>( new { error = "set_time_scale only applies in play mode — call play_start first (the edit scene does not tick)" } );
 
 			var scene = Game.ActiveScene;
 			if ( scene == null )

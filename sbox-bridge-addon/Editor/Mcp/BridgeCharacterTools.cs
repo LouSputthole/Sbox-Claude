@@ -35,7 +35,7 @@ public static class BridgeCharacterTools
 	/// Add ModelPhysics to a skinned model so it becomes a ragdoll (physics-driven bones). NOTE: the
 	/// ragdoll only flops in PLAY mode — it won't move in the static editor view, so this one is
 	/// verified structurally, not by screenshot. Returns { ragdoll, note, gameObject } — check
-	/// gameObject.components for ModelPhysics, then verify at runtime with start_play + capture_view.
+	/// gameObject.components for ModelPhysics, then verify at runtime with play_start + capture_view.
 	/// </summary>
 	/// <param name="id">GUID of the GameObject with a SkinnedModelRenderer.</param>
 	/// <param name="motionEnabled">Whether physics bodies start with motion enabled.</param>
@@ -99,8 +99,8 @@ public static class BridgeCharacterTools
 	/// Pose a Citizen by setting CitizenAnimationHelper params (enables PlayAnimationsInEditorScene so
 	/// the pose shows in-editor). Set holdType (None/Pistol/Rifle/Shotgun/HoldItem/Punch/Swing),
 	/// moveStyle (Auto/Walk/Run), specialMove, sitting (bool), and/or duckLevel (0-1). Returns { posed,
-	/// changed:[...], gameObject } — changed lists which helper params were applied; take_screenshot to
-	/// verify the pose.
+	/// changed:[...], gameObject } — changed lists which helper params were applied; camera_screenshot
+	/// to verify the pose.
 	/// </summary>
 	/// <param name="id">GUID of the Citizen GameObject (must have a CitizenAnimationHelper).</param>
 	/// <param name="holdType">Hold pose, e.g. None, Pistol, Rifle, Shotgun, HoldItem.</param>
@@ -132,7 +132,7 @@ public static class BridgeCharacterTools
 	/// Show/hide a bodygroup on a SkinnedModelRenderer (e.g. hide hands when holding a tool, swap head
 	/// variants). Provide value (int index) or choice (string name). Returns { set, bodygroup } on
 	/// success (errors if the object has no SkinnedModelRenderer or neither value nor choice is given);
-	/// take_screenshot to verify the visual change.
+	/// camera_screenshot to verify the visual change.
 	/// </summary>
 	/// <param name="id">GUID of the GameObject with a SkinnedModelRenderer.</param>
 	/// <param name="name">Bodygroup name.</param>

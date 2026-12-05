@@ -21,7 +21,7 @@ public static class BridgeAssetTools
 	/// (BRIDGE_GOTCHAS #5). Cloud/procedural/transient assets are skipped with a reason. Returns {
 	/// copied:[{from,to}], skipped:[{path,reason}], count, note }.
 	/// </summary>
-	/// <param name="sourcePath">Absolute path OR project-relative path of the source asset (e.g. 'models/props/crate.vmdl'). Use search_assets to find the exact path.</param>
+	/// <param name="sourcePath">Absolute path OR project-relative path of the source asset (e.g. 'models/props/crate.vmdl'). Use asset_search to find the exact path.</param>
 	/// <param name="targetDir">Project-relative destination directory (e.g. 'Assets/library'). Defaults to 'Assets/library'.</param>
 	/// <param name="overwrite">Overwrite existing files at the destination. Defaults to false.</param>
 	[McpTool( "copy_asset_with_dependencies" )]

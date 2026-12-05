@@ -379,7 +379,7 @@ public class DrivePlayerHandler : IBridgeHandler
 	public Task<object> Execute( JsonElement p )
 	{
 		if ( !Game.IsPlaying )
-			return Task.FromResult<object>( new { error = "drive_player requires play mode (start_play first)" } );
+			return Task.FromResult<object>( new { error = "drive_player requires play mode (play_start first)" } );
 
 		try
 		{

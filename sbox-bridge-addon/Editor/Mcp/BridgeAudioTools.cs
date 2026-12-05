@@ -20,15 +20,15 @@ public static class BridgeAudioTools
 	/// positional 3D parented to the speaker (default) or flat 2D, with stop-previous-on-say
 	/// interruption, IsSpeaking, StopSpeaking(), and LogVoices() to enumerate installed OS voices.
 	/// Returns {created, path, className, propertyNames[], note}. Next: trigger_hotload +
-	/// get_compile_errors, attach (targetId or add_component_with_properties), then Say from game code
-	/// — LOCAL audio only, wrap the Say call in an [Rpc.Broadcast] handler for everyone to hear. Limits
-	/// &amp; honesty: the editor cannot playtest audio, so RUNTIME speech is UNVERIFIED (the API
-	/// surface compiles — verify with your ears in play mode); voices are machine/OS-specific and
-	/// TrySetVoice is best-effort; LIPSYNC IS NOT AUTO-WIRED — s&amp;box's Sandbox.LipSync component
-	/// consumes a BaseSoundComponent, not the raw SoundHandle TTS produces, and
-	/// Synthesizer.OnVisemeReached's delegate arg types can't be confirmed via reflection;
-	/// enableVisemeData:true enables Handle.LipSync.Visemes for your own mouth-drive code
-	/// (runtime-unverified). Refuses to overwrite an existing file; refused during play mode.
+	/// get_compile_errors, attach (targetId or add_component), then Say from game code — LOCAL audio
+	/// only, wrap the Say call in an [Rpc.Broadcast] handler for everyone to hear. Limits &amp;
+	/// honesty: the editor cannot playtest audio, so RUNTIME speech is UNVERIFIED (the API surface
+	/// compiles — verify with your ears in play mode); voices are machine/OS-specific and TrySetVoice
+	/// is best-effort; LIPSYNC IS NOT AUTO-WIRED — s&amp;box's Sandbox.LipSync component consumes a
+	/// BaseSoundComponent, not the raw SoundHandle TTS produces, and Synthesizer.OnVisemeReached's
+	/// delegate arg types can't be confirmed via reflection; enableVisemeData:true enables
+	/// Handle.LipSync.Visemes for your own mouth-drive code (runtime-unverified). Refuses to overwrite
+	/// an existing file; refused during play mode.
 	/// </summary>
 	/// <param name="name">Class/file name. Defaults to 'TtsSpeaker'. Sanitized to a valid C# identifier.</param>
 	/// <param name="directory">Subdirectory under the project root for the .cs file. Defaults to 'Code'.</param>
@@ -81,8 +81,8 @@ public static class BridgeAudioTools
 	/// List the project's .sound event files (recursive scan of the project root for *.sound). Returns
 	/// { count, sounds } — project-relative paths ready to pass to assign_sound, play_sound_preview, or
 	/// add_lipsync. NOTE: the current handler returns every match (filter/maxResults are not applied)
-	/// and only covers .sound files in the project tree — use search_assets type='sound' for other
-	/// sound assets.
+	/// and only covers .sound files in the project tree — use asset_search type='sound' for other sound
+	/// assets.
 	/// </summary>
 	/// <param name="filter">Search filter for sound name or path (currently not applied by the handler — all .sound files are returned).</param>
 	/// <param name="maxResults">Maximum results. Defaults to 50 (currently not applied by the handler).</param>

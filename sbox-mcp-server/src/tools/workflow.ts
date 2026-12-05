@@ -70,7 +70,7 @@ export function registerWorkflowTools(
   // ── describe_scene ───────────────────────────────────────────────
   server.tool(
     "describe_scene",
-    "One-call orientation for the OPEN scene (works in edit and play mode): total/root object counts, component histogram (top 20 types), every camera with position, light count, tag histogram (top 12), and the aggregate world bounds of renderable content. Returns a structured summary — orient here, then find_objects by component/tag, get_scene_hierarchy for structure, find_broken_references for health, screenshot_orbit to look at something. Complements describe_project (project-level). Read-only",
+    "One-call orientation for the OPEN scene (works in edit and play mode): total/root object counts, component histogram (top 20 types), every camera with position, light count, tag histogram (top 12), and the aggregate world bounds of renderable content. Returns a structured summary — orient here, then find_game_objects by component/tag, scene_tree for structure, find_broken_references for health, screenshot_orbit to look at something. Complements describe_project (project-level). Read-only",
     {},
     async (params) => {
       const res = await bridge.send("describe_scene", params);

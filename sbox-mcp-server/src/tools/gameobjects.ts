@@ -70,7 +70,7 @@ export function registerGameObjectTools(
   // ── duplicate_gameobject ─────────────────────────────────────────
   server.tool(
     "duplicate_gameobject",
-    "Clone a GameObject with all its components. Returns { duplicated, original, gameObject } — gameObject.id is the clone's new GUID; pass it to set_transform / add_component_with_properties. If offset is omitted the clone lands exactly on top of the original.",
+    "Clone a GameObject with all its components. Returns { duplicated, original, gameObject } — gameObject.id is the clone's new GUID; pass it to set_game_object / add_component. If offset is omitted the clone lands exactly on top of the original.",
     {
       id: z.string().describe("GUID of the GameObject to duplicate"),
       name: z.string().optional().describe("New name for the clone"),

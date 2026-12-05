@@ -115,9 +115,9 @@ public static class BridgeWorldTools
 	/// visual is a tinted dev-box stand-in, NOT a Gerstner/water shader — the dev material may render
 	/// the tint opaque; swap in a real water material later. Only the WaterVolume properties you pass
 	/// are set (engine defaults otherwise). Returns {created, gameObject{id,...}, size,
-	/// appliedProperties[], surface{id,...}|null, note, nextSteps[]}. Next: start_play and drop a
+	/// appliedProperties[], surface{id,...}|null, note, nextSteps[]}. Next: play_start and drop a
 	/// physics prop in to verify buoyancy; tune FluidDensity/LinearDrag/WaveAmplitude etc. with
-	/// set_property on the WaterVolume. Scene-mutating — refused during play mode.
+	/// set_component on the WaterVolume. Scene-mutating — refused during play mode.
 	/// </summary>
 	/// <param name="name">GameObject name. Defaults to 'Water'.</param>
 	/// <param name="position">World position of the volume's CENTRE (the surface sits at z + size.z/2 + surfaceOffset). As "x,y,z" (or JSON {x,y,z}).</param>
@@ -140,7 +140,7 @@ public static class BridgeWorldTools
 	/// Build a standalone heightmap terrain mesh (a MeshComponent) from a hills/clearings JSON spec —
 	/// independent of MapBuilder. Use when you don't have a MapBuilder component in the scene and want
 	/// one-shot terrain. Returns `built`, `id` (the new GameObject's GUID), `name`, `vertices`, and
-	/// `faces`; pass `id` to assign_material, set_transform, or delete_gameobject. Note:
+	/// `faces`; pass `id` to assign_material, set_game_object, or delete_game_object. Note:
 	/// raycast_terrain cannot sample this mesh (it requires MapBuilder).
 	/// </summary>
 	/// <param name="size">Total terrain size (world units, square).</param>

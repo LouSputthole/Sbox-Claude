@@ -14,7 +14,7 @@ using Editor.Mcp;
 public static class BridgePlayModeTools
 {
 	/// <summary>
-	/// Read a component property value during play mode. Must call start_play first.
+	/// Read a component property value during play mode. Must call play_start first.
 	/// </summary>
 	/// <param name="id">GUID of the GameObject.</param>
 	/// <param name="component">Component type name.</param>
@@ -25,9 +25,9 @@ public static class BridgePlayModeTools
 
 	/// <summary>
 	/// Set a component property value during play mode — tweak values live while the game runs. Errors
-	/// if the game is not playing (start_play first). Returns { set, id, component, property, value }
-	/// like set_property; read it back with get_runtime_property. Runtime changes are DISCARDED when
-	/// play mode stops — use set_property in edit mode to persist.
+	/// if the game is not playing (play_start first). Returns { set, id, component, property, value }
+	/// like set_component; read it back with get_runtime_property. Runtime changes are DISCARDED when
+	/// play mode stops — use set_component in edit mode to persist.
 	/// </summary>
 	/// <param name="id">GUID of the GameObject.</param>
 	/// <param name="component">Component type name.</param>

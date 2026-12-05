@@ -404,7 +404,7 @@ public class TuneVehicleHandler : IBridgeHandler
 			missing,
 			note = missing.Count > 0
 				? "Some preset properties don't exist on this component — presets target create_vehicle_controller scaffolds; others tune partially."
-				: "Preset applied. Enter play mode and drive to feel it; fine-tune the same properties with set_property."
+				: "Preset applied. Enter play mode and drive to feel it; fine-tune the same properties with set_component."
 		} );
 	}
 }

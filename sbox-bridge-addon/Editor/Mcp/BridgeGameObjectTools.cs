@@ -9,16 +9,16 @@ using Editor.Mcp;
 /// <summary>
 /// GameObject lifecycle, hierarchy, transforms, tags, selection, and bulk layout (align,
 /// distribute, scatter, snap-to-ground, grid duplicate) in the open scene. Objects are referenced
-/// by GUID from get_scene_hierarchy or find_objects.
+/// by GUID from scene_tree or find_game_objects.
 /// </summary>
-[McpToolset( "bridge_gameobject", "GameObject lifecycle, hierarchy, transforms, tags, selection, and bulk layout (align, distribute, scatter, snap-to-ground, grid duplicate) in the open scene. Objects are referenced by GUID from get_scene_hierarchy or find_objects." )]
+[McpToolset( "bridge_gameobject", "GameObject lifecycle, hierarchy, transforms, tags, selection, and bulk layout (align, distribute, scatter, snap-to-ground, grid duplicate) in the open scene. Objects are referenced by GUID from scene_tree or find_game_objects." )]
 public static class BridgeGameObjectTools
 {
 	/// <summary>
 	/// Align several GameObjects on one axis so they share a coordinate. mode = first (match the first
 	/// object), min, max, or average; defaults to first. Returns { aligned, axis, mode, target } —
-	/// aligned is the object count and target the shared coordinate; verify positions with
-	/// get_scene_hierarchy or a screenshot.
+	/// aligned is the object count and target the shared coordinate; verify positions with scene_tree
+	/// or a screenshot.
 	/// </summary>
 	/// <param name="ids">GUIDs of the GameObjects to align (&gt;= 2).</param>
 	/// <param name="axis">Axis to align on. One of: x | y | z.</param>
@@ -52,8 +52,8 @@ public static class BridgeGameObjectTools
 
 	/// <summary>
 	/// Clone a GameObject with all its components. Returns { duplicated, original, gameObject } —
-	/// gameObject.id is the clone's new GUID; pass it to set_transform / add_component_with_properties.
-	/// If offset is omitted the clone lands exactly on top of the original.
+	/// gameObject.id is the clone's new GUID; pass it to set_game_object / add_component. If offset is
+	/// omitted the clone lands exactly on top of the original.
 	/// </summary>
 	/// <param name="id">GUID of the GameObject to duplicate.</param>
 	/// <param name="name">New name for the clone.</param>
@@ -106,7 +106,7 @@ public static class BridgeGameObjectTools
 
 	/// <summary>
 	/// Read the tags currently on a GameObject. (Pair with set_tags to add/remove/clear, and
-	/// find_objects to query by tag.).
+	/// find_game_objects to query by tag.).
 	/// </summary>
 	/// <param name="id">GUID of the GameObject.</param>
 	[McpTool.ReadOnly( "get_tags" )]

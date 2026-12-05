@@ -134,7 +134,7 @@ public class AddMoviePlayerHandler : IBridgeHandler
 			movie = movieInfo,
 			note = movieInfo == null
 				? "No movie wired yet — pass moviePath (see list_movies), or set the Resource in the inspector."
-				: "Playback runs in PLAY MODE — start_play then play_movie, and verify with capture_view.",
+				: "Playback runs in PLAY MODE — play_start then play_movie, and verify with capture_view.",
 			gameObject = ClaudeBridge.SerializeGo( go )
 		} );
 	}
@@ -209,8 +209,8 @@ public class PlayMovieHandler : IBridgeHandler
 			isLooping = player.IsLooping,
 			mode = Game.IsPlaying ? "play" : "edit",
 			note = Game.IsPlaying
-				? "Playing — capture_view/take_screenshot to see it."
-				: "Edit mode: state set, but clips only advance in PLAY MODE (start_play) or via the Movie Maker dock preview."
+				? "Playing — capture_view/camera_screenshot to see it."
+				: "Edit mode: state set, but clips only advance in PLAY MODE (play_start) or via the Movie Maker dock preview."
 		} );
 	}
 }

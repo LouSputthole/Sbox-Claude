@@ -135,7 +135,7 @@ public static class BridgeScaffoldPolishTools
 	/// camera itself and does not need to sit on the camera. Returns { created, path, className,
 	/// skipAction, lockInput, letterbox, nextSteps } — path is the generated .cs (letterbox lists the
 	/// overlay files when enabled). Follow with trigger_hotload, then get_compile_errors, then attach
-	/// via add_component_with_properties (component=className).
+	/// via add_component (component=className).
 	/// </summary>
 	/// <param name="name">Class name for the generated component. Defaults to 'CutsceneDirector'.</param>
 	/// <param name="directory">Subdirectory for the generated files. Defaults to 'Code'.</param>
@@ -163,7 +163,7 @@ public static class BridgeScaffoldPolishTools
 	/// (add_screen_panel) so the HUD renders. Returns { created, path, className, charsPerSecond,
 	/// advanceAction, panel, nextSteps } — panel lists the generated '&lt;Name&gt;Panel' HUD files.
 	/// Follow with trigger_hotload, then get_compile_errors, then attach both components via
-	/// add_component_with_properties.
+	/// add_component.
 	/// </summary>
 	/// <param name="name">Class name for the generated dialogue component (the HUD panel is generated as '&lt;Name&gt;Panel'). Defaults to 'DialogueSystem'.</param>
 	/// <param name="directory">Subdirectory for the generated files. Defaults to 'Code'.</param>
@@ -207,7 +207,7 @@ public static class BridgeScaffoldPolishTools
 	/// player object. Pairs with create_networked_player (add it to the generated player prefab so
 	/// every remote player is labeled). Returns { created, path, className, maxDistance, heightOffset,
 	/// note, nextSteps }. Follow with trigger_hotload, then get_compile_errors, then attach via
-	/// add_component_with_properties (component=className).
+	/// add_component (component=className).
 	/// </summary>
 	/// <param name="name">Class name for the generated component. Defaults to 'ProxyNametag'.</param>
 	/// <param name="directory">Subdirectory for the generated .cs file. Defaults to 'Code'.</param>
@@ -231,8 +231,8 @@ public static class BridgeScaffoldPolishTools
 	/// 'low' CSS class (red by default). Shows '--:--' (and fades out via the 'unbound' class) until a
 	/// machine exists. Returns { created, razorPath, scssPath, className, lowTimeSeconds, note,
 	/// nextSteps }. Renders NOTHING without a ScreenPanel host: follow with trigger_hotload, then
-	/// add_screen_panel, then add_component_with_properties (component=className) on the same object;
-	/// verify with capture_view (renderUI=true) in play mode.
+	/// add_screen_panel, then add_component (component=className) on the same object; verify with
+	/// capture_view (renderUI=true) in play mode.
 	/// </summary>
 	/// <param name="name">Class name for the generated panel. Defaults to 'RoundTimerHud'.</param>
 	/// <param name="directory">Subdirectory for the generated .razor + .razor.scss. Defaults to 'Code/UI'.</param>
@@ -280,15 +280,15 @@ public static class BridgeScaffoldPolishTools
 	/// line short, StopDialogue() to abort). Static events: OnLineStarted(dialogue, lineIndex, speaker)
 	/// + OnDialogueFinished(dialogue). Returns {created, path, className, lineCount, voiceCount,
 	/// propertyNames[], note}. Next: trigger_hotload + get_compile_errors, attach (targetId re-call or
-	/// add_component_with_properties), fill Lines/Voices in the inspector or bake them via params, call
-	/// Begin() from game code (or autoStart:true; pair with create_interactable). Limits &amp; honesty:
-	/// the editor cannot playtest audio, so the LIVE viseme stream is RUNTIME-UNVERIFIED — the
-	/// generated LogVisemes() helper + DebugLogVisemes property confirm it in seconds in play mode (the
-	/// API surface and mapping data ARE live-verified); models without baked viseme data log a warning
-	/// and stay audio-only (Citizen has it); voices are machine/OS-specific and TrySetVoice is
-	/// best-effort; LOCAL-only — call Begin() inside an [Rpc.Broadcast] for everyone; a bound HUD's own
-	/// advance input stays active (it only ends that HUD's display, not the audio). Refused during play
-	/// mode; refuses to overwrite an existing file.
+	/// add_component), fill Lines/Voices in the inspector or bake them via params, call Begin() from
+	/// game code (or autoStart:true; pair with create_interactable). Limits &amp; honesty: the editor
+	/// cannot playtest audio, so the LIVE viseme stream is RUNTIME-UNVERIFIED — the generated
+	/// LogVisemes() helper + DebugLogVisemes property confirm it in seconds in play mode (the API
+	/// surface and mapping data ARE live-verified); models without baked viseme data log a warning and
+	/// stay audio-only (Citizen has it); voices are machine/OS-specific and TrySetVoice is best-effort;
+	/// LOCAL-only — call Begin() inside an [Rpc.Broadcast] for everyone; a bound HUD's own advance
+	/// input stays active (it only ends that HUD's display, not the audio). Refused during play mode;
+	/// refuses to overwrite an existing file.
 	/// </summary>
 	/// <param name="name">Class/file name. Defaults to 'LipsyncDialogue'. Sanitized to a valid C# identifier.</param>
 	/// <param name="directory">Subdirectory under the project root for the .cs file. Defaults to 'Code'.</param>
@@ -304,7 +304,7 @@ public static class BridgeScaffoldPolishTools
 	/// <param name="bindHud">true (default): loosely bind a create_dialogue_system HUD in the scene (TypeLibrary capability match) and mirror each line into it. false: no HUD mirroring.</param>
 	/// <param name="autoStart">true: Begin() fires in OnStart. Defaults to false (call Begin() from game code).</param>
 	/// <param name="debugLogVisemes">true: log the live viseme stream ~4x/second while speaking — the fast way to runtime-verify the mouth drive. Defaults to false.</param>
-	/// <param name="targetId">GUID of a GameObject to attach the component to (only attaches if the type is already in the TypeLibrary — hotload first, then re-call or use add_component_with_properties).</param>
+	/// <param name="targetId">GUID of a GameObject to attach the component to (only attaches if the type is already in the TypeLibrary — hotload first, then re-call or use add_component).</param>
 	[McpTool( "generate_lipsync_dialogue" )]
 	public static Task<object> GenerateLipsyncDialogue( string name = null, string directory = null, JsonNode lines = null, JsonNode voices = null, double? volume = null, bool? positional = null, bool? driveMouth = null, double? morphScale = null, double? mouthSmoothSeconds = null, double? lineGapSeconds = null, double? lineTimeoutSeconds = null, bool? bindHud = null, bool? autoStart = null, bool? debugLogVisemes = null, string targetId = null )
 		=> McpGate.Run( "generate_lipsync_dialogue", McpGate.Args( ( "name", name ), ( "directory", directory ), ( "lines", lines ), ( "voices", voices ), ( "volume", volume ), ( "positional", positional ), ( "driveMouth", driveMouth ), ( "morphScale", morphScale ), ( "mouthSmoothSeconds", mouthSmoothSeconds ), ( "lineGapSeconds", lineGapSeconds ), ( "lineTimeoutSeconds", lineTimeoutSeconds ), ( "bindHud", bindHud ), ( "autoStart", autoStart ), ( "debugLogVisemes", debugLogVisemes ), ( "targetId", targetId ) ) );

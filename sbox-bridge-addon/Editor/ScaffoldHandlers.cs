@@ -273,7 +273,7 @@ public class SetComponentReferenceHandler : IBridgeHandler
 			return Task.FromResult<object>( new
 			{
 				error = $"Property '{propertyName}' has type '{propType.Name}', which is neither a GameObject nor a Component. " +
-				        "set_component_reference only wires object/component references; use set_property for primitives."
+				        "set_component_reference only wires object/component references; use set_component for primitives."
 			} );
 		}
 		catch ( Exception ex )
@@ -409,7 +409,7 @@ public class CreateObjectiveSystemHandler : IBridgeHandler
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet â€” trigger_hotload, then place it with add_component_to_new_object (component=\"{className}\").";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet â€” trigger_hotload, then place it with create_game_object (components=\"{className}\").";
 			return null;
 		}
 
@@ -636,7 +636,7 @@ public class CreateHealthSystemHandler : IBridgeHandler
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet â€” trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet â€” trigger_hotload, then add it with add_component.";
 			return null;
 		}
 
@@ -841,7 +841,7 @@ public class CreatePickupHandler : IBridgeHandler
 					var r = go.AddComponent<ModelRenderer>();
 					r.Model = model;
 				}
-				else note = AppendNote( note, $"Model not found: {mp.GetString()} (cloud assets need install_asset)." );
+				else note = AppendNote( note, $"Model not found: {mp.GetString()} (cloud assets need install_package)." );
 			}
 			catch ( Exception ex ) { note = AppendNote( note, $"Model load failed: {ex.Message}" ); }
 		}
@@ -855,7 +855,7 @@ public class CreatePickupHandler : IBridgeHandler
 		}
 		else
 		{
-			note = AppendNote( note, $"Built the pickup object + trigger, but {className} is not in the TypeLibrary yet â€” trigger_hotload, then add_component_with_properties (component=\"{className}\") on this GameObject." );
+			note = AppendNote( note, $"Built the pickup object + trigger, but {className} is not in the TypeLibrary yet â€” trigger_hotload, then add_component (type=\"{className}\") on this GameObject." );
 		}
 
 		return ClaudeBridge.SerializeGo( go );
@@ -995,7 +995,7 @@ public class CreateEconomyWalletHandler : IBridgeHandler
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet â€” trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet â€” trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }
@@ -1135,7 +1135,7 @@ public class CreateRoundPhaseMachineHandler : IBridgeHandler
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet â€” trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet â€” trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }
@@ -1291,7 +1291,7 @@ public class CreateDayNightClockHandler : IBridgeHandler
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet â€” trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet â€” trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }
@@ -1412,7 +1412,7 @@ public class CreateInteractableHandler : IBridgeHandler
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }
@@ -1560,7 +1560,7 @@ public class CreateWeightedLootTableHandler : IBridgeHandler
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }
@@ -1694,7 +1694,7 @@ public class CreateSaveSystemHandler : IBridgeHandler
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }
@@ -2055,7 +2055,7 @@ public class CreateInventoryHandler : IBridgeHandler
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }
@@ -2301,7 +2301,7 @@ public class CreateStatModifierSystemHandler : IBridgeHandler
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }
@@ -2494,7 +2494,7 @@ public class CreatePlacementModeHandler : IBridgeHandler
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }

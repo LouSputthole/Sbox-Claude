@@ -14,10 +14,10 @@ public static class BridgeNpcTools
 {
 	/// <summary>
 	/// Wire a placed route (or an arbitrary ordered GUID list) into an NpcBrain's Waypoints list on a
-	/// target NPC. This is the list-of-GameObject-references case that plain set_property can't
+	/// target NPC. This is the list-of-GameObject-references case that plain set_component can't
 	/// express. Pass either waypointIds (explicit order) or routeId (a route parent whose children
 	/// become the waypoints in hierarchy order). The list count is returned; List&lt;GameObject&gt;
-	/// refs may read back as handles/GUIDs via get_property, so trust the count or confirm patrol in
+	/// refs may read back as handles/GUIDs via get_game_object, so trust the count or confirm patrol in
 	/// play mode.
 	/// </summary>
 	/// <param name="npcId">GUID of the GameObject holding the NpcBrain (or any component with a List&lt;GameObject&gt; waypoint property).</param>
@@ -34,7 +34,7 @@ public static class BridgeNpcTools
 	/// sight range + a line-of-sight trace (respects walls/trees) + proximity hearing — with
 	/// last-known-position memory (lose-LOS -&gt; search -&gt; give up -&gt; resume). This is the
 	/// decision layer on top of bake_navmesh / NavMeshAgent movement. Pick a behavior preset, then tune
-	/// via the generated [Property] fields with set_property. After generating: trigger_hotload +
+	/// via the generated [Property] fields with set_component. After generating: trigger_hotload +
 	/// get_compile_errors, place a route with place_patrol_route + assign_patrol_route, bake_navmesh,
 	/// and verify perception in EDIT mode with simulate_npc_perception (chase/search behavior needs
 	/// play mode). The component is added to a GameObject like any other; it auto-adds a NavMeshAgent
@@ -69,13 +69,13 @@ public static class BridgeNpcTools
 	/// outside the schedule, plus a static OnTaskChanged(brain, taskName) event and [Sync(FromHost)]
 	/// CurrentTask. Entries with endHour &lt; startHour wrap past midnight. Returns {created, path,
 	/// className, tasks[], propertyNames[], note}. Next: trigger_hotload + get_compile_errors, attach
-	/// (targetId or add_component_with_properties), create the named target GameObjects (e.g.
-	/// 'WorkSpot'), pair with create_day_night_clock for shared time, verify via get_runtime_property
-	/// CurrentTask in play mode. Limits: default movement is a direct transform walk (walks through
-	/// walls) — pass useNavMeshAgent:true for pathfinding (then bake_navmesh is REQUIRED); a clock with
-	/// a different shape (e.g. 0..1 DayProgress) will NOT bind; networked default true won't tick in a
-	/// no-session solo playtest (networked:false to iterate). Refused during play mode; refuses to
-	/// overwrite an existing file.
+	/// (targetId or add_component), create the named target GameObjects (e.g. 'WorkSpot'), pair with
+	/// create_day_night_clock for shared time, verify via get_runtime_property CurrentTask in play
+	/// mode. Limits: default movement is a direct transform walk (walks through walls) — pass
+	/// useNavMeshAgent:true for pathfinding (then bake_navmesh is REQUIRED); a clock with a different
+	/// shape (e.g. 0..1 DayProgress) will NOT bind; networked default true won't tick in a no-session
+	/// solo playtest (networked:false to iterate). Refused during play mode; refuses to overwrite an
+	/// existing file.
 	/// </summary>
 	/// <param name="name">Class/file name. Defaults to 'NpcScheduleBrain'. Sanitized to a valid C# identifier.</param>
 	/// <param name="directory">Subdirectory under the project root for the .cs file. Defaults to 'Code'.</param>
@@ -166,7 +166,7 @@ public static class BridgeNpcTools
 	/// checkable in edit mode (no flaky screenshot timing) — e.g. place the Sasquatch, place a camper
 	/// behind a tree, and confirm the tree blocks LOS. Call params override the brain's values, so it
 	/// also works before/without an NpcBrain (uses defaults). Safe in play mode too (read-only, like
-	/// raycast).
+	/// scene_trace).
 	/// </summary>
 	/// <param name="npcId">GUID of the NPC GameObject (ideally with an NpcBrain; its perception [Property] values are read).</param>
 	/// <param name="targetId">GUID of the target GameObject to test visibility to (e.g. a player). Provide this OR point.</param>

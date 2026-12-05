@@ -75,11 +75,11 @@ export function registerVehicleTools(
   // ── tune_vehicle ─────────────────────────────────────────────────
   server.tool(
     "tune_vehicle",
-    "Apply a handling preset to a vehicle component on a GameObject: arcade (forgiving), drift (low grip, sharp steering), offroad (soft long-travel suspension), or race (fast, planted). Sets EngineForce/MaxSpeed/SteerStrength/GripFactor/SuspensionStrength/SuspensionDamping by name via reflection — targets create_vehicle_controller scaffolds out of the box, partially tunes anything exposing those property names. Returns { tuned, preset, component, applied, missing } — missing lists properties the component lacks. Auto-finds the first component with 'Vehicle' in its type name; pass component to target explicitly. Scene-mutating: refused during play mode (use set_property on runtime objects while playing)",
+    "Apply a handling preset to a vehicle component on a GameObject: arcade (forgiving), drift (low grip, sharp steering), offroad (soft long-travel suspension), or race (fast, planted). Sets EngineForce/MaxSpeed/SteerStrength/GripFactor/SuspensionStrength/SuspensionDamping by name via reflection — targets create_vehicle_controller scaffolds out of the box, partially tunes anything exposing those property names. Returns { tuned, preset, component, applied, missing } — missing lists properties the component lacks. Auto-finds the first component with 'Vehicle' in its type name; pass component to target explicitly. Scene-mutating: refused during play mode (use set_component on runtime objects while playing)",
     {
       id: z
         .string()
-        .describe("GUID of the GameObject carrying the vehicle component (from find_objects)"),
+        .describe("GUID of the GameObject carrying the vehicle component (from find_game_objects)"),
       preset: z
         .enum(["arcade", "drift", "offroad", "race"])
         .describe("Handling preset to apply"),

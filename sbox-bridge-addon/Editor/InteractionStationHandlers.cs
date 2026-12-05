@@ -110,13 +110,13 @@ public class AddInteractionStationHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject."
-						: $"Place it on your station prop: add_component_to_new_object (component=\"{className}\") after the hotload, or re-run with targetId. Give the prop a Collider so IPressable can be raycast by the player's use key.",
+						: $"Place it on your station prop: create_game_object (components=\"{className}\") after the hotload, or re-run with targetId. Give the prop a Collider so IPressable can be raycast by the player's use key.",
 					$"Subscribe to open your overlay UI: {className}.OnStationOpened += user => {{ if ( user == myLocalPlayer ) OpenStationUI(); }}; -- filter to your LOCAL player so only the presser sees the personal overlay.",
 					$"Close/leave the station from your UI or a walk-away check: GetComponent<{className}>()?.Leave( myPlayerGameObject ); -- this starts the {grace.ToString( ci )}s reservation grace window for the last user.",
 					reqLevel > 0
 						? $"RequiredLevel is {reqLevel}: wire the gate to your progression system with {className}.ResolveUserLevel = go => go.GetComponent<YourProgress>()?.Level ?? 0; (the gate is inactive until this is set)."
-						: $"RequiredLevel is 0 (no level gate). Set it with set_property and wire {className}.ResolveUserLevel to activate the gate.",
-					"Tune GraceSeconds / RequiredLevel / Prompt with set_property. Occupancy is host-authoritative; multiplayer claims route through the [Rpc.Host] Occupy() -- re-validate the caller inside it for a competitive game (NetFlags is not security)."
+						: $"RequiredLevel is 0 (no level gate). Set it with set_component and wire {className}.ResolveUserLevel to activate the gate.",
+					"Tune GraceSeconds / RequiredLevel / Prompt with set_component. Occupancy is host-authoritative; multiplayer claims route through the [Rpc.Host] Occupy() -- re-validate the caller inside it for a competitive game (NetFlags is not security)."
 				}
 			} );
 		}
@@ -138,7 +138,7 @@ public class AddInteractionStationHandler : IBridgeHandler
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }

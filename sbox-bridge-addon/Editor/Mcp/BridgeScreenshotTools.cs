@@ -23,9 +23,9 @@ public static class BridgeScreenshotTools
 	/// solid boxes (the font atlas is not resolved for the capture pass — images and layout are
 	/// correct, so a blank HUD here is NOT a HUD bug; verify text another way), and Terrain
 	/// renders as a truncated ribbon from any temporary camera because its clipmap centres on
-	/// the editor/main camera — verify terrain scenes with take_screenshot or in play mode.
+	/// the editor/main camera — verify terrain scenes with the native camera_screenshot (main camera) or editor_camera_screenshot, or in play mode.
 	/// </summary>
-	/// <param name="id">GUID of a GameObject to auto-frame (from get_scene_hierarchy or find_objects).</param>
+	/// <param name="id">GUID of a GameObject to auto-frame (from scene_tree or find_game_objects).</param>
 	/// <param name="position">Camera position as "x,y,z".</param>
 	/// <param name="lookAt">Point to aim the camera at, as "x,y,z".</param>
 	/// <param name="rotation">Camera rotation as "pitch,yaw,roll" degrees (alternative to lookAt).</param>
@@ -44,7 +44,7 @@ public static class BridgeScreenshotTools
 	/// Frame a GameObject or a free camera position and return the shot as an inline PNG image.
 	/// Same as capture_view (kept under its historical name — existing workflows use it), with the
 	/// same capture limits: UI text may rasterise as boxes, and Terrain renders truncated from a
-	/// temporary camera (clipmap centres on the main camera) — verify terrain via take_screenshot.
+	/// temporary camera (clipmap centres on the main camera) — verify terrain via the native camera_screenshot or editor_camera_screenshot.
 	/// </summary>
 	/// <param name="id">GUID of a GameObject to auto-frame.</param>
 	/// <param name="position">Camera position as "x,y,z".</param>

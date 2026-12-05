@@ -46,7 +46,7 @@ internal static class McpGate
 	internal static async Task<object> Run( string command, JsonObject args )
 	{
 		if ( ClaudeBridge.IsSceneMutating( command ) && Game.IsPlaying )
-			throw new Exception( $"'{command}' mutates the scene and is refused during play mode. Stop play first (stop_play or the built-in play_stop)." );
+			throw new Exception( $"'{command}' mutates the scene and is refused during play mode. Stop play first (play_stop)." );
 
 		var handler = ClaudeBridge.GetHandler( command )
 			?? throw new Exception( $"Unknown bridge command: {command}" );

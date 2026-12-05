@@ -999,7 +999,7 @@ public static class ClaudeBridge
 			{
 				id,
 				success = false,
-				error = $"'{command}' is not allowed while play mode is active. Stop play first (stop_play) and try again."
+				error = $"'{command}' is not allowed while play mode is active. Stop play first (play_stop) and try again."
 			} );
 		}
 
@@ -3618,7 +3618,7 @@ public class CreatePlayerControllerHandler : IBridgeHandler
 		note = ( note == null ? "" : note + " " ) +
 			$"Built the player rig (GameObject + CharacterController" + ( createCamera ? " + Camera" : "" ) +
 			$"). The {className} controller is NOT attached yet — it's not in the TypeLibrary until a recompile. " +
-			$"Next: trigger_hotload, then add_component_with_properties (id=this GameObject, component=\"{className}\").";
+			$"Next: trigger_hotload, then add_component (id=this GameObject, type=\"{className}\").";
 
 		return ClaudeBridge.SerializeGo( go );
 	}
@@ -7576,7 +7576,7 @@ public class SpawnModelHandler : IBridgeHandler
 		Model model = null;
 		try { model = Model.Load( modelPath ); } catch { }
 		if ( model == null )
-			return Task.FromResult<object>( new { error = $"Model not found: {modelPath}. Cloud assets must be installed first (install_asset)." } );
+			return Task.FromResult<object>( new { error = $"Model not found: {modelPath}. Cloud assets must be installed first (install_package)." } );
 
 		// Model.Load NEVER returns null for an unmounted/missing path — it returns the engine
 		// ERROR placeholder (the giant checkered box), which then renders as a "success". Detect
@@ -7603,7 +7603,7 @@ public class SpawnModelHandler : IBridgeHandler
 				model = modelPath,
 				warning = $"'{modelPath}' resolved to the ERROR placeholder model (path not mounted). " +
 					"The object spawned but renders as the giant checkered ERROR box. " +
-					"If this is a Cloud asset, install it first with install_asset.",
+					"If this is a Cloud asset, install it first with install_package.",
 				gameObject = ClaudeBridge.SerializeGo( go )
 			} );
 		}
@@ -8440,7 +8440,7 @@ public class FrameCameraHandler : IBridgeHandler
 			framed = true,
 			target,
 			center = new { box.Center.x, box.Center.y, box.Center.z },
-			note = "Editor camera moved — take_screenshot now captures this view."
+			note = "Editor camera moved — editor_camera_screenshot now captures this view."
 		} );
 	}
 }

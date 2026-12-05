@@ -19,7 +19,7 @@ public static class BridgePlaytestTools
 	/// action down long enough that Input.Pressed fires its rising edge. This is the reliable
 	/// alternative to simulate_input, which only sets an action for ONE frame and so MISSES
 	/// edge-triggered controls (Input.Pressed) and cannot inject analog move/look at all. Requires
-	/// start_play first. Runs ASYNC across editor frames and returns immediately — the job keeps
+	/// play_start first. Runs ASYNC across editor frames and returns immediately — the job keeps
 	/// applying for `frames` (or `durationMs`) frames. After it runs, confirm with drive_player_status,
 	/// then verify the actual effect with capture_view / get_runtime_property. Provide at least one of
 	/// look / lookDelta / move / action.
@@ -49,7 +49,7 @@ public static class BridgePlaytestTools
 
 	/// <summary>
 	/// Run a scripted gameplay-verification sequence in PLAY MODE and get a pass/fail transcript
-	/// (start_play first; poll playtest_status until finished). Each step is an object with ONE verb: •
+	/// (play_start first; poll playtest_status until finished). Each step is an object with ONE verb: •
 	/// { "move": {"x":1,"y":0}, "frames":60 } — analog move in the controller frame (x=fwd/back,
 	/// y=left/right); auto-sets UseInputControls=false and zeroes WishVelocity after. Movement is
 	/// controller-specific/best-effort. • { "look": {"pitch":0,"yaw":90,"roll":0} } / { "lookDelta":

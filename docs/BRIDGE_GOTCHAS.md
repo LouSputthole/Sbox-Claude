@@ -91,9 +91,10 @@ files — nothing you wrote is wrong.
 **Fix:** **`restart_editor`.** A clean editor relaunch re-registers the default surface
 and traces work again. Don't try to patch it from code — there's nothing to patch.
 
-**v1.10.0 — now auto-detected:** `raycast` / `raycast_terrain` catch this specific failure
-and return `{ recoverable: true, recovery: "restart_editor" }` with a plain-English message
+**v1.10.0 — now auto-detected:** the bridge's `raycast_terrain` catches this specific failure
+and returns `{ recoverable: true, recovery: "restart_editor" }` with a plain-English message
 instead of a raw exception, so the next step is unambiguous (restart, then retry the trace).
+The native `scene_trace` surfaces the raw error — same fix.
 
 ---
 
@@ -113,9 +114,9 @@ a reference that wasn't part of the project when the editor started.
 re-resolves the project graph and compiles against the new package. After that, normal
 `trigger_hotload` works again for ordinary code edits.
 
-**v1.10.0 — now warned proactively:** `install_asset` returns `restartRecommended: true`
-(with a note), and `trigger_hotload` includes a `packageNote`, so a newly-added package
-reference no longer silently fails to resolve — the bridge tells you to restart.
+**v1.10.0 — now warned proactively:** `trigger_hotload` includes a `packageNote`, so a
+newly-added package reference no longer silently fails to resolve — the bridge tells you to
+restart. A library pulled in with native `install_package` needs the same restart.
 
 ---
 
@@ -277,9 +278,9 @@ can't tell *which* file or line tripped it.
 
 ---
 
-## 8. `take_screenshot` 30 s timeout usually means a GPU/render stall
+## 8. A screenshot's 30 s timeout usually means a GPU/render stall
 
-**Symptom:** `take_screenshot` (or `screenshot_from`) hangs and times out at ~30 s. Other
+**Symptom:** `camera_screenshot` / `capture_view` (or `screenshot_from`) hangs and times out at ~30 s. Other
 tools may also feel sluggish.
 
 **Why:** The capture path needs the renderer to produce a frame. If the GPU/render
@@ -302,7 +303,7 @@ observed on 26.07.08b: two syncs recompiled within seconds, then every later syn
 append, touch) was ignored until an editor restart, including on a freshly-booted editor.
 Assume external addon edits DON'T hotload.
 
-- **Reliable loop:** sync files → `restart_editor` (works over the native server too:
+- **Reliable loop:** sync files → `restart_editor` (works over sbox-cli too:
   `call_tool {name:"restart_editor"}`) → wait for the heartbeat (~90-150 s) → verify.
 - **Assembly fingerprint:** successful compiles log NOTHING (only failures log
   `Compile of '<addon>' Failed:`), so don't read silence as staleness — check
@@ -519,7 +520,7 @@ then retry.
 
 ## 18. Captures render UI text as solid boxes — that is NOT a HUD bug
 
-**Symptom:** `take_screenshot` / `capture_view` / `screenshot_orbit` show every `ScreenPanel`
+**Symptom:** `camera_screenshot` / `capture_view` / `screenshot_orbit` show every `ScreenPanel`
 label as a filled rectangle with no glyphs; images and layout are fine. Easy to mistake for a
 "HUD text is blank" bug and burn a session on it.
 
@@ -534,16 +535,17 @@ a human look — and treat glyph-less boxes in a capture as *expected*.
 
 **Symptom:** `capture_view` / `screenshot_from` / `screenshot_orbit` show the terrain cut off
 around one spot, with props "floating" beyond it; the same map looks perfect in play mode via
-`take_screenshot`.
+`camera_screenshot`.
 
 **Why:** Terrain's clipmap renderer centres on the **editor / main camera**, not on the
 temporary capture camera, so the high-detail region sits wherever the editor camera is. (SDK
 26.07.22.)
 
-**Fix:** Judge terrain with `take_screenshot` (main camera) or in play mode; use the temp
-cameras for props and layout only. Two related landmines are now refused by `set_property`:
-`Terrain.ClipMapLodExtentTexels` and `Terrain.Enabled` both stop terrain rendering until the
-scene is reloaded, and a scene that *serialises* `ClipMapLodExtentTexels` NREs in
+**Fix:** Judge terrain with native `camera_screenshot` (main camera) /
+`editor_camera_screenshot` or in play mode; use the temp cameras for props and layout only.
+Two related landmines: never set `Terrain.ClipMapLodExtentTexels` or `Terrain.Enabled` —
+the bridge's old property setter refused them, native `set_component` does NOT. Both stop
+terrain rendering until the scene is reloaded, and a scene that *serialises* `ClipMapLodExtentTexels` NREs in
 `CreateClipmapSceneObject` on every load.
 
 ## 20. A modal editor dialog starves the bridge — and used to look exactly like a crash
@@ -565,6 +567,34 @@ another blocking dialog. `multiplayer_test_status` is unreachable during such a 
 same reason; the join/spawn lines in `sbox-dev.log` (lifeline `read_log`) remain the reliable
 signal.
 
+## 21. Code in the global `<engine>/addons/` folder hangs the editor at startup
+
+**Symptom:** The editor never finishes loading: "Base projects failed to compile. Can't
+continue." Nothing project-specific looks wrong. (Seen 2026-12-05, engine 26.11.24a.)
+
+**Why:** Since the November 2026 update the global `<engine>/addons/` folder is compiled as a
+**base project** at startup. A stale custom addon there (here: an old v1
+`sbox-bridge-addon` copy) that no longer compiles stops the editor before any project loads.
+
+**Fix:** Never put code in the global addons folder — custom code, the bridge included, goes
+in the project's `Libraries/`. Delete the stale folder and relaunch.
+
+## 22. ONE library failing to compile stops ALL of the project's code loading
+
+**Symptom:** The editor opens, native tools answer, but every `bridge_*` tool is gone — and
+your own game components are missing too. The bridge's own code is fine.
+
+**Why:** s&box compiles the project and its libraries together; one failing library stops s&box
+loading **all** of the project's code — game code, every library, the bridge — and libraries
+blocked at startup stay unloaded until an editor restart, even after the fix hotloads. Engine
+updates are the usual trigger. Real case (2026-12-05): `fish.shrimple_ragdolls` broke when
+`ModelPhysics.Bodies` became `NetList<Body>`.
+
+**Fix:** Check `compile_status` / `editor_status` `LastCompileErrors` or the lifeline's
+`get_compile_errors` — the culprit is often NOT the bridge. Fix the library (for the ragdolls
+case: declare the property as `IReadOnlyList<ModelPhysics.Body>`), or remove it, then
+**restart the editor**.
+
 ## Quick reference
 
 | Symptom | Not fixable because… | Do this |
@@ -579,7 +609,7 @@ signal.
 | Root type-selector SCSS does nothing | engine skips root type-selectors | use **class** selectors |
 | `Error opening stylesheet … (File not found)` | harmless existence probe | ignore it |
 | Compile fails, no file path, generic wrapper | whitelist rejection masked by broken-reference cascade | `read_log` filter `"Error \|"`; `array.Clone()` → `.ToArray()` |
-| `take_screenshot` times out at 30 s | GPU/render stall (`ToolsStallMonitor`) | `restart_editor` (saved scene survives) |
+| A screenshot times out at 30 s | GPU/render stall (`ToolsStallMonitor`) | `restart_editor` (saved scene survives) |
 | `describe_type` on `Game`/`Stats` comes back empty | it doesn't report statics, constructors, or public fields | `get_method_signature` (param is `type`, not `name`) or `execute_csharp` reflection; read **`hasDefault`** before calling a param "required" |
 | Services code won't compile / members "missing" | nested `Stats+PlayerStats`; `Board2` vs `Board`; `Entry` uses fields; `Stats.LocalPlayer` is a reflection-invisible static | code the verified shapes (#11) — trailing params have defaults (`SetValue` 2-arg and bare `Refresh()` are legal); the shipped stats scaffolds bake them in |
 | `[GameResource]` obsolete warning | attribute deprecated | `[AssetType(Name/Extension/Category)]`; extension must not suffix a built-in |
@@ -590,5 +620,7 @@ signal.
 | Hand-rolled camera effect fights a built-in | SDK added `AddShake`/`AddPunch`/`AddTilt` on CameraComponent | `describe_type` before building feel effects; `create_camera_effects` wraps the built-ins — don't stack unknowingly |
 | `MovieRecorder.Start()` NREs from every assembly after a hotload | hotload transiently corrupted the recording machinery globally (seen once) | `restart_editor`, then retry — don't debug your code first |
 | HUD labels are solid boxes in captures | capture pass runs before the font atlas resolves | verify text via `Log.Info` / runtime property; images + layout are still trustworthy |
-| Terrain cut off / props floating in `capture_view` | clipmap centres on the main camera, not the temp one | judge terrain with `take_screenshot` / play mode; never set `Terrain.ClipMapLodExtentTexels` or `Terrain.Enabled` via `set_property` |
+| Terrain cut off / props floating in `capture_view` | clipmap centres on the main camera, not the temp one | judge terrain with `camera_screenshot` / play mode; never set `Terrain.ClipMapLodExtentTexels` or `Terrain.Enabled` (native `set_component` won't stop you) |
 | Every call times out but the game keeps running | a modal dialog blocks the main thread | `get_bridge_status` now says *process alive, main thread stalled*; dismiss it, or relaunch with the full `.sbproj` path |
+| "Base projects failed to compile. Can't continue." at startup | stale code in the global `<engine>/addons/` folder is compiled as a base project | delete it; code goes in the project's `Libraries/` |
+| No `bridge_*` tools AND your own components missing | one library failed to compile, so none of the project's code loaded | `compile_status` / lifeline `get_compile_errors`; fix or remove that library; restart the editor |

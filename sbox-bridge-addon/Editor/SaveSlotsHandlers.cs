@@ -60,7 +60,7 @@ public class CreateSaveSlotsHandler : IBridgeHandler
 			var nextSteps = new[]
 			{
 				"trigger_hotload so the new component type registers in the TypeLibrary.",
-				$"Add {className} to a scene object (add_component_with_properties) or pass targetId next time.",
+				$"Add {className} to a scene object (add_component) or pass targetId next time.",
 				"Slot picker: read Manifest.Slots (Index / Used / Name / SavedAtUnix / PlaytimeSeconds); call CreateSlot / Load / Save / DeleteSlot by index.",
 				"Add your own fields to the SlotData inner class; bump the Version const when the shape changes (old slots delete-on-load).",
 				reconcile
@@ -99,7 +99,7 @@ public class CreateSaveSlotsHandler : IBridgeHandler
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }

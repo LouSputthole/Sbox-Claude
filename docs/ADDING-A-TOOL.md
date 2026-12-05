@@ -1,9 +1,10 @@
-# Adding a new tool (v2, native MCP)
+# Adding a new tool (v3, sbox-cli)
 
 The v2 architecture makes a new tool = **one static method + XML docs** in the addon's
 `Editor/` tree. No TS module, no zod schema, no npm publish, no parity audit. Discovery is
 automatic: EditorTypeLibrary picks up `[McpTool]` methods on hotload, and agents find them
-via the native server's `search_tools`.
+via sbox-cli's `search_tools` (Facepunch's contract for `[McpTool]` is
+`<engine>/bin/managed/skills/sbox-cli/references/authoring-tools.md`).
 
 Two kinds of tools:
 
@@ -30,7 +31,7 @@ public static class BridgeExampleTools
 	/// get_game_object for full details." Mention destructive behavior, truncation,
 	/// and empty-input defaults. Use searchable words — agents find tools by search_tools.
 	/// </summary>
-	/// <param name="id">GUID of the target GameObject (from get_scene_hierarchy or find_objects).</param>
+	/// <param name="id">GUID of the target GameObject (from scene_tree or find_game_objects).</param>
 	/// <param name="limit">Max results. Default 50.</param>
 	[McpTool.ReadOnly( "example_tool" )]              // ReadOnly ONLY if it never mutates project/scene/editor state
 	public static Task<object> ExampleTool( string id, int limit = 50 )
@@ -63,13 +64,14 @@ Checklist per tool:
       return `{ error = "..." }` from an IBridgeHandler (McpGate converts it to a throw).
 - [ ] **Scene mutation in play mode**: if the tool mutates the scene, add its name to
       `_sceneMutatingCommands` in MyEditorMenu.cs so the play-mode guard covers it.
-- [ ] **Verify live**: hotload → built-in `compile_status` (or `get_compile_errors`) →
+- [ ] **Verify live**: hotload → `editor_status` until `IsCompiling` is false, then
+      `compile_status` (or the lifeline's `get_compile_errors`) →
       `search_tools "<name>"` finds it → `call_tool` runs it → result shape is what the
       docs promise.
 
 ## Documentation standards
 
-On the native server, **the XML docs ARE the tool's schema** — the `<summary>` becomes the
+On sbox-cli, **the XML docs ARE the tool's schema** — the `<summary>` becomes the
 tool description agents search and read, and each `<param>` becomes that parameter's schema
 description. A vague or dishonest description is a broken tool: the agent can't find it, calls
 it wrong, or trusts a promise the handler doesn't keep. The v2.0.0 description sweep drove 156
@@ -82,8 +84,8 @@ load-bearing. Hold new tools to the same bar (`node scripts/audit-mcp-quality.mj
    find tools by `search_tools`, so name the domain: "raycast", "navmesh", "prefab").
 2. **What it returns** — the real shape, with the real field names, verified against the
    handler's return statement. "Returns `{ id, name }` for matches" — not "returns the results".
-3. **What to do next** — the tool it chains into. "Pass a returned id to `set_transform` /
-   `add_component_with_properties`." This is how agents plan a chain.
+3. **What to do next** — the tool it chains into. "Pass a returned id to `set_game_object` /
+   `add_component`." This is how agents plan a chain.
 4. **Limits & truncation** — default and max `limit`, silent caps, "capped at 500 with no
    marker that more exist". If a result can be truncated, say so.
 5. **Surprising or destructive behavior** — "Destructive and NOT undoable", "refused during
@@ -93,12 +95,12 @@ load-bearing. Hold new tools to the same bar (`node scripts/audit-mcp-quality.mj
 ### Param docs
 
 Every parameter gets an XML `<param>` line — it becomes the schema description. State the
-form and where the value comes from: `GUID of the target GameObject (from get_scene_hierarchy
-or find_objects)`, `World position as 'x,y,z'`, `Max results. Default 50, max 500`. Fold enum
+form and where the value comes from: `GUID of the target GameObject (from scene_tree
+or find_game_objects)`, `World position as 'x,y,z'`, `Max results. Default 50, max 500`. Fold enum
 values, vector forms, and defaults into the text. A parameter with no doc is a warning in the
 quality gate.
 
-### Good vs bad — the `find_objects` example
+### Good vs bad — an object-query example
 
 **Bad** (vague — unsearchable, no contract, no chain):
 
@@ -110,7 +112,7 @@ An agent reading this doesn't know what filters exist, what it gets back, the re
 what to do with the result. It's a coin-flip whether the tool even surfaces for a relevant
 `search_tools` query.
 
-**Good** (the shipped `find_objects` description):
+**Good** (the description of the v2 `find_objects` tool — since retired for native `find_game_objects`, but still the model to match):
 
 ```csharp
 /// <summary>
@@ -141,9 +143,14 @@ BridgeScreenshotTools.cs) have no header and survive regeneration.
 
 ## Naming conventions
 
-- Tools: `verb_noun` snake_case (`create_gameobject`, `find_objects`, `bake_navmesh`).
+- Tools: `verb_noun` snake_case (`create_prefab`, `scatter_props`, `bake_navmesh`).
+- **Check the native inventory first.** s&box's built-ins live on the same `sbox-cli`
+  connection (`docs/native-tools-2026-12-05.json`). Don't add a tool a built-in already
+  covers, and never reuse a built-in name — duplicate names are silently skipped. Tools a
+  built-in supersedes go in `scripts/superseded.json` (wrapper not emitted, handler kept).
 - Toolsets: `bridge_<domain>` — the `bridge_` prefix avoids colliding with the native
-  built-in toolsets (asset, component, editor, log, package, play, scene).
+  built-in toolsets (asset, component, editor, log, package, play, scene, scenefile, ui,
+  network, perf, hammer, animgraph).
 - Never rename a shipped tool. If a rename is unavoidable, keep the old name as a second
   `[McpTool("old_name")]` method delegating to the same gate call, and note the migration
   in CHANGELOG.md.

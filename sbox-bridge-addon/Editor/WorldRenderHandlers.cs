@@ -75,7 +75,7 @@ internal static class WorldRenderHelpers
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }
@@ -218,9 +218,9 @@ public class AddWaterBodyHandler : IBridgeHandler
 				note = "WaterVolume is the buoyancy/drag PHYSICS volume (region = the trigger BoxCollider on the same object). The visual surface is a simple tinted box, not a water shader -- swap it for a real water material when you have one.",
 				nextSteps = new[]
 				{
-					"start_play, then drop a physics prop into the volume (spawn_model + add_physics beforehand) to verify buoyancy.",
-					"Tune with set_property on the WaterVolume: FluidDensity, LinearDrag, AngularDrag, WaveAmplitude, WaveFrequency, SurfaceOffset, FluidVelocity.",
-					"take_screenshot / screenshot_from to check the surface placement reads as water."
+					"play_start, then drop a physics prop into the volume (spawn_model + add_physics beforehand) to verify buoyancy.",
+					"Tune with set_component on the WaterVolume: FluidDensity, LinearDrag, AngularDrag, WaveAmplitude, WaveFrequency, SurfaceOffset, FluidVelocity.",
+					"camera_screenshot / screenshot_from to check the surface placement reads as water."
 				}
 			} );
 		}
@@ -364,11 +364,11 @@ public class AddRenderTargetCameraHandler : IBridgeHandler
 			if ( generated )
 				steps.Add( $"trigger_hotload to compile {className} into the game assembly." );
 			if ( !wired && displayId != null )
-				steps.Add( $"Attach + wire after the hotload: add_component_with_properties id={displayId} component=\"{className}\" properties={{\"SourceCamera\":\"{camGo.Id}\"}} (Component refs coerce from a GameObject GUID)." );
+				steps.Add( $"Attach + wire after the hotload: add_component id={displayId} type=\"{className}\" properties={{\"SourceCamera\":\"{camGo.Id}\"}} (Component refs coerce from a GameObject GUID)." );
 			if ( !wantDisplay )
 				steps.Add( $"No display was created -- attach {className} to any GameObject with a ModelRenderer and set SourceCamera to the camera ({camGo.Id})." );
-			steps.Add( "The wiring runs in OnStart: start_play, then capture_view to verify the feed shows on the display." );
-			steps.Add( "Aim the camera later with set_transform on the camera GameObject; retune resolution via the component's ResolutionWidth/Height before play." );
+			steps.Add( "The wiring runs in OnStart: play_start, then capture_view to verify the feed shows on the display." );
+			steps.Add( "Aim the camera later with set_game_object on the camera GameObject; retune resolution via the component's ResolutionWidth/Height before play." );
 
 			return Task.FromResult<object>( new
 			{
@@ -558,10 +558,10 @@ public class AddDayNightSunHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject."
-						: $"Attach it to the DirectionalLight's GameObject (add_component_with_properties component=\"{className}\") -- it auto-finds a sibling DirectionalLight, else the first one in the scene; set the Sun property with set_component_reference to override.",
-					$"It reads TimeOfDay/SunriseHour/SunsetHour from the scene's {clockClass} every frame -- make sure one is placed (create_day_night_clock's targetId or add_component_with_properties).",
-					"start_play and watch: set_runtime_property TimeOfDay on the clock (e.g. 6, 12, 20, 0) + capture_view to verify dawn/noon/dusk/night looks.",
-					"Tune SunYaw (arc heading), Intensity (overall brightness) and DriveSkybox with set_property."
+						: $"Attach it to the DirectionalLight's GameObject (add_component type=\"{className}\") -- it auto-finds a sibling DirectionalLight, else the first one in the scene; set the Sun property with set_component_reference to override.",
+					$"It reads TimeOfDay/SunriseHour/SunsetHour from the scene's {clockClass} every frame -- make sure one is placed (create_day_night_clock's targetId or add_component).",
+					"play_start and watch: set_runtime_property TimeOfDay on the clock (e.g. 6, 12, 20, 0) + capture_view to verify dawn/noon/dusk/night looks.",
+					"Tune SunYaw (arc heading), Intensity (overall brightness) and DriveSkybox with set_component."
 				}
 			} );
 		}

@@ -45,7 +45,7 @@ public static class BridgeMovieMakerTools
 	/// playback). fovDegrees is baked for real (the clip carries a FieldOfView track). Authored clips
 	/// animate ONLY the camera the bake moves — other scene objects don't move in edit mode (that's
 	/// what record_gameplay_clip is for). Total timeline capped at 120s, max 32 shots. Errors during
-	/// play mode (stop_play first). Verify with list_movies; play via add_movie_player + play_movie in
+	/// play mode (play_stop first). Verify with list_movies; play via add_movie_player + play_movie in
 	/// play mode.
 	/// </summary>
 	/// <param name="shots">The shot list in order (1-32 shots). Timeline = hold₀, then blendᵢ + holdᵢ per following shot. JSON array.</param>
@@ -117,7 +117,7 @@ public static class BridgeMovieMakerTools
 	/// Start MoviePlayer playback. Targets the MoviePlayer on the given GameObject, or the first
 	/// MoviePlayer in the scene when id is omitted. Pass moviePath to load-and-play a different .movie
 	/// on the same player; positionSeconds seeks before playing; isLooping/timeScale apply immediately.
-	/// Clips genuinely advance in PLAY MODE (start_play first, then verify with capture_view) — in edit
+	/// Clips genuinely advance in PLAY MODE (play_start first, then verify with capture_view) — in edit
 	/// mode this only sets state, which the response calls out. NOT scene-mutating, so it works during
 	/// play mode.
 	/// </summary>
@@ -132,7 +132,7 @@ public static class BridgeMovieMakerTools
 
 	/// <summary>
 	/// Start recording live play-mode gameplay into a Sandbox.MovieMaker clip — REQUIRES play mode
-	/// (start_play first; errors otherwise). Captures the given GameObjects (ids — recommended: small
+	/// (play_start first; errors otherwise). Captures the given GameObjects (ids — recommended: small
 	/// focused clips) or, when ids is omitted, the WHOLE scene (heavy: every object becomes tracks).
 	/// Returns { started, jobId, sampleRate, maxSeconds, capture, discarded, note } immediately;
 	/// recording runs ASYNC in the editor frame loop until stop_gameplay_recording or the maxSeconds
@@ -141,7 +141,7 @@ public static class BridgeMovieMakerTools
 	/// 'discarded'). Combine with playtest or drive_player to record a SCRIPTED run, then
 	/// stop_gameplay_recording to save the .movie and play_movie to replay it.
 	/// </summary>
-	/// <param name="ids">GameObject GUIDs to capture (from get_scene_hierarchy WHILE PLAYING — play-mode ids can differ from editor ids). Omit to capture the whole scene (heavy).</param>
+	/// <param name="ids">GameObject GUIDs to capture (from scene_tree WHILE PLAYING — play-mode ids can differ from editor ids). Omit to capture the whole scene (heavy).</param>
 	/// <param name="sampleRate">Samples per second (default 30, clamped 1-120).</param>
 	/// <param name="maxSeconds">Safety cap — auto-stops the recording once the clip timeline reaches this many seconds (default 60, clamped 1-600). The clip stays in memory until stop_gameplay_recording saves it.</param>
 	[McpTool( "record_gameplay_clip" )]
@@ -151,7 +151,7 @@ public static class BridgeMovieMakerTools
 	/// <summary>
 	/// Run a scripted playtest AND record the same run to a .movie clip in ONE call — automated
 	/// regression footage: a failing playtest comes with a replayable clip of exactly what happened.
-	/// REQUIRES play mode (start_play first). steps uses the EXACT playtest schema (one verb per step:
+	/// REQUIRES play mode (play_start first). steps uses the EXACT playtest schema (one verb per step:
 	/// move / look / lookDelta / action / jump / set / wait / capture / assert — see the playtest tool
 	/// for the full verb reference). The recording defaults to the playtest's resolved player
 	/// hierarchy; pass ids to record other objects, or nothing resolvable falls back to whole-scene
@@ -168,7 +168,7 @@ public static class BridgeMovieMakerTools
 	/// <param name="steps">Ordered playtest step objects — identical schema to the playtest tool (move/look/lookDelta/action/jump/set/wait/capture/assert). Runs top-to-bottom in the frame loop. JSON array.</param>
 	/// <param name="id">GUID of the player/controller GameObject the playtest drives. Omit to auto-resolve the first PlayerController.</param>
 	/// <param name="component">Controller component type to target (e.g. 'PlayerController'). Omit to auto-detect.</param>
-	/// <param name="ids">GameObject GUIDs to RECORD (from get_scene_hierarchy WHILE PLAYING). Omit to record the playtest's player hierarchy (the default and usually what you want).</param>
+	/// <param name="ids">GameObject GUIDs to RECORD (from scene_tree WHILE PLAYING). Omit to record the playtest's player hierarchy (the default and usually what you want).</param>
 	/// <param name="sampleRate">Recording samples per second (default 30, clamped 1-120).</param>
 	/// <param name="clipName">Saved .movie asset name without extension (default playtest_&lt;UTC timestamp&gt;; sanitized to [A-Za-z0-9_-]).</param>
 	/// <param name="folder">Assets subfolder to save the clip into (default "recordings").</param>
@@ -183,7 +183,7 @@ public static class BridgeMovieMakerTools
 	/// play mode ended). Returns { saved, assetPath, durationSeconds, trackCount, sampleRate, compiled,
 	/// stopReason, wired, note } — a trackCount of 0 means nothing was captured and the response warns
 	/// about it. Pass wireToId to auto-wire a MoviePlayer on that GameObject pointed at the new clip
-	/// (during play mode that wiring is RUNTIME-ONLY and discarded on stop_play; the .movie asset
+	/// (during play mode that wiring is RUNTIME-ONLY and discarded on play_stop; the .movie asset
 	/// itself always persists). Errors if the target file already exists (the clip stays in memory —
 	/// retry with another name). discard:true throws the recording away instead. Replay:
 	/// add_movie_player + play_movie in play mode.

@@ -90,10 +90,10 @@ public class CreateCameraShakeHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject."
-						: $"Attach it to the CAMERA GameObject: add_component_with_properties (component=\"{className}\") after the hotload, or re-run with targetId.",
+						: $"Attach it to the CAMERA GameObject: add_component (type=\"{className}\") after the hotload, or re-run with targetId.",
 					$"Fire a shake from any game code: {className}.Shake( 0.4f ) -- explosions ~0.6-1.0, hits ~0.2-0.4, footsteps ~0.05. Trauma stacks and clamps at 1.",
 					"LOCAL-only: call it inside an [Rpc.Broadcast] handler if every client should feel the shake.",
-					"Tune MaxOffset / MaxAngle / Frequency / DecayPerSecond with set_property, then verify in play mode: playtest with a capture step, or set_runtime_property Trauma=1 and take_screenshot."
+					"Tune MaxOffset / MaxAngle / Frequency / DecayPerSecond with set_component, then verify in play mode: playtest with a capture step, or set_runtime_property Trauma=1 and camera_screenshot."
 				}
 			} );
 		}
@@ -274,9 +274,9 @@ public class AddFlickerLightHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject."
-						: $"Attach it to a GameObject that has a light component (PointLight / SpotLight / DirectionalLight): add_component_with_properties (component=\"{className}\") after the hotload, or re-run with lightId.",
-					"The animator modulates the light's LightColor around its starting color and restores it on disable -- tune Style / Intensity / Speed with set_property.",
-					"Verify in play mode: start_play, then take_screenshot twice ~a second apart and compare the light's brightness (or capture_view for a scene-only frame)."
+						: $"Attach it to a GameObject that has a light component (PointLight / SpotLight / DirectionalLight): add_component (type=\"{className}\") after the hotload, or re-run with lightId.",
+					"The animator modulates the light's LightColor around its starting color and restores it on disable -- tune Style / Intensity / Speed with set_component.",
+					"Verify in play mode: play_start, then camera_screenshot twice ~a second apart and compare the light's brightness (or capture_view for a scene-only frame)."
 				}
 			} );
 		}
@@ -406,7 +406,7 @@ public class CreateFloatingCombatTextHandler : IBridgeHandler
 					$"Nothing to place -- spawn popups from any game code: {className}.Spawn( hitPosition + Vector3.Up * 32f, \"-25\", Color.Red ) (optional 4th arg scales the text).",
 					$"Pairs with create_health_system: call {className}.Spawn from the damage path so every hit prints its number.",
 					"LOCAL-only: spawn inside an [Rpc.Broadcast] handler if every client should see the popup.",
-					"Verify in play mode: execute a spawn (e.g. via invoke_method on a test component), then take_screenshot -- the text rises and fades over Lifetime seconds."
+					"Verify in play mode: execute a spawn (e.g. via invoke_method on a test component), then camera_screenshot -- the text rises and fades over Lifetime seconds."
 				}
 			} );
 		}
@@ -509,7 +509,7 @@ internal static class GameFeelHelpers
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }

@@ -51,8 +51,8 @@ public static class BridgeComponentTools
 	/// List all instantiable component types in the TypeLibrary — built-in AND your project's custom
 	/// components (abstract types excluded); filter does a substring match on the type name. Returns {
 	/// count, components } with { name, title, description, fullName } per type, sorted by name — the
-	/// unfiltered list is LARGE, so pass filter. Use the returned name with
-	/// add_component_with_properties, and describe_type for a type's full property list.
+	/// unfiltered list is LARGE, so pass filter. Use the returned name with add_component, and
+	/// describe_type for a type's full property list.
 	/// </summary>
 	/// <param name="filter">Search filter — matches against component name and title.</param>
 	/// <param name="category">Filter by category/group (e.g. 'Rendering', 'Physics', 'Audio').</param>
@@ -76,7 +76,7 @@ public static class BridgeComponentTools
 	/// Wire a component's GameObject/Component-typed property to ANOTHER live object in the scene by
 	/// GUID (e.g. ObjectiveManager.Player = the player, a camera's follow target, a door's hinge).
 	/// Preferred for object/component refs (can pick a specific component type off the target via
-	/// targetComponent, and validates). set_property also accepts a GUID for ref props; set_prefab_ref
+	/// targetComponent, and validates). set_component also accepts a GUID for ref props; set_prefab_ref
 	/// is for prefab assets. Set clear:true to null the reference.
 	/// </summary>
 	/// <param name="id">GUID of the GameObject that HOLDS the component you're writing into.</param>

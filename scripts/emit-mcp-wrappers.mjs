@@ -157,7 +157,7 @@ const TOOLSET_META = {
   bridge_gameobject: {
     class: "BridgeGameObjectTools",
     description:
-      "GameObject lifecycle, hierarchy, transforms, tags, selection, and bulk layout (align, distribute, scatter, snap-to-ground, grid duplicate) in the open scene. Objects are referenced by GUID from get_scene_hierarchy or find_objects.",
+      "GameObject lifecycle, hierarchy, transforms, tags, selection, and bulk layout (align, distribute, scatter, snap-to-ground, grid duplicate) in the open scene. Objects are referenced by GUID from scene_tree or find_game_objects.",
   },
   bridge_component: {
     class: "BridgeComponentTools",
@@ -281,7 +281,7 @@ const TOOLSET_META = {
   bridge_batch: {
     class: "BridgeBatchTools",
     description:
-      "Bulk operations across many GameObjects in one call, with dry-run validation before applying. Get target ids from find_objects or get_selected_objects.",
+      "Bulk operations across many GameObjects in one call, with dry-run validation before applying. Get target ids from find_game_objects or get_selection.",
   },
 };
 
@@ -567,7 +567,7 @@ for (const [ts, tools] of [...toolsets.entries()].sort()) {
   const ro = tools.filter((t) => isReadOnly(t.name)).length;
   doc.push(`| \`${ts}\` | ${tools.length} | ${ro} | ${TOOLSET_META[ts].description.split(/\.\s/)[0].replace(/\.$/, "")}. |`);
 }
-doc.push(`| \`bridge_screenshot\` | 9 | 2 | Inline-PNG screenshots plus session camera bookmarks, ordered comparison sets, and deterministic top-down capture (hand-written). |`);
+doc.push(`| \`bridge_screenshot\` | 8 | 1 | Inline-PNG framed/orbit screenshots plus session camera bookmarks, ordered comparison sets, and deterministic top-down capture (hand-written). |`);
 doc.push(``);
 for (const [ts, tools] of [...toolsets.entries()].sort()) {
   doc.push(`## ${ts}`);
@@ -589,7 +589,6 @@ doc.push(`image blocks with structured manifests; bookmarks live only for the ed
 doc.push(``);
 doc.push(`| Tool | Mode | Description |`);
 doc.push(`|---|---|---|`);
-doc.push(`| \`take_screenshot\` | read | Screenshot the main camera view (player view in play mode) as an inline PNG. |`);
 doc.push(`| \`capture_view\` | **mutate** | Screenshot from a chosen viewpoint: auto-frame a GameObject by id, or a free position+lookAt camera (temporary camera, removed afterwards). |`);
 doc.push(`| \`screenshot_from\` | **mutate** | Historical alias of capture_view (kept for existing workflows). |`);
 doc.push(`| \`screenshot_orbit\` | **mutate** | Orbit a GameObject and return every angle as an inline PNG in one call. |`);

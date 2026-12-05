@@ -64,7 +64,7 @@ A card-battler is a **turn-structured contest over a shared, replicated game sta
 3. **Zones + draw.** Per-player `Deck/Hand/Board` lists on the host; draw N at turn start; reveal hand to its owner only.
 4. **Play-card RPC.** `[Rpc.Host]` request → validate (your turn? enough mana? card in hand?) → move card to board / resolve → broadcast.
 5. **Effect resolver.** Wire the simplest effects (deal damage, draw, gain life). Check win after each resolution.
-6. **UI.** Razor hand panel + drag-to-play + targeting + life/mana HUD. This is where screenshots matter — iterate with `take_screenshot`.
+6. **UI.** Razor hand panel + drag-to-play + targeting + life/mana HUD. This is where screenshots matter — iterate with `camera_screenshot`.
 7. **Polish:** mulligan, AI bot, config-driven balance, match result screen.
 
 ## Original card-game implementation outline

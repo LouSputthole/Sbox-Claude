@@ -117,7 +117,7 @@ public class CreateWorldPanelUiHandler : IBridgeHandler
 				{
 					"trigger_hotload to compile the panel into the game assembly.",
 					$"Create a GameObject, then add_world_panel to it (the world-space render surface: PanelSize / RenderScale / InteractionRange).",
-					$"Add {className} to that SAME GameObject: add_component_with_properties (component=\"{className}\") after the hotload. The WorldPanel renders whatever PanelComponent shares its object.",
+					$"Add {className} to that SAME GameObject: add_component (type=\"{className}\") after the hotload. The WorldPanel renders whatever PanelComponent shares its object.",
 					"Add a Sandbox.WorldInput to the scene (usually on the camera or the player) and set its LeftMouseAction to your click action (e.g. \"attack1\"). On this SDK WorldInput drives itself from the camera + that action -- no manual ray. Without a WorldInput, the buttons' @onclick never fires.",
 					$"React from ANY game code without editing the panel: {className}.OnButtonPressed += id => Log.Info( id ); -- the example buttons raise ids \"one\" / \"two\".",
 					"Verify in play mode: enter play, aim at the panel, click, and confirm your OnButtonPressed handler fires (or watch WorldInput.Hovered light up the panel)."
@@ -279,10 +279,10 @@ public class CreateProxyNametagHandler : IBridgeHandler
 				nextSteps = new[]
 				{
 					$"trigger_hotload to compile {className} into the game assembly.",
-					$"Attach it to the ROOT of your networked player object (the one you NetworkSpawn): add_component_with_properties (component=\"{className}\") after the hotload.",
+					$"Attach it to the ROOT of your networked player object (the one you NetworkSpawn): add_component (type=\"{className}\") after the hotload.",
 					"Pairs with create_networked_player -- add this to the generated player prefab so every remote player is labeled.",
 					"It spawns a child GameObject holding a TextRenderer so billboarding the text never rotates the player model; the child is cleaned up on disable.",
-					"Tune MaxDistance (fade range) / HeightOffset / FontSize with set_property. Verify with two connections, or inspect_networked_object to confirm Owner.DisplayName resolves."
+					"Tune MaxDistance (fade range) / HeightOffset / FontSize with set_component. Verify with two connections, or inspect_networked_object to confirm Owner.DisplayName resolves."
 				}
 			} );
 		}
@@ -458,11 +458,11 @@ public class CreateComboMeterHandler : IBridgeHandler
 				nextSteps = new[]
 				{
 					$"trigger_hotload to compile {className} + {hudClass} into the game assembly.",
-					$"Attach {className} to ONE persistent object (your game manager / HUD root): add_component_with_properties (component=\"{className}\") after the hotload.",
+					$"Attach {className} to ONE persistent object (your game manager / HUD root): add_component (type=\"{className}\") after the hotload.",
 					$"Register a hit from ANY game code: {className}.Bump(); -- the count rises, the multiplier steps up the Tier2/3/4 thresholds, and an idle ComboWindowSeconds resets it.",
 					$"Show the readout: add {hudClass} under a ScreenPanel (add_screen_panel) -- it displays \"<count> HITS x<mult>\" and pulses on every change.",
 					"Pairs with create_health_system / create_floating_combat_text: call Bump() from the damage path and Spawn a popup that reflects the multiplier.",
-					"Tune ComboWindowSeconds / Tier2Hits / Tier3Hits / Tier4Hits with set_property."
+					"Tune ComboWindowSeconds / Tier2Hits / Tier3Hits / Tier4Hits with set_component."
 				}
 			} );
 		}

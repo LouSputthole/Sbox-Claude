@@ -42,10 +42,10 @@ public static class BridgeNetworkingTools
 	/// Add a NetworkHelper component (with StartServer=true) to an existing GameObject for quick
 	/// multiplayer setup — at runtime it creates the lobby and spawns the player prefab per connection.
 	/// Returns { added, id, component:'NetworkHelper' }. NOTE: the current handler requires id (create
-	/// a holder with create_gameobject first) and does not apply maxPlayers/playerPrefab — wire
-	/// PlayerPrefab afterward with set_prefab_ref/set_property.
+	/// a holder with create_game_object first) and does not apply maxPlayers/playerPrefab — wire
+	/// PlayerPrefab afterward with set_prefab_ref/set_component.
 	/// </summary>
-	/// <param name="id">GUID of the GameObject to attach to. Required in practice — the current handler errors when omitted (create a holder with create_gameobject first).</param>
+	/// <param name="id">GUID of the GameObject to attach to. Required in practice — the current handler errors when omitted (create a holder with create_game_object first).</param>
 	/// <param name="name">Rename the target GameObject to this. Omit to keep its current name.</param>
 	/// <param name="maxPlayers">Maximum number of players in the lobby (currently not applied by the handler).</param>
 	/// <param name="playerPrefab">Path to the player prefab to spawn for each connection (currently not applied by the handler — set the NetworkHelper's PlayerPrefab afterward with set_prefab_ref).</param>
@@ -150,11 +150,11 @@ public static class BridgeNetworkingTools
 	/// singleton, a [Sync] PlayerCount maintained in OnActive/OnDisconnected, and a LobbyState
 	/// [Property] that flips to 'playing' when the lobby fills. Writes &lt;name&gt;.cs and returns {
 	/// created, path, className }. Follow with trigger_hotload, then get_compile_errors, then place via
-	/// add_component_to_new_object.
+	/// create_game_object.
 	/// </summary>
 	/// <param name="name">Class name. Defaults to 'LobbyManager'.</param>
 	/// <param name="directory">Subdirectory under code/.</param>
-	/// <param name="maxPlayers">Currently not applied by the handler — the generated MaxPlayers [Property] defaults to 16; tune it per-instance with set_property.</param>
+	/// <param name="maxPlayers">Currently not applied by the handler — the generated MaxPlayers [Property] defaults to 16; tune it per-instance with set_component.</param>
 	[McpTool( "create_lobby_manager" )]
 	public static Task<object> CreateLobbyManager( string name = null, string directory = null, double? maxPlayers = null )
 		=> McpGate.Run( "create_lobby_manager", McpGate.Args( ( "name", name ), ( "directory", directory ), ( "maxPlayers", maxPlayers ) ) );
