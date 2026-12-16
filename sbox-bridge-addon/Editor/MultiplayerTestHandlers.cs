@@ -271,7 +271,7 @@ public class StartMultiplayerTestHandler : IBridgeHandler
 	public Task<object> Execute( JsonElement p )
 	{
 		if ( !Game.IsPlaying )
-			return Task.FromResult<object>( new { error = "start_multiplayer_test requires play mode — call start_play first" } );
+			return Task.FromResult<object>( new { error = "start_multiplayer_test requires play mode — call play_start first" } );
 
 		int clients = 1;
 		if ( p.TryGetProperty( "clients", out var cEl ) && cEl.TryGetInt32( out var ci ) )

@@ -134,7 +134,7 @@ export function registerAssetTools(
     {
       sourcePath: z
         .string()
-        .describe("Absolute path OR project-relative path of the source asset (e.g. 'models/props/crate.vmdl'). Use search_assets to find the exact path."),
+        .describe("Absolute path OR project-relative path of the source asset (e.g. 'models/props/crate.vmdl'). Use asset_search to find the exact path."),
       targetDir: z
         .string()
         .optional()

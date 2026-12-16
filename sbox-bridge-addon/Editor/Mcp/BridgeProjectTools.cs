@@ -17,8 +17,7 @@ public static class BridgeProjectTools
 	/// Create a new C# component script in the project — a minimal s&amp;box Component class (name is
 	/// sanitized to a valid identifier), or your exact code when content is provided. Errors if the
 	/// file already exists. Returns { path, created, className } — the new type is NOT live until a
-	/// recompile, so call trigger_hotload, then attach it with add_component_with_properties
-	/// (component=className).
+	/// recompile, so call trigger_hotload, then attach it with add_component (component=className).
 	/// </summary>
 	/// <param name="name">Class name for the component (e.g. 'PlayerController'). Will also be the filename.</param>
 	/// <param name="directory">Subdirectory under code/ to place the script (e.g. 'Components'). Defaults to 'code/'.</param>
@@ -43,9 +42,10 @@ public static class BridgeProjectTools
 	/// <summary>
 	/// One-call project orientation: identity (name/ident/org/type), the open scene with object count,
 	/// scene and prefab file lists (capped at 50 each, Libraries/.sbox excluded), code footprint
-	/// (.cs/.razor counts), custom Component types (up to 100, engine types excluded), and installed
-	/// libraries. Returns a structured summary — orient here first, then get_scene_hierarchy for the
-	/// scene, describe_type for components, find_broken_references for project health. Read-only.
+	/// (.cs/.razor counts), custom Component types (up to 100, engine types excluded), and any folders
+	/// left in Libraries/ (not compiled since s&amp;box 26.12). Returns a structured summary — orient
+	/// here first, then scene_tree for the scene, describe_type for components, find_broken_references
+	/// for project health. Read-only.
 	/// </summary>
 	[McpTool.ReadOnly( "describe_project" )]
 	public static Task<object> DescribeProject()
@@ -81,16 +81,6 @@ public static class BridgeProjectTools
 	[McpTool( "ensure_input_action" )]
 	public static Task<object> EnsureInputAction( string name, string keyboardKey = null, string group = null, bool? update = null )
 		=> McpGate.Run( "ensure_input_action", McpGate.Args( ( "name", name ), ( "keyboardKey", keyboardKey ), ( "group", group ), ( "update", update ) ) );
-
-	/// <summary>
-	/// Fetch package information from the s&amp;box package backend (Package.FetchAsync) by ident.
-	/// Returns { fullIdent, title, summary, description, org } — no download/rating/dependency data is
-	/// included. Use it to confirm a package exists and what it is before install_asset.
-	/// </summary>
-	/// <param name="ident">Package identifier (e.g. 'facepunch.flatgrass', 'myorg.mygame').</param>
-	[McpTool.ReadOnly( "get_package_details" )]
-	public static Task<object> GetPackageDetails( string ident )
-		=> McpGate.Run( "get_package_details", McpGate.Args( ( "ident", ident ) ) );
 
 	/// <summary>
 	/// Read the full project configuration from the .sbproj file including title, description, version,
@@ -175,7 +165,7 @@ public static class BridgeProjectTools
 	/// read_file first if you need to preserve it). Creates parent directories as needed; paths are
 	/// confined to the project root (traversal outside it is denied). Returns a confirmation with the
 	/// path — for C# follow with trigger_hotload so it compiles; for assets (.vmat etc.) follow with
-	/// recompile_asset.
+	/// asset_compile.
 	/// </summary>
 	/// <param name="path">Relative path for the file (e.g. 'code/Components/Health.cs').</param>
 	/// <param name="content">The full file content to write.</param>

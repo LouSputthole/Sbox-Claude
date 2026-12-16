@@ -15,7 +15,7 @@ export function registerPhysicsTools(
   // ── add_physics ───────────────────────────────────────────────────
   server.tool(
     "add_physics",
-    "Add a Rigidbody and collider to a GameObject, making it a dynamic physics object. Auto-selects BoxCollider if no collider type specified. Returns { physicsAdded, id, components } listing exactly which components were added (e.g. Rigidbody + BoxCollider) — enter play mode (start_play) to see it simulate.",
+    "Add a Rigidbody and collider to a GameObject, making it a dynamic physics object. Auto-selects BoxCollider if no collider type specified. Returns { physicsAdded, id, components } listing exactly which components were added (e.g. Rigidbody + BoxCollider) — enter play mode (play_start) to see it simulate.",
     {
       id: z.string().describe("GUID of the GameObject"),
       collider: z
@@ -83,7 +83,7 @@ export function registerPhysicsTools(
   // ── add_joint ─────────────────────────────────────────────────────
   server.tool(
     "add_joint",
-    "Add a physics joint/constraint component to a GameObject, optionally connected to a target body (targetId). Returns { added, id, joint, targetId } — joint is the component type added (FixedJoint/SpringJoint/SliderJoint). If targetId is omitted the joint is added unconnected; wire it later via set_property. Both objects need physics (add_physics) for the constraint to simulate in play mode.",
+    "Add a physics joint/constraint component to a GameObject, optionally connected to a target body (targetId). Returns { added, id, joint, targetId } — joint is the component type added (FixedJoint/SpringJoint/SliderJoint). If targetId is omitted the joint is added unconnected; wire it later via set_component. Both objects need physics (add_physics) for the constraint to simulate in play mode.",
     {
       id: z
         .string()
@@ -161,7 +161,7 @@ export function registerPhysicsTools(
   // ── physics_overlap ───────────────────────────────────────────────
   server.tool(
     "physics_overlap",
-    "Spatial volume query: return the GameObjects whose colliders intersect a SPHERE (center + radius) or a BOX (center + size) — the volume counterpart to raycast's ray. Use it for 'what's near this point' / 'what's inside this trigger volume' checks (proximity, blast radius, spawn-clearance). Read-only.",
+    "Spatial volume query: return the GameObjects whose colliders intersect a SPHERE (center + radius) or a BOX (center + size) — the volume counterpart to scene_trace's ray. Use it for 'what's near this point' / 'what's inside this trigger volume' checks (proximity, blast radius, spawn-clearance). Read-only.",
     {
       center: Vector3Schema
         .describe('Center of the query volume (world space) — object {x,y,z} or comma string "x,y,z"'),

@@ -28,7 +28,7 @@ using System.Threading.Tasks;
 // global IBridgeHandler contract. Unsandboxed editor code — System.* is fine.
 //
 // ⚠ Compile-verify live before shipping (editor was offline at authoring time):
-//   sync to <project>/Libraries/claudebridge/Editor/, restart_editor (or
+//   sync to <project>/Editor/ClaudeBridge/, restart_editor (or
 //   trigger_hotload), get_compile_errors, then start_play + set_time_scale 0.1
 //   + capture_view to confirm slow-mo.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -51,7 +51,7 @@ public class SetTimeScaleHandler : IBridgeHandler
 			if ( scale > 100f ) scale = 100f;
 
 			if ( !Game.IsPlaying )
-				return Task.FromResult<object>( new { error = "set_time_scale only applies in play mode — call start_play first (the edit scene does not tick)" } );
+				return Task.FromResult<object>( new { error = "set_time_scale only applies in play mode — call play_start first (the edit scene does not tick)" } );
 
 			var scene = Game.ActiveScene;
 			if ( scene == null )

@@ -116,10 +116,10 @@ public class AddInteractionPromptHandler : IBridgeHandler
 				nextSteps = new[]
 				{
 					$"trigger_hotload to compile {className} into the game assembly.",
-					$"Host it on a screen UI: add_screen_panel, then add_component_with_properties (component=\"{className}\") to that panel object -- a PanelComponent only renders under a ScreenPanel.",
+					$"Host it on a screen UI: add_screen_panel, then add_component (type=\"{className}\") to that panel object -- a PanelComponent only renders under a ScreenPanel.",
 					$"It eye-traces from Scene.Camera every frame; when the crosshair is on a component implementing Component.IPressable within Range ({range}), it shows the centered prompt. Pairs directly with create_interactable / add_interaction_station.",
-					$"Prompt text: it tries the target's IPressable.GetTooltip() (most interactables don't override it), else shows DefaultPrompt (\"{defaultPrompt}\"). Tune Range / DefaultPrompt with set_property.",
-					"Verify in play mode: start_play, look at an interactable, and capture_view -- the pill appears; look away and it clears."
+					$"Prompt text: it tries the target's IPressable.GetTooltip() (most interactables don't override it), else shows DefaultPrompt (\"{defaultPrompt}\"). Tune Range / DefaultPrompt with set_component.",
+					"Verify in play mode: play_start, look at an interactable, and capture_view -- the pill appears; look away and it clears."
 				}
 			} );
 		}
@@ -304,10 +304,10 @@ public class CreateHoldToConfirmHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject."
-						: $"Attach it to the player (or any owned object that reads input): add_component_with_properties (component=\"{className}\") after the hotload, or re-run with targetId.",
+						: $"Attach it to the player (or any owned object that reads input): add_component (type=\"{className}\") after the hotload, or re-run with targetId.",
 					$"Hold the '{action}' action for {hold}s to confirm. Subscribe to the result: {className}.OnConfirmed += go => {{ /* your effect */ }}; -- filter to your LOCAL player if it can fire on several.",
 					"Draw the fill from your own HUD: read the public Progress (0..1) each frame (a radial/bar). This component owns the timing, not the UI.",
-					"LOCAL/owner-only (IsProxy-guarded). For a host-authoritative outcome, call an [Rpc.Host] from inside the OnConfirmed subscriber. Tune HoldSeconds / DecayOnRelease / CooldownSeconds with set_property."
+					"LOCAL/owner-only (IsProxy-guarded). For a host-authoritative outcome, call an [Rpc.Host] from inside the OnConfirmed subscriber. Tune HoldSeconds / DecayOnRelease / CooldownSeconds with set_component."
 				}
 			} );
 		}
@@ -462,9 +462,9 @@ public class CreateCarrySystemHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject (make sure it is the PLAYER -- the object that owns the camera)."
-						: $"Attach it to the PLAYER (the object with the camera): add_component_with_properties (component=\"{className}\") after the hotload, or re-run with targetId pointing at the player.",
+						: $"Attach it to the PLAYER (the object with the camera): add_component (type=\"{className}\") after the hotload, or re-run with targetId pointing at the player.",
 					$"Make objects carryable: give each prop a Rigidbody + Collider and the tag '{carryTag}' (set_tags). Only tagged, rigidbody-bearing objects within Range ({range}) can be grabbed.",
-					"Inputs: GrabAction (default 'use') grabs / drops, ThrowAction (default 'attack1') throws. HoldOffset positions the held object in front of the camera. Tune ThrowForce (impulse -- scales with the prop's mass) / Range / HoldOffset with set_property.",
+					"Inputs: GrabAction (default 'use') grabs / drops, ThrowAction (default 'attack1') throws. HoldOffset positions the held object in front of the camera. Tune ThrowForce (impulse -- scales with the prop's mass) / Range / HoldOffset with set_component.",
 					"Multiplayer: network-spawn the carryables so ownership + transform replicate; the grab routes through the [Rpc.Host] RequestPickup (re-validate Rpc.Caller for a competitive game). Single-player works with no networking. Subscribe to {className}.OnPickedUp / OnDropped for SFX/VFX."
 				}
 			} );
@@ -684,7 +684,7 @@ internal static class InteractionPackHelpers
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }

@@ -64,7 +64,7 @@ Build these as separate components. References point to existing system docs whe
 
 Build the grid model and turn arbiter first — they're engine-agnostic and testable before any networking. Then add the input model, then anti-cheat, then the bolt-ons. **Re-test multiplayer for real** — turn ownership, physical reconciliation, and host migration only exercise with 2+ live clients.
 
-1. **Grid model + win/terminal rule, in isolation.** A plain `sealed class` (no `Component`) owning cell state + `WorldToCell`/`CellToWorld` + the legal-move/reveal rule + an `Arbiter` that returns a terminal enum. You can `console_run`/unit-test it before any GameObject exists (this is the puzzle genre's "pure model" discipline — see `references/genres/puzzle.md`).
+1. **Grid model + win/terminal rule, in isolation.** A plain `sealed class` (no `Component`) owning cell state + `WorldToCell`/`CellToWorld` + the legal-move/reveal rule + an `Arbiter` that returns a terminal enum. You can `console_command`/unit-test it before any GameObject exists (this is the puzzle genre's "pure model" discipline — see `references/genres/puzzle.md`).
 2. **Board container + visual cells.** One board `GameObject`; spawn cell objects (pieces or tiles) at `CellToWorld` positions. Screenshot to confirm the layout maps to the grid.
 3. **Turn arbiter component.** Host-authoritative: `[Sync(SyncFlags.FromHost)]` side-to-move (chess) or `[Sync]` round bools (minesweeper); a host-only `OnUpdate` tick that flips turns / checks the clock / checks all-clear.
 4. **One action verb.** `[Rpc.Host]` request → host re-validates (your turn? legal move? cell in bounds? not already revealed?) → mutate → broadcast. Pass-turn / reveal works end to end with placeholder art.

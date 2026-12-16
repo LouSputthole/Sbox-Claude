@@ -7,7 +7,7 @@
  * via file-based IPC (a shared temp dir), and registers all tool handlers. Each tool domain (project,
  * scripts, console, scenes, etc.) has its own register function in src/tools/.
  *
- * CLI flags: --version / -v, --help / -h
+ * CLI flags: --cli [target] (v3 main path: sbox-cli), --lifeline, --version / -v, --help / -h
  * Environment: SBOX_BRIDGE_IPC_DIR (the IPC directory — must match the addon), SBOX_LOG_PATH (editor log override)
  */
 
@@ -75,6 +75,7 @@ import { registerGameplayRecorderTools } from "./tools/gameplayrecorder.js";
 import { registerDialogueFxTools } from "./tools/dialoguefx.js";
 import { registerMovieAuthoringTools } from "./tools/movieauthoring.js";
 import { registerCinematicRecordingTools } from "./tools/cinematicrecording.js";
+import { runCliMode } from "./sbox-cli.js";
 
 // ── CLI flags ──────────────────────────────────────────────────────
 const args = process.argv.slice(2);
@@ -98,24 +99,36 @@ if (args.includes("--version") || args.includes("-v")) {
   process.exit(0);
 }
 
+// v3: `--cli` hands stdio to s&box's own sbox-cli (the editor's [McpTool] registry: native
+// built-ins + Claude Bridge tools). Never falls through to the stdio server below.
+if (args.includes("--cli")) {
+  runCliMode(args.slice(args.indexOf("--cli") + 1));
+  await new Promise(() => {});
+}
+
 if (args.includes("--help") || args.includes("-h")) {
   console.log(`sbox-mcp ${getVersion()} — MCP Server for s&box game engine
 
 USAGE
-  node dist/index.js              Start the MCP server (stdio transport)
+  node dist/index.js --cli        v3 MAIN PATH: run s&box's sbox-cli --connect (all editor tools:
+                                  Facepunch built-ins + Claude Bridge). Extra args pass through.
+  node dist/index.js --lifeline   Editor-down diagnostics only (read_log, get_compile_errors, docs)
+  node dist/index.js              Legacy full-surface stdio server (file IPC fallback)
   node dist/index.js --help       Show this help
   node dist/index.js --version    Show version
 
 ENVIRONMENT VARIABLES
   SBOX_BRIDGE_IPC_DIR   IPC directory — MUST match the s&box addon's dir.
                         Default: <os tmpdir>/sbox-bridge-ipc
+  SBOX_CLI_PATH         Full path to sbox-cli(.exe) (auto-detected: FACEPUNCH_ENGINE,
+                        then every Steam library)
   SBOX_LOG_PATH         Full path to sbox-dev.log (auto-detected from Steam
                         on Windows/Linux/macOS; set it for Proton or non-Steam)
 
 CONNECT TO CLAUDE CODE
   claude mcp add sbox -- node /path/to/sbox-mcp-server/dist/index.js
 
-TOOLS (245 total / 237 editor handlers · v2: the native editor MCP server at http://127.0.0.1:7269/mcp is the primary path — this stdio server is the full-surface fallback; --lifeline exposes just the editor-down diagnostics)
+TOOLS (legacy stdio surface — v3's main path is --cli; --lifeline exposes just the editor-down diagnostics)
   Project:     get_project_info, list_project_files, read_file, write_file
   Scripts:     create_script, edit_script, delete_script, trigger_hotload
   Scenes:      list_scenes, load_scene, save_scene, create_scene
@@ -176,27 +189,27 @@ const server = new McpServer(
     // server (the way other MCP servers like Supabase / TurboTax do). Use it to
     // tell Claude how to work effectively with the bridge — the disciplines that
     // are easy to skip without a reminder.
-    instructions: `You are working with the s&box Claude Bridge — a file-based IPC bridge into the s&box game engine editor.
+    instructions: `You are working with the s&box Claude Bridge. In v3 the editor tools come from s&box's own MCP bridge (sbox-cli, the plugin's \`sbox\` server); this server is the lifeline (editor-down diagnostics) or the legacy stdio surface.
 
 To get good results:
 
-1. Always call \`mcp__sbox__get_bridge_status\` first to confirm the bridge addon is connected and s&box is running. If ping responds but other tools time out, the editor side isn't processing requests.
+1. Orient first: call \`editor_status\` on the \`sbox\` server (project, scene, play state, IsCompiling / LastCompileSucceeded). If that server can't connect, or a compile failed, use this server's \`get_bridge_status\`, \`get_compile_errors\` and \`read_log\` — they work with the editor down. ONE library that fails to compile stops s&box loading ALL of the project's code, bridge included.
 
-2. For visual changes (models, positions, animations, UI panels, lighting), call \`mcp__sbox__take_screenshot\` after the change and READ THE PNG yourself. You're a multimodal model — you can see the result. Guessing about visual outcomes from code alone produces long iteration loops. The screenshot tool saves to <sbox-install>/screenshots/sbox.<timestamp>.png — list the newest file and read it.
+2. Discover with \`search_tools\`, then run tools through \`call_tool\` / \`call_tools\`. Use the NATIVE tools for basic scene/object/component/asset/play/console work (they record undo): scene_tree, find_game_objects, create_game_object, set_game_object, add_component, set_component, play_start/play_stop. Use the bridge tools for what only they do: create_* scaffolds, lints/validators, checkpoint_scene, batch ops, world builders, framed screenshots, playtest/drive_player, multiplayer tests.
 
-3. Before writing code that touches an unfamiliar s&box type, call \`mcp__sbox__describe_type\` or \`mcp__sbox__search_types\`. s&box's API changes between SDK versions — reflection is the source of truth, not training data.
+3. For visual changes, screenshot after the change and LOOK at the image (camera_screenshot / editor_camera_screenshot natively; capture_view / screenshot_from / screenshot_orbit to frame a target). Guessing about visual outcomes from code alone produces long iteration loops.
 
-4. \`get_scene_hierarchy\` honors \`maxDepth\` (default 10) and accepts optional \`rootId\` to traverse from a specific GameObject. Use these to avoid dumping the entire scene into a tool result.
+4. Before writing code that touches an unfamiliar s&box type, call \`describe_type\` or \`search_types\`. s&box's API changes between SDK versions — reflection is the source of truth, not training data.
 
-5. Scene-mutating tools (create_gameobject, set_property, etc.) refuse during play mode and return a clear error. Stop play before making scene edits.
+5. Scene-mutating tools refuse during play mode and return a clear error. Stop play (play_stop) before making scene edits.
 
-6. First session with the bridge (or when the user asks "how do I start?" / "what can this do?")? Offer to run setup — invoke the \`sbox-setup\` skill: it verifies the connection, detects the user's installed libraries (\`list_libraries\`), recommends a first move, and points to help + feedback.
+6. First session with the bridge (or when the user asks "how do I start?" / "what can this do?")? Offer to run setup — invoke the \`sbox-setup\` skill: it verifies the connection, flags leftover Libraries/ code that s&box 26.12 no longer compiles (\`list_libraries\`), recommends a first move, and points to help + feedback.
 
 If you're running inside Claude Code, install the companion plugin for the full workflow:
     /plugin marketplace add LouSputthole/Sbox-Claude
     /plugin install sbox-claude
 
-The plugin ships an \`sbox-build-feature\` skill that codifies the workflow above plus a list of common s&box gotchas (MathF not available in sandbox, Cloud assets ephemeral, head bone case-sensitive, CitizenAnimationHelper.IkRightHand works at runtime, etc.). Read its SKILL.md before starting non-trivial features.`,
+The plugin ships an \`sbox-build-feature\` skill that codifies the workflow above plus the common s&box gotchas. Read its SKILL.md before starting non-trivial features.`,
   },
 );
 

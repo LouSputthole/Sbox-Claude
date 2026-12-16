@@ -7,7 +7,7 @@ description: Route s&box whole-game and system design to code-grounded recipes. 
 
 ## Codex MCP tool mapping
 
-The plugin registers the enabled-by-default `sbox` server and the optional, disabled-by-default `sbox-lifeline` server. Codex exposes native-server wrappers such as `mcp__sbox__search_tools`, `mcp__sbox__call_tool`, and `mcp__sbox__call_tools`. Bridge names such as `get_bridge_status`, `describe_type`, and `capture_view` are arguments passed through `call_tool`; they are not assumed to be standalone host tools. If Codex exposes a slightly different normalized tool name, trust the current tool inventory.
+The plugin registers the enabled-by-default `sbox` server and the optional, disabled-by-default `sbox-lifeline` server. It runs s&box's sbox-cli, so Codex exposes its entry points such as `mcp__sbox__search_tools`, `mcp__sbox__call_tool`, and `mcp__sbox__call_tools`. Bridge names such as `get_bridge_status`, `describe_type`, and `capture_view` are arguments passed through `call_tool`; they are not assumed to be standalone host tools. If Codex exposes a slightly different normalized tool name, trust the current tool inventory.
 
 A library of **independently authored recipes and language-neutral pseudocode** informed by research into 51 current public-source s&box packages plus cited modern engine repositories. The citations support technical facts and comparison; they are not permission to reuse upstream code. No upstream source code is bundled. See `references/SOURCE-PROVENANCE.md` for the research boundary, `references/SOURCE-REGISTRY.json` for machine-readable source and license status, and `references/CORPUS-INDEX.md` for the pattern index.
 
@@ -18,6 +18,8 @@ A library of **independently authored recipes and language-neutral pseudocode** 
 - **`$sbox-api`** — *the brain*: how to write correct s&box C# (the Unity→s&box table, the Ten Rules, per-area API references). Open it for exact API surface.
 - **`$sbox-build-feature`** — *hands + eyes*: the screenshot-driven bridge workflow + runtime gotchas. Open it to build it, run it, and SEE it.
 - **`$sbox-scaffold-game`** — turns one ask into a playable starter scene.
+
+**Driving the editor (v3):** one `sbox` connection, two layers, all reached with `search_tools` → `call_tool`. Recipes that name a `create_*` scaffold, lint, `checkpoint_scene`, world builder, framed screenshot, `playtest` or multiplayer test mean a **bridge** tool; plain scene edits (create/move/parent objects, add/set components, play, console) use the **native** tools (`create_game_object`, `set_game_object`, `add_component`, `set_component`, `play_start`, `console_command`) — they record undo.
 
 **Authority of truth:** the recipes teach the pattern; the **live editor reflection** (`describe_type` / `search_types` / `get_method_signature`) is the authoritative signature check for *your* installed SDK. If a recipe disagrees with live reflection, reflection wins.
 

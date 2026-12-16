@@ -22,8 +22,9 @@ public static class BridgeValidationTools
 	/// deleted/renamed files (missing_prefab_file). Returns { total, showing, truncated,
 	/// objectsScanned, filesScanned, issues } — each issue has { id, name, component, kind, detail }
 	/// (file-level issues carry the file path in name). Fix missing models with assign_model, dead refs
-	/// with set_property/set_component_reference, missing prefab files by fixing the path or recreating
-	/// via create_prefab. Read-only; safe any time. Results cap at `limit` (default 100, max 500).
+	/// with set_component/set_component_reference, missing prefab files by fixing the path or
+	/// recreating via create_prefab. Read-only; safe any time. Results cap at `limit` (default 100, max
+	/// 500).
 	/// </summary>
 	/// <param name="limit">Max issues to return (default 100, max 500). total still counts everything.</param>
 	/// <param name="scanFiles">Include the .scene/.prefab file scan for missing prefab references. Default true.</param>
@@ -35,10 +36,10 @@ public static class BridgeValidationTools
 	/// Inspect the live networking contract of a GameObject. Returns {id, name, network: {active,
 	/// isProxy, isOwner, isCreator, ownerId, ownerSteamId, ownerTransfer, orphaned, flags}, components:
 	/// [{component, fields: [{name, type, isSync, syncFlags, value}]}]} — by default only [Sync]-marked
-	/// fields are listed (components with none are omitted). Unlike get_network_status (session-only),
-	/// this is per-object — the way to verify a host-authoritative or ownership change actually
-	/// replicated; works in edit or play mode. Follow up with set_ownership to change the owner, or
-	/// networking_lint to find the code-level cause of a bad [Sync] value.
+	/// fields are listed (components with none are omitted). Unlike network_status (session-only), this
+	/// is per-object — the way to verify a host-authoritative or ownership change actually replicated;
+	/// works in edit or play mode. Follow up with set_ownership to change the owner, or networking_lint
+	/// to find the code-level cause of a bad [Sync] value.
 	/// </summary>
 	/// <param name="id">GUID of the GameObject to inspect.</param>
 	/// <param name="allProps">Include all component properties, not just [Sync]-marked ones.</param>

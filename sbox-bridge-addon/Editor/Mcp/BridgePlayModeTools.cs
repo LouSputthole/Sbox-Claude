@@ -14,7 +14,7 @@ using Editor.Mcp;
 public static class BridgePlayModeTools
 {
 	/// <summary>
-	/// Read a component property value during play mode. Must call start_play first.
+	/// Read a component property value during play mode. Must call play_start first.
 	/// </summary>
 	/// <param name="id">GUID of the GameObject.</param>
 	/// <param name="component">Component type name.</param>
@@ -24,17 +24,10 @@ public static class BridgePlayModeTools
 		=> McpGate.Run( "get_runtime_property", McpGate.Args( ( "id", id ), ( "component", component ), ( "property", property ) ) );
 
 	/// <summary>
-	/// Check current play state — returns 'playing', 'paused', or 'stopped'.
-	/// </summary>
-	[McpTool.ReadOnly( "is_playing" )]
-	public static Task<object> IsPlaying()
-		=> McpGate.Run( "is_playing", McpGate.Args() );
-
-	/// <summary>
 	/// Set a component property value during play mode — tweak values live while the game runs. Errors
-	/// if the game is not playing (start_play first). Returns { set, id, component, property, value }
-	/// like set_property; read it back with get_runtime_property. Runtime changes are DISCARDED when
-	/// play mode stops — use set_property in edit mode to persist.
+	/// if the game is not playing (play_start first). Returns { set, id, component, property, value }
+	/// like set_component; read it back with get_runtime_property. Runtime changes are DISCARDED when
+	/// play mode stops — use set_component in edit mode to persist.
 	/// </summary>
 	/// <param name="id">GUID of the GameObject.</param>
 	/// <param name="component">Component type name.</param>
@@ -43,22 +36,4 @@ public static class BridgePlayModeTools
 	[McpTool( "set_runtime_property" )]
 	public static Task<object> SetRuntimeProperty( string id, string component, string property, JsonNode value )
 		=> McpGate.Run( "set_runtime_property", McpGate.Args( ( "id", id ), ( "component", component ), ( "property", property ), ( "value", value ) ) );
-
-	/// <summary>
-	/// Enter play mode — starts running the game in the editor. Scripts execute, physics simulate,
-	/// everything goes live. Returns { started, method } (method 'EditorScene.Play', or 'SetPlaying
-	/// (fallback)' with editorErrorSkipped when the safe path failed). While playing, scene-mutating
-	/// tools refuse — use get/set_runtime_property, capture_view, and playtest, then stop_play to edit
-	/// again.
-	/// </summary>
-	[McpTool( "start_play" )]
-	public static Task<object> StartPlay()
-		=> McpGate.Run( "start_play", McpGate.Args() );
-
-	/// <summary>
-	/// Exit play mode — stops the game and returns to editor. All runtime changes are discarded.
-	/// </summary>
-	[McpTool( "stop_play" )]
-	public static Task<object> StopPlay()
-		=> McpGate.Run( "stop_play", McpGate.Args() );
 }

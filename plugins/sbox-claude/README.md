@@ -8,17 +8,17 @@ This plugin bundles:
 
 | Component | What it does |
 |---|---|
-| **MCP server registration** (`sbox` = the editor's NATIVE MCP server over HTTP, plus the `sbox-lifeline` stdio server for editor-down diagnostics) | 273 native tools across 28 toolsets to drive the s&box editor — GameObjects, scripts, scenes, components, physics, networking, UI, world-gen, lighting & atmosphere, characters, lipsync, scene layout, navmesh & spatial queries, particles, animation, NPC brains, playable-game scaffolds, game-feel juice (camera shake / flicker lights / floating combat text), networking & scene inspection/lint, save & services queries, scatter & object utilities, self-diagnosis, console/C# execution, live docs search, type discovery, debug-draw visualization, play-mode time-scale & profiler, a playtest harness that runs a scripted gameplay loop and asserts the result in-frame, and a bounded local multiplayer harness that launches and cleans up real `-joinlocal` clients |
+| **MCP server registration** (`sbox` = `sbox-mcp-server --cli`, which runs s&box's official sbox-cli, plus the `sbox-lifeline` stdio server for editor-down diagnostics) | Facepunch's 131 built-in editor tools plus 243 bridge tools across 28 toolsets — GameObjects, scripts, scenes, components, physics, networking, UI, world-gen, lighting & atmosphere, characters, lipsync, scene layout, navmesh & spatial queries, particles, animation, NPC brains, playable-game scaffolds, game-feel juice (camera shake / flicker lights / floating combat text), networking & scene inspection/lint, save & services queries, scatter & object utilities, self-diagnosis, console/C# execution, live docs search, type discovery, debug-draw visualization, play-mode time-scale & profiler, a playtest harness that runs a scripted gameplay loop and asserts the result in-frame, and a bounded local multiplayer harness that launches and cleans up real `-joinlocal` clients |
 | **Skill: `sbox-build-feature`** | Codifies the screenshot-driven iteration workflow — bridge check, brainstorm gate, API research, hotload verify, screenshot read. Prevents the "guess and check" loop |
 | **Skill: `sbox-api`** | Schema-grounded s&box API knowledge — Unity→s&box translation table, the Ten Rules, and curated component/UI/networking/physics references. Stops Unity-pattern hallucination; repointed to verify signatures via the bridge's live `describe_type`. Adapted from [claude-sbox](https://github.com/gavogavogavo/claude-sbox) (MIT © David Ryan) |
 | **Skill: `sbox-cookbook`** | A master **router** of code-grounded recipes mined from 51 current (2026) public-source s&box games + the modern engine repos -- **11 engine**, **19 system**, and **20 genre** references. Ask "how do I build a tycoon / an inventory / a save system?" and it routes to a grounded how-to |
 | **Skill: `sbox-scaffold-game`** | Turns one ask into a playable starter scene (first-person preset) |
-| **Skill: `sbox-setup`** | A ~30-second onboarding wizard — verifies the bridge, detects your installed libraries, recommends a first move |
+| **Skill: `sbox-setup`** | A ~30-second onboarding wizard — verifies the bridge, flags leftover `Libraries/` code that s&box 26.12 no longer compiles, recommends a first move |
 | **Agent: `sbox-game-dev`** | Optional specialist for handing off self-contained game-dev tasks |
 
 ## What this plugin does NOT include
 
-This plugin gives Claude the **MCP server side** of the bridge. To actually drive the s&box editor, you also need the **bridge addon** installed in your s&box **project's** `Libraries/` folder. From v2.0.0 the addon's tools are served by **s&box's built-in editor MCP server** (`http://127.0.0.1:7269/mcp`, on by default) — the plugin registers that endpoint plus the `sbox-lifeline` stdio server for editor-down diagnostics.
+This plugin gives Claude the **MCP server side** of the bridge. To actually drive the s&box editor, you also need the **bridge addon** installed in your s&box **project's** `Editor/ClaudeBridge/` folder (run `install.ps1` / `install.sh` from the repo; s&box 26.12 removed the library system, so `Libraries/` is no longer compiled). Since v3.0.0 the addon's tools are served by **sbox-cli**, the agent connection that ships with s&box (November 2026 update or newer). The plugin's launcher finds it and connects to your open editor; it also registers the `sbox-lifeline` stdio server for editor-down diagnostics. Start Claude Code from your project folder with the editor open.
 
 **Install the bridge addon separately** — see the [main repo's INSTALL.md](https://github.com/LouSputthole/Sbox-Claude/blob/main/INSTALL.md). The 30-second version:
 
@@ -54,10 +54,10 @@ In a new Claude Code session, ask:
 Check the bridge status.
 ```
 
-Claude should call `search_tools` / `get_bridge_status` through the native server and report the `bridge_*` toolsets. `connected: true` with a healthy `handlerCount` means the addon is compiled and live.
+Claude should call `search_tools` / `get_bridge_status` through sbox-cli and report the `bridge_*` toolsets. `connected: true` with a healthy `handlerCount` means the addon is compiled and live.
 
 If the endpoint doesn't answer: s&box isn't running, or the MCP server is disabled (Editor → Preferences → MCP Server).
-If `search_tools` finds no `bridge_*` toolsets: the bridge addon isn't installed in your project's `Libraries/` (see above) or isn't compiling.
+If `search_tools` finds no `bridge_*` toolsets: the bridge addon isn't installed in your project's `Editor/ClaudeBridge/` (see above) or isn't compiling.
 
 ## Using the skill
 
@@ -89,24 +89,26 @@ The agent runs the `sbox-build-feature` skill as its default workflow.
 
 ## What's bundled vs. fetched
 
-- The main tool surface is served by the **editor itself** (native MCP server) — nothing to fetch
-- The `sbox-lifeline` stdio server is fetched from npm on first use via `npx -y sbox-mcp-server@2.3.0 --lifeline` (the only part that needs Node)
+- The main tool surface is served by the **editor itself** through s&box's **sbox-cli** (ships with the engine); the small launcher that finds it is fetched via `npx -y sbox-mcp-server@3.0.1 --cli`
+- The `sbox-lifeline` stdio server is fetched the same way: `npx -y sbox-mcp-server@3.0.1 --lifeline` (both need Node 18+)
 - The skills and agent are bundled with the plugin
 - The bridge **addon** (the s&box-side C# code) is **not bundled** — install it from the s&box Asset Library or via the install script (see above)
 
 ## Version compatibility
 
-- This plugin is **v2.1.0**. The `sbox` entry points at the editor's native MCP server (no version to pin — it ships with the engine); the `sbox-lifeline` pin (`sbox-mcp-server@2.0.0`) is in the plugin's `.mcp.json`. Keep the bridge **addon** at a matching `2.x` (`BridgeVersion` `2.1.0`) — `get_bridge_status` reports the live addon version.
-- File IPC and the full stdio server remain available as a deprecated compatibility fallback in v2.1.0; they are not registered by default and may be removed later.
+- This plugin is **v3.0.1**; both entries pin `sbox-mcp-server@3.0.1` in the plugin's `.mcp.json`. Keep the bridge **addon** at `3.x` (`BridgeVersion` `3.0.1`) — `get_bridge_status` reports the live addon version. Needs s&box's November 2026 update or newer (the old port-7269 server is gone).
+- File IPC and the full stdio server remain available as a deprecated compatibility fallback; they are not registered by default and may be removed later.
 
 ## Troubleshooting
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | `mcp__sbox__*` tools not available in Claude | Plugin not installed or session not reloaded | `/reload-plugins`, restart Claude Code |
-| Port 7269 doesn't answer / tools time out | s&box not running, MCP server disabled, or a stale HTTP.sys registration holds the port | Open s&box with your project; check Editor → Preferences → MCP Server; restart the editor if the log shows `[MCP] Couldn't start MCP server on port 7269` |
-| `Couldn't add project` on s&box startup | Project has both a local-dev `Libraries/claudebridge/` AND an asset-library-installed `Libraries/sboxskinsgg.claudebridge/` claiming the same compiler name | Either set the local one's `Org` to `local`, or remove the asset-library copy. See `TROUBLESHOOTING.md` |
-| `get_compile_errors` / `read_log` not found on the native server | They live on the **lifeline** server (editor-down diagnostics) | Ensure the `sbox-lifeline` entry is registered (`/reload-plugins`) |
+| `sbox` server can't connect / tools time out | s&box not running, AI access disabled, Claude Code started before the editor, or a modal dialog blocking the editor | Open s&box on your project; check Project Settings → AI → Enable MCP Communication; `/mcp` to restart the server; dismiss dialogs |
+| Editor hangs at startup: "Base projects failed to compile" | An old `sbox-bridge-addon` in s&box's global `addons/` folder | Move it out, restart. The bridge belongs in `Editor/ClaudeBridge/` only |
+| No `bridge_*` toolsets in `search_tools` | A library in the project failed to compile, which blocks ALL project code | `get_compile_errors` (lifeline), fix that library, restart the editor |
+| CS0101 "already contains a definition" errors, no bridge tools | Two bridge copies under the project's `Editor/` | Keep only `Editor/ClaudeBridge/`; the installer refuses to run while another copy exists |
+| `get_compile_errors` / `read_log` not found on the `sbox` server | They live on the **lifeline** server (editor-down diagnostics) | Ensure the `sbox-lifeline` entry is registered (`/reload-plugins`) |
 | Compile error in s&box editor that nothing in your `.cs` files explains | Hot-load cache is stuck | Touch the file and re-hotload, or restart s&box |
 
 For deeper issues see the main repo's [TROUBLESHOOTING.md](https://github.com/LouSputthole/Sbox-Claude/blob/main/TROUBLESHOOTING.md).

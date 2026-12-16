@@ -71,9 +71,9 @@ public static class BridgeVehicleTools
 	/// anything exposing those property names. Returns { tuned, preset, component, applied, missing } —
 	/// missing lists properties the component lacks. Auto-finds the first component with 'Vehicle' in
 	/// its type name; pass component to target explicitly. Scene-mutating: refused during play mode
-	/// (use set_property on runtime objects while playing).
+	/// (use set_component on runtime objects while playing).
 	/// </summary>
-	/// <param name="id">GUID of the GameObject carrying the vehicle component (from find_objects).</param>
+	/// <param name="id">GUID of the GameObject carrying the vehicle component (from find_game_objects).</param>
 	/// <param name="preset">Handling preset to apply. One of: arcade | drift | offroad | race.</param>
 	/// <param name="component">Component type name to tune. Default: first component with 'Vehicle' in its name.</param>
 	[McpTool( "tune_vehicle" )]

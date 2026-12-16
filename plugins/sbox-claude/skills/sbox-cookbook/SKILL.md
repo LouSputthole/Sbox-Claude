@@ -15,6 +15,8 @@ A library of **independently authored recipes and language-neutral pseudocode** 
 - **`sbox-build-feature`** — *hands + eyes*: the screenshot-driven bridge workflow + runtime gotchas. Open it to build it, run it, and SEE it.
 - **`sbox-scaffold-game`** — turns one ask into a playable starter scene.
 
+**Driving the editor (v3):** one `sbox` connection, two layers, all reached with `search_tools` → `call_tool`. Recipes that name a `create_*` scaffold, lint, `checkpoint_scene`, world builder, framed screenshot, `playtest` or multiplayer test mean a **bridge** tool; plain scene edits (create/move/parent objects, add/set components, play, console) use the **native** tools (`create_game_object`, `set_game_object`, `add_component`, `set_component`, `play_start`, `console_command`) — they record undo.
+
 **Authority of truth:** the recipes teach the pattern; the **live editor reflection** (`describe_type` / `search_types` / `get_method_signature`) is the authoritative signature check for *your* installed SDK. If a recipe disagrees with live reflection, reflection wins.
 
 ---

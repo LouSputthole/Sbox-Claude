@@ -78,7 +78,7 @@ export function registerSceneTools(
   // ── create_scene ─────────────────────────────────────────────────
   server.tool(
     "create_scene",
-    "Create a new EMPTY .scene file under the project's Assets folder and register it with the AssetSystem so load_scene works immediately. Errors if the scene already exists. NOTE: includeDefaults is not yet honored — the scene is always created empty, so after load_scene add a camera/light/ground yourself (create_gameobject, add_light). Returns a confirmation with the path — pass it to load_scene next.",
+    "Create a new EMPTY .scene file under the project's Assets folder and register it with the AssetSystem so open_scene works immediately. Errors if the scene already exists. NOTE: includeDefaults is not yet honored — the scene is always created empty, so after open_scene add a camera/light/ground yourself (create_game_object, add_light). Returns a confirmation with the path — pass it to open_scene next.",
     {
       path: z
         .string()

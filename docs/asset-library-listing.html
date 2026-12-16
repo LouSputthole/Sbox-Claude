@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Claude Bridge listing, paste source</title>
+<title>Claude Bridge 3.0 listing, paste source</title>
 <style>
   body { max-width: 860px; margin: 40px auto; padding: 0 24px; background: #1b1d21; color: #e8e6e3;
          font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.55; font-size: 16px; }
@@ -30,27 +30,44 @@
 </head>
 <body>
 
-<h1>Claude Bridge for s&amp;box, <em>NOW! With Codex</em></h1>
-<p><strong>(Revamped for NATIVE MCP) · MAJOR TOOLSET UPDATE</strong></p>
+<h1>Claude Bridge for s&amp;box 3.0, <em>built on s&amp;box's own AI tools</em></h1>
+<p><strong>MAJOR UPDATE · Rebuilt for the new official s&amp;box CLI</strong></p>
 
 <p style="font-size:20px;"><strong>Build s&amp;box games by talking to Claude, Codex, or any AI.</strong></p>
 
-<p class="counts"><strong>273 native tools · 28 toolsets</strong>, served by s&amp;box's built-in editor MCP server. An AI working <u>inside your editor</u>: writing scripts, creating GameObjects, wiring components, building whole systems, physics, networking, UI, lighting, characters, terrain, vehicles, cutscenes. You describe it; the AI <strong>builds it, screenshots it, sees the image, and fixes it.</strong></p>
+<p class="counts">In November, Facepunch shipped <strong>sbox-cli</strong>, an official way for AI agents to drive the s&amp;box editor. Claude Bridge 3.0 runs on top of it. One connection gives your AI <strong>374 tools</strong>: Facepunch's 131 built-ins (scene editing with real undo, Hammer, AnimGraph, perf, UI inspection) <u>plus</u> <strong>243 game-building tools across 28 toolsets</strong> that only the bridge has. You describe it; the AI <strong>builds it, screenshots it, checks it, and fixes it.</strong></p>
 
-<blockquote><strong>But the tools aren't the real story, the bridge ships a 🧠 brain.</strong> The plugins bundle <strong>sbox-cookbook</strong>: a code-grounded knowledge base mined from <strong>51 real, shipped, open-source s&amp;box games</strong>. The AI reaches for proven, shipped patterns, real inventories, economies, save systems, netcode, whole genre playbooks, <em>instead of guessing</em>.</blockquote>
+<blockquote><strong>And the part no tool list has: a 🧠 brain.</strong> The plugins bundle <strong>sbox-cookbook</strong>, a code-grounded knowledge base mined from <strong>51 real, shipped, open-source s&amp;box games</strong>. The AI reaches for proven patterns, real inventories, economies, save systems, netcode, whole genre playbooks, <em>instead of guessing</em>.</blockquote>
 
 <p>📖 <strong>Docs &amp; changelog:</strong> <a href="https://sboxskins.gg/claudebridge">sboxskins.gg/claudebridge</a> &nbsp;·&nbsp; <a href="https://sboxskins.gg/claudebridge/plugin">setup</a> · <a href="https://sboxskins.gg/claudebridge/changelog">changelog</a> · <a href="https://sboxskins.gg/claudebridge/troubleshooting">troubleshooting</a> · <a href="https://sboxskins.gg/claudebridge/faq">FAQ</a><br>📬 <strong>Feedback:</strong> <a href="mailto:sboxskins@gmail.com">sboxskins@gmail.com</a> or <a href="https://github.com/LouSputthole/Sbox-Claude/issues">GitHub Issues</a></p>
 
 <hr class="divider">
 
-<h2>🆕 NOW with Codex</h2>
+<h2>🤔 s&amp;box has its own AI CLI now. Why the bridge?</h2>
 
-<blockquote class="codex"><strong>The s&amp;box Codex Bridge</strong> is a first-party distribution of the whole experience for <strong>OpenAI Codex</strong>: same 273 tools, same cookbook brain, same screenshot-verify workflow, generated from the Claude plugin by the same scripts, so the two <u>can never drift</u>.</blockquote>
+<p>Facepunch's sbox-cli gives an AI <strong>hands</strong> inside the editor, and the bridge now uses it as its foundation. The bridge gives it <strong>the know-how to make a game</strong>:</p>
+<ul>
+  <li>🧠 <strong>The brain</strong>: recipes from 51 shipped games. The CLI ships tools, not game design.</li>
+  <li>🏗️ <strong>40+ compile-verified game systems in one call</strong>: controllers, health, inventory, wallets, shops, saves, round flow, loot, leaderboards, NPC brains, dialogue, cutscenes, vehicles</li>
+  <li>🔍 <strong>Checks the engine doesn't do</strong>: networking_lint, inspect_networked_object, razor_lint, sandbox_lint, scene_validate, save_inspect, find_broken_references</li>
+  <li>🎮 <strong>Real playtesting</strong>: scripted playtests with in-frame assertions, drive_player, and real second clients in a private lobby (start_multiplayer_test)</li>
+  <li>📸 <strong>Eyes that frame the shot</strong>: auto-framed, orbit, top-down and play-mode screenshots, bookmarks, comparison sets</li>
+  <li>⏪ <strong>Scene checkpoints</strong>: roll back the whole scene, including edits editor undo can't reach</li>
+  <li>🌍 <strong>World building</strong> and 🎬 <strong>cinematics</strong>: terrain, forests, caves, water, scatter; gameplay recording, cutscenes, killcams, lip-synced NPCs</li>
+  <li>🛟 <strong>The lifeline</strong>: when the editor crashes or hangs, the CLI goes down with it; the lifeline still reads the log and compile errors</li>
+  <li>✂️ <strong>No duplicates</strong>: where a built-in does the job as well or better, we retired ours (30 tools), so the AI has one obvious tool per job, with real undo</li>
+</ul>
 
-<pre>codex plugin marketplace add LouSputthole/Sbox-Claude --ref codex-v2.3.0
+<hr class="divider">
+
+<h2>🆕 Codex too</h2>
+
+<blockquote class="codex"><strong>The s&amp;box Codex Bridge</strong> is a first-party distribution of the whole experience for <strong>OpenAI Codex</strong>: same tools, same cookbook brain, same screenshot-verify workflow, generated from the Claude plugin by the same scripts, so the two <u>can never drift</u>.</blockquote>
+
+<pre>codex plugin marketplace add LouSputthole/Sbox-Claude --ref codex-v3.0.0
 codex plugin add sbox-codex-bridge@sboxskins</pre>
 
-<p>And because the <em>editor</em> hosts the MCP server, <strong>any MCP client</strong> connects over local HTTP, no Node.js required.</p>
+<p>And because the tools live in the editor and are served by s&amp;box's own <strong>sbox-cli</strong>, <strong>any MCP client</strong> can use them.</p>
 
 <h2>⚡ Start here: the one-command plugin</h2>
 
@@ -62,8 +79,8 @@ codex plugin add sbox-codex-bridge@sboxskins</pre>
   <li>🧠 <strong>The brain</strong>: sbox-cookbook, the #1 reason to use this</li>
   <li>🤖 <strong>A specialist game-dev agent</strong>: knows the workflow, the gotchas, when to reach for the cookbook</li>
   <li>📸 <strong>The screenshot workflow skill</strong>: build → screenshot → verify → fix, so the AI is never building blind</li>
-  <li>🔌 <strong>Both MCP servers registered</strong>: the native editor endpoint + the optional lifeline, zero version drift</li>
-  <li>👋 <strong>Onboarding</strong>: first connect checks the bridge, detects your libraries, suggests a first move</li>
+  <li>🔌 <strong>The connection, done for you</strong>: finds s&amp;box's sbox-cli on your machine and connects to your open editor, plus the lifeline. No paths to configure</li>
+  <li>👋 <strong>Onboarding</strong>: first connect checks s&amp;box, the AI setting and the bridge library, then suggests a first move</li>
 </ul>
 <p><em>You still install the s&amp;box addon from this page (see Install below).</em></p>
 
@@ -100,6 +117,15 @@ codex plugin add sbox-codex-bridge@sboxskins</pre>
 <hr class="divider">
 
 <h2>🚀 What's new</h2>
+
+<h3>v3.0.0: built on s&amp;box's official CLI</h3>
+<ul>
+  <li><strong>Runs on sbox-cli</strong>: s&amp;box's November update replaced the editor's old MCP server (port 7269) with sbox-cli. The bridge's tools now ride that connection; the plugin finds it and connects for you</li>
+  <li><strong>One connection, 374 tools</strong>: Facepunch's 131 built-ins + the bridge's 243, all found through <code>search_tools</code></li>
+  <li><strong>30 duplicates retired</strong>: where a built-in matches or beats a bridge tool, ours is gone so the AI picks the one with undo. Every retired name maps to its replacement in the docs</li>
+  <li><strong>Skills rewritten for two layers</strong>: native tools for the basics, bridge tools for building the game, with Facepunch's conventions baked in</li>
+  <li><strong>Smarter status + update-day lessons</strong>: get_bridge_status asks sbox-cli which editors are running and explains when one broken library blocks every library from loading; setup catches the stale-global-addon startup hang</li>
+</ul>
 
 <h3>v2.3.0: know when your code is live, an editor that can't play dead, and tougher IPC</h3>
 <ul>
@@ -140,10 +166,10 @@ codex plugin add sbox-codex-bridge@sboxskins</pre>
 
 <hr class="divider">
 
-<h2>🛠️ What it can do <span class="counts">(273 native tools · 28 toolsets)</span></h2>
+<h2>🛠️ What the bridge adds <span class="counts">(243 tools · 28 toolsets, on top of 131 built-ins)</span></h2>
 
 <ul>
-  <li><strong>Scene &amp; GameObjects</strong>: create, clone, transform, parent; hierarchy + selection; find by name/component/tag; one-call scene &amp; project orientation</li>
+  <li><strong>Scene &amp; GameObjects</strong>: the basics use s&amp;box's built-ins (with undo); the bridge adds one-call scene &amp; project orientation, objects-near, bounds &amp; distance, duplicate / grid / align / distribute / snap-to-ground, model-geometry inspection</li>
   <li><strong>Scene checkpoints</strong> ⏪, snapshot every root object, roll the whole scene back</li>
   <li><strong>Batch ops</strong>: set/delete/add/reparent across many objects, each with <code>dryRun: true</code> preview</li>
   <li><strong>Scripts</strong>: write / edit / hotload C#; one-shot scaffolds for controllers, NPC AI, managers, networked players</li>
@@ -169,70 +195,73 @@ codex plugin add sbox-codex-bridge@sboxskins</pre>
 
 <h2>📦 Install</h2>
 
-<p><strong>1. The addon (everyone):</strong> click <strong>Install</strong> on this page. s&amp;box drops it into your project's Libraries/ automatically.</p>
+<p><strong>Needs:</strong> s&amp;box's November 2026 update or newer (sbox-cli ships with the engine).</p>
+
+<p><strong>1. The library (everyone):</strong> click <strong>Install</strong> on this page. s&amp;box drops it into your project's Libraries/ automatically. Leave <em>Project Settings → AI → Enable MCP Communication</em> on (it's on by default).</p>
 
 <p><strong>2. Connect your AI, pick one:</strong></p>
 <ul>
-  <li><strong>A, Claude Code plugin (recommended):</strong> the one-command install at the top. Registers both servers + the brain + the agent + the workflow.</li>
+  <li><strong>A, Claude Code plugin (recommended):</strong> the one-command install at the top. Connects to sbox-cli + the lifeline, and brings the brain, the agent and the workflow.</li>
   <li><strong>B, Codex plugin:</strong> the two commands in the Codex section above.</li>
-  <li><strong>C, manual / any MCP client:</strong></li>
+  <li><strong>C, manual / any MCP client:</strong> point it at s&amp;box's own CLI, or let our launcher find it (Node.js 18+):</li>
 </ul>
-<pre>claude mcp add --transport http sbox http://127.0.0.1:7269/mcp</pre>
-<p>Optional but recommended, the lifeline, for editor-down diagnostics (needs Node.js 18+):</p>
-<pre>claude mcp add sbox-lifeline -- npx -y sbox-mcp-server@2 --lifeline</pre>
-<blockquote class="honest">The native server dies with the editor; <strong>the lifeline answers "why did the editor crash" when nothing else can.</strong></blockquote>
+<pre>claude mcp add sbox -- "&lt;s&amp;box folder&gt;/bin/managed/sbox-cli.exe" --connect
+claude mcp add sbox -- npx -y sbox-mcp-server@3 --cli</pre>
+<p>Recommended, the lifeline, for editor-down diagnostics:</p>
+<pre>claude mcp add sbox-lifeline -- npx -y sbox-mcp-server@3 --lifeline</pre>
+<blockquote class="honest">sbox-cli goes down with the editor; <strong>the lifeline answers "why did the editor crash" when nothing else can.</strong></blockquote>
 
-<p><strong>3. Verify:</strong> with s&amp;box open, ask your AI to run <code>search_tools</code> or "describe the project". Then try:</p>
+<p><strong>3. Verify:</strong> start your AI in your project folder with the editor open, then ask it to <code>search_tools</code> for "bridge" or "describe the project". Then try:</p>
 <blockquote>"Create a cube at 0, 0, 100." · "Make me a drivable car." · "Build me a host-authoritative currency system." <em>(watch it reach for the cookbook)</em> · "Test my game with a second player." <em>(watch a real client boot and join)</em></blockquote>
 
 <h2>🔒 Under the hood</h2>
 <ul>
-  <li><strong>Loopback-only, 100% local</strong>: the server binds 127.0.0.1:7269; nothing leaves your machine</li>
-  <li>273 tools are <code>[McpTool]</code> methods the engine auto-discovers; hotload = live re-registration</li>
+  <li><strong>100% local</strong>: sbox-cli talks to your editor over a per-user named pipe, no network port at all</li>
+  <li>243 bridge tools are <code>[McpTool]</code> methods the engine discovers itself, next to Facepunch's; hotload = live re-registration</li>
   <li><strong>Play-mode-safe &amp; path-safe</strong>: scene edits refused during play; file ops confined to your project</li>
-  <li>Full picture: <strong>286 total tools / 278 handlers</strong>: 273 native + 7 lifeline + 6 served by native built-ins</li>
+  <li>The launcher (<code>npx sbox-mcp-server --cli</code>) finds sbox-cli in any Steam library; the lifeline reads the log directly, so it works with the editor down</li>
 </ul>
 
 <hr class="divider">
 
 <h2>🧰 Full tool list</h2>
-<p class="counts">273 native tools · 28 toolsets · 57 read-only. Agents browse these live with <code>list_toolsets</code> / <code>search_tools</code>.</p>
+<p class="counts">243 bridge tools · 28 toolsets, served next to s&amp;box's 131 built-ins. Agents browse them live with <code>list_toolsets</code> / <code>search_tools</code>.</p>
 
-<p class="toolset"><b>bridge_asset (7)</b>: copy_asset_with_dependencies, get_asset_info, inspect_model_geometry, install_asset, list_asset_library, recompile_asset, search_assets</p>
+<p class="toolset"><b>bridge_asset (2)</b>: copy_asset_with_dependencies, inspect_model_geometry</p>
 <p class="toolset"><b>bridge_audio (5)</b>: add_tts_voice, assign_sound, create_sound_event, list_sounds, play_sound_preview</p>
 <p class="toolset"><b>bridge_batch (4)</b>: batch_add_component, batch_delete, batch_reparent, batch_set_property</p>
 <p class="toolset"><b>bridge_character (12)</b>: add_lipsync, add_ragdoll, dress_citizen, equip_model, list_animations, play_animation, pose_citizen, set_animgraph_param, set_bodygroup, set_expression, set_look_at, spawn_citizen</p>
-<p class="toolset"><b>bridge_component (10)</b>: add_component_to_new_object, add_component_with_properties, get_all_properties, get_property, invoke_button, invoke_method, list_available_components, set_component_reference, set_property, list_component_buttons</p>
-<p class="toolset"><b>bridge_debug (11)</b>: console_run, debug_clear, debug_draw_box, debug_draw_line, debug_draw_ray, debug_draw_sphere, frame_camera, get_bridge_status, get_profiler_stats, restart_editor, set_time_scale</p>
+<p class="toolset"><b>bridge_component (5)</b>: invoke_button, invoke_method, list_available_components, list_component_buttons, set_component_reference</p>
+<p class="toolset"><b>bridge_debug (9)</b>: debug_clear, debug_draw_box, debug_draw_line, debug_draw_ray, debug_draw_sphere, frame_camera, get_bridge_status, restart_editor, set_time_scale</p>
 <p class="toolset"><b>bridge_discovery (5)</b>: describe_type, find_in_project, get_method_signature, list_libraries, search_types</p>
-<p class="toolset"><b>bridge_gameobject (27)</b>: align_objects, create_gameobject, delete_gameobject, distribute_objects, duplicate_gameobject, find_objects, focus_object, get_bounds, get_scene_hierarchy, get_selected_objects, get_tags, grid_duplicate, group_objects, measure_distance, plan_placements, commit_placement_plan, discard_placement_plan, randomize_transforms, rename_gameobject, replace_model, scatter_props, select_object, set_enabled, set_parent, set_tags, set_tint, set_transform, snap_to_ground</p>
+<p class="toolset"><b>bridge_gameobject (17)</b>: align_objects, commit_placement_plan, distribute_objects, duplicate_gameobject, find_objects_near, focus_object, get_bounds, get_tags, grid_duplicate, group_objects, measure_distance, randomize_transforms, replace_model, scatter_props, set_tags, set_tint, snap_to_ground</p>
 <p class="toolset"><b>bridge_material (4)</b>: assign_material, assign_model, create_material, set_material_property</p>
 <p class="toolset"><b>bridge_moviemaker (10)</b>: add_movie_player, author_movie_clip, create_killcam, gameplay_recording_status, list_movies, play_movie, record_gameplay_clip, record_playtest, stop_gameplay_recording, stop_movie</p>
 <p class="toolset"><b>bridge_navigation (2)</b>: bake_navmesh, get_navmesh_path</p>
-<p class="toolset"><b>bridge_networking (17)</b>: add_host_migration_recovery, add_network_helper, add_rpc_method, add_sync_property, add_targeted_rpc, configure_network, create_host_rpc_action, create_lobby_manager, create_local_player_resolver, create_network_events, create_networked_player, get_network_status, multiplayer_test_status, network_spawn, set_ownership, start_multiplayer_test, stop_multiplayer_test</p>
+<p class="toolset"><b>bridge_networking (16)</b>: add_host_migration_recovery, add_network_helper, add_rpc_method, add_sync_property, add_targeted_rpc, configure_network, create_host_rpc_action, create_lobby_manager, create_local_player_resolver, create_network_events, create_networked_player, multiplayer_test_status, network_spawn, set_ownership, start_multiplayer_test, stop_multiplayer_test</p>
 <p class="toolset"><b>bridge_npc (7)</b>: assign_patrol_route, create_npc_brain, create_npc_schedule_brain, create_npc_spawner, create_utility_ai, place_patrol_route, simulate_npc_perception</p>
-<p class="toolset"><b>bridge_physics (5)</b>: add_collider, add_joint, add_physics, physics_overlap, raycast</p>
-<p class="toolset"><b>bridge_playmode (5)</b>: get_runtime_property, is_playing, set_runtime_property, start_play, stop_play</p>
+<p class="toolset"><b>bridge_physics (4)</b>: add_collider, add_joint, add_physics, physics_overlap</p>
+<p class="toolset"><b>bridge_playmode (2)</b>: get_runtime_property, set_runtime_property</p>
 <p class="toolset"><b>bridge_playtest (6)</b>: drive_player, drive_player_status, playtest, playtest_abort, playtest_status, simulate_input</p>
 <p class="toolset"><b>bridge_prefab (5)</b>: create_prefab, get_prefab_info, instantiate_prefab, list_prefabs, set_prefab_ref</p>
-<p class="toolset"><b>bridge_project (14)</b>: create_script, delete_script, describe_project, edit_script, ensure_input_action, get_package_details, get_project_config, get_project_info, list_project_files, read_file, set_project_config, set_project_thumbnail, trigger_hotload, write_file</p>
-<p class="toolset"><b>bridge_scaffold_gameplay (41)</b>: add_achievement_trigger, add_interaction_prompt, add_interaction_station, add_leaderboard_stat, add_steam_stat_currency, create_achievement_set, create_carry_system, create_currency_account, create_currency_pickup, create_day_night_clock, create_economy_wallet, create_elo_rating_system, create_event_bus, create_event_director, create_gacha_drop_table, create_game_manager, create_health_system, create_hold_to_confirm, create_idle_economy, create_idle_income, create_interactable, create_inventory, create_leaderboard_panel, create_loot_table_resource, create_meta_progression, create_needs_system, create_npc_controller, create_objective_system, create_offline_progress, create_pickup, create_placement_mode, create_player_controller, create_round_phase_machine, create_round_state_machine, create_save_slots, create_save_system, create_signed_save, create_speedrun_leaderboard, create_stat_modifier_system, create_team_assigner, create_trigger_zone, create_weighted_loot_table, scaffold_map_vote_flow</p>
-<p class="toolset"><b>bridge_scaffold_polish (9)</b>: add_flicker_light, create_camera_shake, create_combo_meter, create_cutscene_director, create_dialogue_system, create_floating_combat_text, create_proxy_nametag, create_round_timer_hud, create_worldpanel_ui</p>
-<p class="toolset"><b>bridge_scene (3)</b>: create_scene, describe_scene, load_scene</p>
-<p class="toolset"><b>bridge_screenshot (7)</b>: take_screenshot, capture_view, screenshot_from, screenshot_orbit, save_camera_bookmark, capture_visual_baseline, compare_visual_baseline, all returning inline PNG images</p>
+<p class="toolset"><b>bridge_project (13)</b>: create_script, delete_script, describe_project, edit_script, ensure_input_action, get_project_config, get_project_info, list_project_files, read_file, set_project_config, set_project_thumbnail, trigger_hotload, write_file</p>
+<p class="toolset"><b>bridge_scaffold_gameplay (43)</b>: add_achievement_trigger, add_interaction_prompt, add_interaction_station, add_leaderboard_stat, add_steam_stat_currency, create_achievement_set, create_carry_system, create_currency_account, create_currency_pickup, create_day_night_clock, create_economy_wallet, create_elo_rating_system, create_event_bus, create_event_director, create_gacha_drop_table, create_game_manager, create_health_system, create_hold_to_confirm, create_idle_economy, create_idle_income, create_interactable, create_inventory, create_leaderboard_panel, create_loot_table_resource, create_meta_progression, create_needs_system, create_npc_controller, create_objective_system, create_offline_progress, create_pickup, create_placement_mode, create_player_controller, create_round_phase_machine, create_round_state_machine, create_save_slots, create_save_system, create_signed_save, create_speedrun_leaderboard, create_stat_modifier_system, create_team_assigner, create_trigger_zone, create_weighted_loot_table, scaffold_map_vote_flow</p>
+<p class="toolset"><b>bridge_scaffold_polish (11)</b>: add_flicker_light, create_camera_effects, create_camera_shake, create_combo_meter, create_cutscene_director, create_dialogue_system, create_floating_combat_text, create_proxy_nametag, create_round_timer_hud, create_worldpanel_ui, generate_lipsync_dialogue</p>
+<p class="toolset"><b>bridge_scene (2)</b>: create_scene, describe_scene</p>
+<p class="toolset"><b>bridge_screenshot (8)</b>: capture_camera_set, capture_topdown, capture_view, delete_camera_bookmark, list_camera_bookmarks, save_camera_bookmark, screenshot_from, screenshot_orbit</p>
 <p class="toolset"><b>bridge_ui (4)</b>: add_panel_buildhash, add_screen_panel, add_world_panel, create_razor_ui</p>
 <p class="toolset"><b>bridge_validation (9)</b>: find_broken_references, inspect_networked_object, networking_lint, razor_lint, sandbox_lint, save_inspect, scene_validate, services_query, validate_project</p>
 <p class="toolset"><b>bridge_vehicle (4)</b>: create_physics_grab_tool, create_seat_system, create_vehicle_controller, tune_vehicle</p>
-<p class="toolset"><b>bridge_visuals (15)</b>: add_beam, add_daynight_sun, add_envmap_probe, add_light, add_post_process, add_render_target_camera, add_trail, apply_atmosphere, apply_post_fx_look, bake_reflections, create_camera_effects, create_particle_effect, set_fog, set_skybox, spawn_vpcf</p>
+<p class="toolset"><b>bridge_visuals (15)</b>: add_beam, add_daynight_sun, add_envmap_probe, add_light, add_post_process, add_render_target_camera, add_trail, apply_atmosphere, apply_post_fx_look, bake_reflections, create_particle_effect, set_fog, set_skybox, spawn_particle, spawn_vpcf</p>
 <p class="toolset"><b>bridge_workflow (3)</b>: checkpoint_scene, list_checkpoints, restore_checkpoint</p>
 <p class="toolset"><b>bridge_world (16)</b>: add_cave_waypoint, add_forest_poi, add_forest_trail, add_terrain_clearing, add_terrain_hill, add_terrain_trail, add_water_body, build_terrain_mesh, clear_cave_path, clear_forest_pois, clear_terrain_features, paint_forest_density, place_along_path, raycast_terrain, sculpt_terrain, set_forest_seed</p>
 
-<p><em>Plus 7 lifeline tools (editor-down diagnostics that answer even after a crash) and 6 names served by the engine's own built-ins, and the native server's freebies: scene_tree, get/set_game_object, the asset_* family, read_console, compile_status.</em></p>
+<p><em>Retired in 3.0 because a built-in does the job (use the built-in instead): add_component_to_new_object → create_game_object (components), add_component_with_properties → add_component (properties), console_run → console_command, create_gameobject → create_game_object, delete_gameobject → delete_game_object, find_objects → find_game_objects, get_all_properties → get_game_object (includeComponentProperties), get_asset_info → asset_info, get_network_status → network_status, get_package_details → get_package, get_profiler_stats → perf_overview, get_property → get_game_object (includeComponentProperties), get_scene_hierarchy → scene_tree, get_selected_objects → get_selection, install_asset → install_package, is_playing → editor_status (IsPlaying), list_asset_library → find_packages, load_scene → open_scene, raycast → scene_trace, recompile_asset → asset_compile, rename_gameobject → set_game_object (name), search_assets → asset_search, select_object → set_selection, set_enabled → set_game_object (enabled), set_parent → set_game_object (parent), set_property → set_component, set_transform → set_game_object (position/angles/scale), start_play → play_start, stop_play → play_stop, take_screenshot → camera_screenshot / editor_camera_screenshot. Plus 7 lifeline tools that answer even after a crash.</em></p>
 
 <hr class="divider">
 
 <h2>🩹 Troubleshooting</h2>
-<p><strong>#1 issue:</strong> port 7269 not answering, the editor isn't running, or the MCP server is off (<em>Editor → Preferences → MCP Server</em>; on by default). <strong>#2:</strong> a stale port registration, if the log says <code>[MCP] Couldn't start MCP server</code>, a dying editor instance still holds the port; wait, then restart once. Missing <code>bridge_*</code> tools = the addon isn't in your Libraries/ or didn't compile, exactly what the lifeline's <code>read_log</code> / <code>get_compile_errors</code> are for. Full guide: <a href="https://sboxskins.gg/claudebridge/troubleshooting">sboxskins.gg/claudebridge/troubleshooting</a>.</p>
+<p><strong>Can't connect:</strong> the editor must be open on the project you started your AI in, with <em>Project Settings → AI → Enable MCP Communication</em> on; restart the sbox MCP server (<code>/mcp</code>) after an editor restart. Old configs pointing at <code>127.0.0.1:7269</code> no longer work, that server was removed in s&amp;box's November update. <strong>Missing <code>bridge_*</code> tools:</strong> the library didn't load. One library failing to compile now stops s&amp;box loading all of them until a restart, so ask for the lifeline's <code>get_compile_errors</code>. <strong>Editor hangs at startup ("Base projects failed to compile"):</strong> move any old <code>sbox-bridge-addon</code> out of your s&amp;box install's <code>addons</code> folder. Full guide: <a href="https://sboxskins.gg/claudebridge/troubleshooting">sboxskins.gg/claudebridge/troubleshooting</a>.</p>
 
 <h2>💡 Tips</h2>
 <ul>
@@ -248,7 +277,7 @@ codex plugin add sbox-codex-bridge@sboxskins</pre>
 <h2>🔗 Links</h2>
 <p>Docs: <a href="https://sboxskins.gg/claudebridge"><strong>sboxskins.gg/claudebridge</strong></a> · GitHub: <a href="https://github.com/LouSputthole/Sbox-Claude"><strong>github.com/LouSputthole/Sbox-Claude</strong></a> · Issues: <a href="https://github.com/LouSputthole/Sbox-Claude/issues"><strong>github.com/LouSputthole/Sbox-Claude/issues</strong></a> · npm (lifeline): <a href="https://www.npmjs.com/package/sbox-mcp-server"><strong>npmjs.com/package/sbox-mcp-server</strong></a> · Feedback: <a href="mailto:sboxskins@gmail.com"><strong>sboxskins@gmail.com</strong></a></p>
 
-<blockquote><strong>One addon, one command, zero ceremony.</strong> 273 native tools · 28 toolsets + a brain trained on real shipped games, for Claude, Codex, or any AI. <em>Describe your game, the AI builds it.</em> 🧀</blockquote>
+<blockquote><strong>One library, one command, zero ceremony.</strong> s&amp;box's official tools + 243 game-building tools + a brain trained on real shipped games, for Claude, Codex, or any AI. <em>Describe your game, the AI builds it.</em> 🧀</blockquote>
 
 <hr class="divider">
 
@@ -262,7 +291,7 @@ codex plugin add sbox-codex-bridge@sboxskins</pre>
 
 <p>That said, if the tool didn't work for you, that matters. A bad install, a broken tool call, a confusing setup step, or missing docs is <u>on me to fix</u>.</p>
 
-<p>The bridge has matured a lot since those early days, the native era removed the fragile parts of the old setup entirely (Node processes, file polling, temp-dir mismatches), and the last three releases added the cinematic wave, real multiplayer testing with a second live client, and a Codex distribution. A lot of those fixes came straight from user reports. Thank you to everyone who took the time to tell me what broke instead of silently launching the tomato cannon. 🍅</p>
+<p>The bridge has matured a lot since those early days, 3.0 runs on s&amp;box's own official CLI, so the connection is Facepunch's, maintained with every engine update, and the last three releases added the cinematic wave, real multiplayer testing with a second live client, and a Codex distribution. A lot of those fixes came straight from user reports. Thank you to everyone who took the time to tell me what broke instead of silently launching the tomato cannon. 🍅</p>
 
 <p>If you had a bad experience, please reach out: <a href="mailto:sboxskins@gmail.com"><strong>sboxskins@gmail.com</strong></a>. I'll move quickly on real issues and keep improving it.</p>
 

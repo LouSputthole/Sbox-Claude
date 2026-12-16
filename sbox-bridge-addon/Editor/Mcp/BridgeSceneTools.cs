@@ -15,10 +15,10 @@ public static class BridgeSceneTools
 {
 	/// <summary>
 	/// Create a new EMPTY .scene file under the project's Assets folder and register it with the
-	/// AssetSystem so load_scene works immediately. Errors if the scene already exists. NOTE:
-	/// includeDefaults is not yet honored — the scene is always created empty, so after load_scene add
-	/// a camera/light/ground yourself (create_gameobject, add_light). Returns a confirmation with the
-	/// path — pass it to load_scene next.
+	/// AssetSystem so open_scene works immediately. Errors if the scene already exists. NOTE:
+	/// includeDefaults is not yet honored — the scene is always created empty, so after open_scene add
+	/// a camera/light/ground yourself (create_game_object, add_light). Returns a confirmation with the
+	/// path — pass it to open_scene next.
 	/// </summary>
 	/// <param name="path">Relative path for the new scene (e.g. 'scenes/level_01.scene').</param>
 	/// <param name="name">Display name for the scene.</param>
@@ -31,19 +31,11 @@ public static class BridgeSceneTools
 	/// One-call orientation for the OPEN scene (works in edit and play mode): total/root object counts,
 	/// component histogram (top 20 types), every camera with position, light count, tag histogram (top
 	/// 12), and the aggregate world bounds of renderable content. Returns a structured summary — orient
-	/// here, then find_objects by component/tag, get_scene_hierarchy for structure,
-	/// find_broken_references for health, screenshot_orbit to look at something. Complements
-	/// describe_project (project-level). Read-only.
+	/// here, then find_game_objects by component/tag, scene_tree for structure, find_broken_references
+	/// for health, screenshot_orbit to look at something. Complements describe_project (project-level).
+	/// Read-only.
 	/// </summary>
 	[McpTool.ReadOnly( "describe_scene" )]
 	public static Task<object> DescribeScene()
 		=> McpGate.Run( "describe_scene", McpGate.Args() );
-
-	/// <summary>
-	/// Open a scene in the s&amp;box editor by its path.
-	/// </summary>
-	/// <param name="path">Relative path to the .scene file (e.g. 'scenes/main.scene').</param>
-	[McpTool( "load_scene" )]
-	public static Task<object> LoadScene( string path )
-		=> McpGate.Run( "load_scene", McpGate.Args( ( "path", path ) ) );
 }

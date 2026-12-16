@@ -872,7 +872,7 @@ public class AssignPatrolRouteHandler : IBridgeHandler
 				component = comp.GetType().Name,
 				property,
 				count     = waypoints.Count,
-				note = "List<GameObject> refs may read back as handles/GUIDs via get_property — trust this count, or confirm patrol in play mode."
+				note = "List<GameObject> refs may read back as handles/GUIDs via get_game_object — trust this count, or confirm patrol in play mode."
 			} );
 		}
 		catch ( Exception ex )
@@ -943,7 +943,7 @@ public class CreateNpcSpawnerHandler : IBridgeHandler
 				       ( networked
 				         ? "Networked spawns use NetworkSpawn() and are host-only (guarded) — needs a host session."
 				         : "Solo build: plain Clone() (no NetworkSpawn)." ) +
-				       " Verify by watching GameObject count over time in play mode (get_scene_hierarchy deltas)."
+				       " Verify by watching GameObject count over time in play mode (scene_tree deltas)."
 			} );
 		}
 		catch ( Exception ex )

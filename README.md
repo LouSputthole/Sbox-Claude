@@ -3,7 +3,7 @@
 > **Build s&box games by talking to Claude Code.** Describe what you want — Claude writes the C#, builds the scenes, wires up components, and iterates until it works.
 
 <p>
-<strong>v2.3.0</strong> · <strong>273 native tools</strong> · <strong>286 total tools / 278 handlers</strong> · <strong>28 toolsets</strong> (+ 7 lifeline tools) · Source-available (no independent redistribution; official channels authorized) · built by <a href="https://sboxskins.gg">sboxskins.gg</a>
+<strong>v3.0.1</strong> · built on s&amp;box's official <strong>sbox-cli</strong> · <strong>243 bridge tools</strong> in <strong>28 toolsets</strong> next to Facepunch's 131 built-ins (+ 7 lifeline tools) · Source-available (no independent redistribution; official channels authorized) · built by <a href="https://sboxskins.gg">sboxskins.gg</a>
 </p>
 
 <p>📖 <strong>Full docs:</strong> <a href="https://sboxskins.gg/claudebridge">sboxskins.gg/claudebridge</a> — <a href="https://sboxskins.gg/claudebridge/plugin">setup</a> · <a href="https://sboxskins.gg/claudebridge/changelog">changelog</a> · <a href="https://sboxskins.gg/claudebridge/troubleshooting">troubleshooting</a> · <a href="https://sboxskins.gg/claudebridge/faq">FAQ</a></p>
@@ -15,16 +15,37 @@ Claude: *creates scripts, builds the scene, sets the lighting and fog, adds a pl
          fixes the angle, and shows you.*
 ```
 
-Claude Code connects to the **live s&box editor** through the editor's **native MCP server**. It can create GameObjects, write and hotload scripts, compose scenes, sculpt terrain, set up networking and UI, drive characters, bake navmesh, read its own compile errors, and — crucially — **screenshot what it built and look at it** so it can close the build-and-check loop instead of guessing.
+Claude Code connects to the **live s&box editor** through **sbox-cli**, the agent connection Facepunch ships with s&box, which serves Facepunch's built-in tools and the bridge's together. It can create GameObjects, write and hotload scripts, compose scenes, sculpt terrain, set up networking and UI, drive characters, bake navmesh, read its own compile errors, and — crucially — **screenshot what it built and look at it** so it can close the build-and-check loop instead of guessing.
 
-> ### 🚀 New in v2.0.0 — the "Native" relaunch
-> The bridge now runs on s&box's own editor MCP server. Start here:
+> ### s&box 26.12: the bridge moved to your project's `Editor/` folder (v3.0.1)
+> s&box 26.12 removed the Library Manager and the library system: `Libraries/` is no longer
+> compiled. Install the bridge with `install.ps1` / `install.sh` from this repo; it goes in
+> `<your-project>/Editor/ClaudeBridge/`. See **[docs/V3-MIGRATION.md](docs/V3-MIGRATION.md#301-sbox-2612-libraries-removed)**.
+
+> ### 🚀 New in v3.0.0 — built on s&box's official CLI
+> s&box's November 2026 update replaced the editor's HTTP MCP server (port 7269) with
+> **sbox-cli**. The bridge now rides it, next to Facepunch's 131 built-ins, and retires the 30
+> tools those built-ins now cover. Upgrading: **[docs/V3-MIGRATION.md](docs/V3-MIGRATION.md)**.
+> Background reading:
 > **[docs/RELAUNCH.md](docs/RELAUNCH.md)** (what changed and why) ·
 > **[docs/AGENT-GUIDE.md](docs/AGENT-GUIDE.md)** (how an agent works the platform) ·
 > **[docs/ECOSYSTEM.md](docs/ECOSYSTEM.md)** (plain-English tour of all 28 toolsets) ·
 > **[docs/FAQ.md](docs/FAQ.md)** (do my old workflows still work, can an agent modify my project, what's next).
 
 ---
+
+## What's new in v3.0.0
+
+- **Runs on sbox-cli.** The plugin's `sbox` server is `npx -y sbox-mcp-server@3 --cli`, which
+  finds `<engine>/bin/managed/sbox-cli.exe` and connects to your open editor. Configs pointing
+  at `http://127.0.0.1:7269/mcp` no longer work: s&box removed that server.
+- **Best of both.** One connection, 374 tools: Facepunch's built-ins (scene edits with undo,
+  Hammer, AnimGraph, perf, UI inspection, packages, `run_csharp`) plus the bridge's 243
+  game-building tools, the cookbook brain, and the lifeline.
+- **30 duplicates retired** where a built-in matches or beats ours. Mapping:
+  [docs/V3-MIGRATION.md](docs/V3-MIGRATION.md) and `scripts/superseded.json`.
+- **Skills rewritten** for the two layers, and setup/troubleshooting cover the two update-day
+  failures (a stale global addon hangs startup; one broken library blocks every library).
 
 ## What's new in v2.3.0
 
@@ -85,22 +106,26 @@ Upgrading from v1.x? **[docs/V2-MIGRATION.md](docs/V2-MIGRATION.md)** is the mig
 ## How it works
 
 ```
-┌──────────────┐  streamable HTTP   ┌─────────────────────┐  ToolRegistry  ┌───────────────────────┐
-│  Claude Code │ ◄────────────────► │  native MCP server  │ ─────────────► │  [McpTool] wrappers   │
-│              │  127.0.0.1:7269    │ (inside the editor) │   discovery    │ (claudebridge addon)  │
-└──────────────┘                    └─────────────────────┘                └───────────┬───────────┘
-                                                                                       ▼
-                                                                          bridge handler dispatch
-                                                                          (C#, main editor thread)
+┌──────────────┐   stdio    ┌──────────────┐  named pipe  ┌──────────────────────────────┐
+│  Claude Code │ ◄────────► │   sbox-cli   │ ◄──────────► │  s&box editor (your project) │
+│   / Codex    │            │ (ships with  │              │  [McpTool] registry:         │
+└──────────────┘            │    s&box)    │              │   · Facepunch built-ins (131)│
+       ▲                    └──────────────┘              │   · claudebridge library(243)│
+       │ stdio                                            └──────────────┬───────────────┘
+┌──────┴───────────────────┐                                             ▼
+│ sbox-mcp-server          │  reads sbox-dev.log + docs       bridge handler dispatch
+│   --lifeline (optional)  │  directly: works with the        (C#, main editor thread)
+└──────────────────────────┘  editor down
 ```
 
 | Piece | What it is | Where it lives |
 |---|---|---|
-| **Native MCP server** | Facepunch's editor-hosted MCP server — streamable HTTP, loopback-only, on by default (**Editor → Preferences → MCP Server**, port 7269) | ships with s&box |
-| **Editor addon** | The bridge: a C# editor library whose 273 tools are `[McpTool]` methods the engine auto-discovers, each dispatching into the bridge's handler layer on the main editor thread | installed via the s&box **Asset Library / Library Manager** (`sboxskinsgg.claudebridge`) into your **project's `Libraries/` folder** |
-| **Lifeline server** *(optional)* | A slim stdio server for editor-down diagnostics — the native server dies with the editor; the lifeline doesn't | npm package `sbox-mcp-server@2`, run with `--lifeline` |
+| **sbox-cli** | Facepunch's official agent connection. Talks to a running editor over a per-user named pipe and serves every `[McpTool]` in it. Gated by Project Settings → AI → Enable MCP Communication (on by default) | ships with s&box (`<engine>/bin/managed/`) |
+| **Launcher** | `sbox-mcp-server --cli` finds sbox-cli (`SBOX_CLI_PATH`, `FACEPUNCH_ENGINE`, every Steam library) and hands stdio to `sbox-cli --connect`, so the plugin needs no machine-specific path | npm package `sbox-mcp-server@3` |
+| **Editor code** | The bridge: C# editor code whose 243 tools are `[McpTool]` methods the engine discovers, each dispatching into the bridge's handler layer on the main editor thread | your **project's `Editor/ClaudeBridge/` folder** (compiled as part of the project's editor code), installed by `install.ps1` / `install.sh` |
+| **Lifeline server** *(recommended)* | A slim stdio server for editor-down diagnostics; sbox-cli dies with the editor, the lifeline doesn't | npm package `sbox-mcp-server@3`, run with `--lifeline` |
 
-**Invocation pattern.** The native server exposes a handful of entry points — `search_tools`, `call_tool`, `call_tools`, `list_toolsets`, `describe_toolset` — and discovers everything else live from the addon:
+**Invocation pattern.** sbox-cli's `tools/list` shows only the entry points (`search_tools`, `list_toolsets`, `describe_toolset`, `call_tool`, `call_tools`, `editor_status`, `instance_status`, `read_console`); everything else, built-in or bridge, is discovered live:
 
 ```
 search_tools "flicker light"       → finds add_flicker_light (bridge_scaffold_polish)
@@ -110,42 +135,43 @@ call_tools [...]                   → several calls, one round trip
 
 Hotload = live re-registration: new `[McpTool]` methods appear in `search_tools` within seconds of a clean compile.
 
-> **Legacy fallback (deprecated in v2.1.0).** The v1.x file-IPC transport and full stdio TS server remain compiled-in for compatibility with older engine builds, but they are not registered by default and may be removed in a later release. Legacy-transport issues are covered by the root [TROUBLESHOOTING.md](TROUBLESHOOTING.md); native-v2 issues live in **[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)**.
+> **Legacy fallback.** The v1.x file-IPC transport and the full stdio TS server remain compiled-in for compatibility, but are not registered by default and may be removed in a later release. Legacy-transport issues: root [TROUBLESHOOTING.md](TROUBLESHOOTING.md); current issues: **[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)**.
 
 ---
 
 ## Install
 
-Three steps. Node.js is **not** required (only for the optional lifeline).
+Three steps. Needs s&box's November 2026 update or newer (it ships sbox-cli). Node.js 18+ for the launcher and lifeline.
 
 > **Using Codex instead of Claude Code?** Install the first-party **[s&box Codex Bridge](plugins/sbox-codex-bridge/)** from this repository. It packages the same bridge, MCP servers, API brain, cookbook, and workflows for Codex:
 >
 > ```bash
-> codex plugin marketplace add LouSputthole/Sbox-Claude --ref main
+> codex plugin marketplace add LouSputthole/Sbox-Claude --ref codex-v3.0.1
 > codex plugin add sbox-codex-bridge@sboxskins
 > ```
 >
 > Start a new Codex session after installation. The plugin README covers prerequisites, updates, uninstalling, and editor-addon setup.
 
-1. **Install the editor addon** — get the **`claudebridge`** library from the s&box **Asset Library** (or **Editor → Library Manager**, search **`sboxskinsgg.claudebridge`**) and install it *into your project*. It lands in `<your-project>/Libraries/` — the one correct location; the global `addons/` folder silently refuses to compile custom C#.
-2. **Connect Claude Code** to the editor's native MCP server (on by default — **Editor → Preferences → MCP Server**):
+1. **Install the editor code** — s&box 26.12 removed the Library Manager and the library system, so nothing in a project's `Libraries/` folder is compiled any more. Clone this repo and run `.\install.ps1` (Windows) or `./install.sh` (add the project path if you have more than one). It copies the bridge into `<your-project>/Editor/ClaudeBridge/`, where the project's own editor code compiles, and disables any old `Libraries/*claudebridge*` copy. Never put it in s&box's global `addons/` folder: current engine builds compile that folder at startup and an old copy there hangs the editor ("Base projects failed to compile").
+2. **Connect Claude Code** through s&box's sbox-cli (from your project folder, with the editor open):
    ```bash
-   claude mcp add --transport http sbox http://127.0.0.1:7269/mcp
+   claude mcp add sbox -- npx -y sbox-mcp-server@3 --cli
+   # or, without Node: claude mcp add sbox -- "<s&box folder>/bin/managed/sbox-cli.exe" --connect
    ```
-3. **(Optional, recommended) Add the lifeline** — the editor-down diagnostics server. The native server dies with the editor; the lifeline answers "why did the editor crash" when nothing else can:
+3. **(Recommended) Add the lifeline** — the editor-down diagnostics server. sbox-cli dies with the editor; the lifeline answers "why did the editor crash" when nothing else can:
    ```bash
-   claude mcp add sbox-lifeline -- npx -y sbox-mcp-server@2.3.0 --lifeline
+   claude mcp add sbox-lifeline -- npx -y sbox-mcp-server@3 --lifeline
    ```
 
-**Prefer the plugin?** `/plugin marketplace add LouSputthole/Sbox-Claude` then `/plugin install sbox-claude` — from v2.0.0 the plugin's `.mcp.json` wires **both** servers (native + lifeline) for you and ships the workflow skills. You still install the editor addon (step 1).
+**Prefer the plugin?** `/plugin marketplace add LouSputthole/Sbox-Claude` then `/plugin install sbox-claude` — the plugin's `.mcp.json` wires **both** servers (sbox-cli launcher + lifeline) for you and ships the cookbook brain, agent and workflow skills. You still install the editor addon (step 1).
 
-> See **[INSTALL.md](INSTALL.md)** for the step-by-step guide and **[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)** for the known failure modes (port 7269 not answering, tools missing from `search_tools`, and friends).
+> See **[INSTALL.md](INSTALL.md)** for the step-by-step guide and **[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)** for the known failure modes (can't connect to sbox-cli, tools missing from `search_tools`, the startup hang, and friends).
 
 ---
 
 ## Tools & features
 
-**273 native tools across 28 `bridge_*` toolsets**, plus the **7 lifeline tools**. The full generated inventory — every tool, its toolset, and its read-only status — is **[docs/TOOLSETS.md](docs/TOOLSETS.md)**. Upgraders: **[docs/V2-MIGRATION.md](docs/V2-MIGRATION.md)**.
+**243 bridge tools across 28 `bridge_*` toolsets**, served next to Facepunch's 131 built-ins, plus the **7 lifeline tools**. The full generated inventory — every tool, its toolset, and its read-only status — is **[docs/TOOLSETS.md](docs/TOOLSETS.md)**. Upgraders: **[docs/V3-MIGRATION.md](docs/V3-MIGRATION.md)** (and [V2-MIGRATION](docs/V2-MIGRATION.md) from v1.x).
 
 | Toolset | What it covers |
 |---|---|
@@ -193,8 +219,8 @@ Three steps. Node.js is **not** required (only for the optional lifeline).
 
 - **Claude Code plugin** — bundles both MCP server entries, the `sbox-build-feature` workflow skill, the `sbox-api` schema-grounded API skill, the `sbox-cookbook` recipe router, the `sbox-scaffold-game` starter-scene skill, the `sbox-setup` onboarding wizard, and the `sbox-game-dev` specialist agent. (See the next section.)
 - **Codex plugin** — packages the same MCP entries and knowledge/workflow bundle as the first-party **[s&box Codex Bridge](plugins/sbox-codex-bridge/)** (`sbox-codex-bridge`). It is generated from the Claude plugin by `scripts/gen-codex-plugin.mjs` to enforce parity.
-- **The s&box engine** — the native MCP server hosts the transport; the claudebridge addon's `[McpTool]` methods run everything on the main editor thread.
-- **Installed-library detection & leverage** — `list_libraries` reads your project's `Libraries/` and each `.sbproj`, so Claude can discover and *drive what you already have* rather than reinventing it. If you have the **Shrimple Character Controller** (`fish.scc`) or **`facepunch.playercontroller`**, it can wire up player movement via `add_component_with_properties` instead of writing a controller from scratch. The `sbox-setup` wizard surfaces this on first connect.
+- **The s&box engine** — sbox-cli hosts the connection; the claudebridge library's `[McpTool]` methods run everything on the main editor thread.
+- **Leftover-library check** — `list_libraries` lists what is still in your project's `Libraries/` folder. Since s&box 26.12 none of it compiles, so the `sbox-setup` wizard uses it to tell you which libraries' code has to move into your project's `Code/` or `Editor/` folder (game code that uses them fails with CS0246 until then).
 - **s&box Cloud assets** — reference cloud models/textures/sounds (note: Cloud-only assets are ephemeral across restarts — prefer local files for anything permanent).
 - **Facepunch docs** — `search_docs` (lifeline) queries the official `Facepunch/sbox-docs` repo so API guidance comes from the source, not stale memory.
 
@@ -206,12 +232,12 @@ Three steps. Node.js is **not** required (only for the optional lifeline).
 
 | Piece | What it is |
 |---|---|
-| **MCP server config** | `.mcp.json` registers **both servers** from v2.0.0 — `sbox` (the native HTTP endpoint at `http://127.0.0.1:7269/mcp`) and `sbox-lifeline` (`npx -y sbox-mcp-server@2.3.0 --lifeline`) — no manual registration, no version drift |
+| **MCP server config** | `.mcp.json` registers **both servers** — `sbox` (`npx -y sbox-mcp-server@3.0.1 --cli`, which runs s&box's sbox-cli) and `sbox-lifeline` (`npx -y sbox-mcp-server@3.0.1 --lifeline`), pinned to the matching release |
 | **Skill: `sbox-build-feature`** | The screenshot-driven build workflow: confirm the bridge is alive → brainstorm non-trivial features → research the API with `describe_type` → bite-sized edits → hotload + scan the log → **screenshot and read the inline PNG**. Plus a table of s&box gotchas (Cloud assets aren't persistent; Citizen bone names are case-sensitive; `CitizenAnimationHelper.IkRightHand` drives IK at runtime; `Color` properties want `"r, g, b, a"` strings; etc.) |
 | **Skill: `sbox-api`** | Schema-grounded s&box API knowledge — the Unity→s&box translation table, the Ten Rules, and curated component/UI/networking/physics references, so Claude stops hallucinating Unity patterns |
 | **Skill: `sbox-cookbook`** | A master **router** indexing code-grounded recipes mined from **51 public-source s&box games** plus the modern engine repos: engine references (networking-authority, architecture, player-controller, ui-razor, and more), systems (inventory, economy, saves, progression, gacha, leaderboards, building, crafting, dialogue, rounds, waves, anti-cheat…), and genre recipes (tycoon, shopkeeper, survival-horror, deathmatch, platformer, card-battler, social-hub…). Ask "how do I build a tycoon / an inventory / a save system?" and it routes you to a grounded how-to |
 | **Skill: `sbox-scaffold-game`** | Turns one ask into a playable starter scene (first-person preset) by orchestrating the scaffold tools |
-| **Skill: `sbox-setup`** | A warm ~30-second onboarding wizard. It greets you on first connect, verifies the bridge, **detects your installed libraries** (`list_libraries`), recommends a concrete first move, and points you to help + feedback |
+| **Skill: `sbox-setup`** | A warm ~30-second onboarding wizard. It greets you on first connect, verifies the bridge, **flags leftover `Libraries/` code** that 26.12 no longer compiles (`list_libraries`), recommends a concrete first move, and points you to help + feedback |
 | **Agent: `sbox-game-dev`** | A specialist sub-agent for self-contained game-dev tasks; it runs `sbox-build-feature` as its default workflow |
 
 **Day to day:** install the plugin → install the addon → open s&box → start a Claude Code session and it greets you and detects your setup → just ask it to build things. Run **`/sbox-setup`** anytime to re-orient, or invoke **`/sbox-claude:sbox-build-feature`** to force the disciplined workflow. See [`plugins/sbox-claude/README.md`](plugins/sbox-claude/README.md) for the full plugin docs.
@@ -223,7 +249,7 @@ Three steps. Node.js is **not** required (only for the optional lifeline).
 Once the addon is installed and s&box is open with your project:
 
 1. **Confirm the connection.** Ask: *"Check the bridge status."* — you want the bridge toolsets visible and a healthy handler count. (Port not answering? See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).)
-2. **Get oriented.** Run **`/sbox-setup`** — it detects your libraries and suggests a first move. Or ask *"describe the project"* (`describe_project` gives one-call orientation).
+2. **Get oriented.** Run **`/sbox-setup`** — it checks the setup and suggests a first move. Or ask *"describe the project"* (`describe_project` gives one-call orientation).
 3. **Spawn something.** *"Add a cube at 0, 0, 100 and put a box model on it."* or *"Spawn a Citizen and have it idle."*
 4. **See it.** *"Screenshot it from the front."* Claude uses `screenshot_from` to aim the camera at what you just made — and the PNG arrives **inline in the tool result**, so it sees the image immediately and tells you what needs fixing. That loop — build → aim → screenshot → look → adjust — is the whole game.
 
@@ -233,7 +259,7 @@ Then ask for the real thing: *"Create a first-person player controller with WASD
 
 ## Troubleshooting & feedback
 
-- **Stuck?** Start with **[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)** — port 7269 not answering, stale HTTP.sys registrations, bridge tools missing from `search_tools`, external addon edits not recompiling, play-mode refusals, modal-dialog stalls. For engine limitations you work *around* rather than fix, see **[docs/BRIDGE_GOTCHAS.md](docs/BRIDGE_GOTCHAS.md)**. Claude can also read its own errors even when the editor is dead: the lifeline's `read_log` / `get_compile_errors`.
+- **Stuck?** Start with **[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)** — can't connect to sbox-cli, the stale-global-addon startup hang, one broken library blocking all of them, bridge tools missing from `search_tools`, external addon edits not recompiling, play-mode refusals, modal-dialog stalls. For engine limitations you work *around* rather than fix, see **[docs/BRIDGE_GOTCHAS.md](docs/BRIDGE_GOTCHAS.md)**. Claude can also read its own errors even when the editor is dead: the lifeline's `read_log` / `get_compile_errors`.
 - **Bugs & feature requests:** **[github.com/LouSputthole/Sbox-Claude/issues](https://github.com/LouSputthole/Sbox-Claude/issues)**.
 - **Deeper docs:** [docs/RELAUNCH.md](docs/RELAUNCH.md) (the v2 relaunch hub), [docs/AGENT-GUIDE.md](docs/AGENT-GUIDE.md) (the agent working loop), [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md) (toolset tour), [docs/FAQ.md](docs/FAQ.md), [CLAUDE.md](CLAUDE.md) (architecture, verified APIs, lessons learned), [CHANGELOG.md](CHANGELOG.md) (full feature history), and [docs/ADDING-A-TOOL.md](docs/ADDING-A-TOOL.md) (a new tool = one static method + XML docs).
 

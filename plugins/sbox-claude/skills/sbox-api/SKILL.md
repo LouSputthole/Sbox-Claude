@@ -76,6 +76,7 @@ Match the task, open the file. Do not guess; open the file.
 | Draw debug gizmos (`DrawGizmos`, `Gizmo.Draw`) | `references/input-and-physics.md` → *Gizmo* |
 | Need the full signature of `GameObject`, `Component`, `Scene`, `Input`, etc. | **Claude Bridge (live):** `describe_type` / `get_method_signature` via `call_tool` |
 | Look up whether a given type exists & what it does | **Claude Bridge (live):** `search_types` / `describe_type` via `call_tool`; prose guides via `search_docs` (optional lifeline server) |
+| Every inspector property of a component type (names, types) before `add_component` / `set_component` | **Native (live):** `get_component_type` via `call_tool`; XML docs `Sandbox.Engine.xml` beside `sbox-cli` in `<engine>/bin/managed/` |
 | See a complete worked example of a pattern before writing your own | `references/patterns-and-examples.md` |
 
 ---

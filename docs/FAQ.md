@@ -1,14 +1,35 @@
 # FAQ
 
-Plain answers about the v2.0.0 "Native" relaunch. For the full story see the
-[relaunch overview](RELAUNCH.md); for the tool tour see [ECOSYSTEM.md](ECOSYSTEM.md).
+Plain answers about the s&box Claude Bridge — current release v3.0.1 on `sbox-cli`, plus the
+v2.0.0 "Native" relaunch it grew from. For the v3 change see [V3-MIGRATION.md](V3-MIGRATION.md);
+for the v2 story the [relaunch overview](RELAUNCH.md); for the tool tour
+[ECOSYSTEM.md](ECOSYSTEM.md).
 
 ---
 
-### What is this relaunch?
+### What changed in v3?
 
-v2.0.0 moves the s&box Claude Bridge onto **s&box's own native MCP server** — the one the
-editor now ships and runs by default at `http://127.0.0.1:7269/mcp`. Instead of a Node
+s&box now ships its own MCP bridge, **`sbox-cli`** (`<engine>/bin/managed/sbox-cli.exe`). It
+talks to the running editor over a local named pipe — no port — and serves **every**
+`[McpTool]` in the editor: Facepunch's ~130 built-ins and the bridge's ~240 tools, on one
+connection. The editor's old built-in HTTP server is gone. The plugin's `sbox` server is now
+`npx sbox-mcp-server@3.0.1 --cli`, a launcher that finds sbox-cli and runs it.
+
+Its tool list shows 8 entry points (`search_tools`, `list_toolsets`, `describe_toolset`,
+`call_tool`, `call_tools`, `editor_status`, `instance_status`, `read_console`); everything
+else is found with `search_tools` and run with `call_tool`. Use the native tools for basic
+scene / component / asset / play work (they record editor undo) and the bridge's tools for
+scaffolds, lints, checkpoints, batch ops, world builders, framed screenshots, playtests and
+multiplayer tests. 30 bridge tools that a built-in now matches were retired — the map is
+`scripts/superseded.json`.
+
+---
+
+### What was the v2 relaunch?
+
+v2.0.0 (July 2026) moved the s&box Claude Bridge onto **the editor's built-in MCP server** —
+an HTTP server the editor ran on localhost until the November 2026 update replaced it with
+sbox-cli. Instead of a Node
 process shuttling JSON files through a temp directory (the v1.x way), the bridge's tools are
 now `[McpTool]` methods the engine discovers itself. You get streamable HTTP instead of
 50 ms file polling, **inline screenshots** instead of temp-file paths, **live tool discovery**
@@ -18,35 +39,38 @@ via `search_tools`, permission-free reads, and real error messages. Same craft, 
 
 ### Do my old tools and workflows still work?
 
-**Yes.** Tool names are **unchanged** from v1.x. Anything you (or an agent) called before —
-`create_gameobject`, `take_screenshot`, `create_health_system`, `playtest` — is called by the
-same name; it's just invoked through the native server's `call_tool` now instead of over file
-IPC.
+**Mostly by the same names.** Bridge tools like `create_health_system`, `playtest`,
+`capture_view` and `checkpoint_scene` keep their names; they're invoked through sbox-cli's
+`call_tool`. In v3, **30 basic tools were retired** because a native built-in matches or
+beats them — e.g. `create_gameobject` → `create_game_object`, `get_scene_hierarchy` →
+`scene_tree`, `set_property` → `set_component`, `take_screenshot` → `camera_screenshot`,
+`start_play` → `play_start`. The full map is `scripts/superseded.json`; the retired names
+still work over the legacy file-IPC compatibility path.
 
-The one wrinkle: **six tools were dropped from the bridge surface** because the native server
-ships built-ins with the *same names and semantics* —
+Since v2, **six tools have been absent from the bridge surface** because the editor ships
+built-ins with the *same names and semantics* —
 `spawn_model`, `list_scenes`, `save_scene`, `undo`, `redo`, `remove_component`. Your workflows
 keep the same names; Facepunch's implementations serve them. (All six also still work over the
 retained legacy file-IPC compatibility path.) Full details in [V2-MIGRATION.md](V2-MIGRATION.md).
 
 ---
 
-### What is MCP / the "native server"?
+### What is MCP / "sbox-cli"?
 
 **MCP** (Model Context Protocol) is the open standard Claude Code uses to talk to tools. A
 **server** exposes a set of tools; the client (Claude Code) discovers and calls them.
 
-The **native server** is the MCP server **Facepunch built into the s&box editor**. It's on by
-default (**Editor → Preferences → MCP Server**), loopback-only (`127.0.0.1`), and hosts the
-transport itself — which is why v2 no longer needs the sandbox-blocked sockets workaround the
-old file-IPC transport existed for. The bridge addon plugs its tools into that server; you
-connect Claude Code to it with one `claude mcp add` command.
+**sbox-cli** is the MCP bridge **Facepunch ships with s&box**. It connects to the editor that
+has your project open over a per-user named pipe (no network listener, no port) and serves
+the editor's live tool registry. The editor accepts it unless **Project Settings → AI →
+Enable MCP Communication** is off. The bridge library plugs its tools into that registry;
+the plugin connects Claude Code to it for you (or one `claude mcp add` command does).
 
 ---
 
 ### Do I need to be technical?
 
-No. You install the addon (one click from the s&box Library Manager), run one connect command
+No. You install the addon (run the installer from this repo; s&box 26.12 removed the Library Manager), run one connect command
 (or install the plugin, which does it for you), and then **talk to Claude Code in plain
 language** — "make a horror level," "add a car I can drive," "give me an inventory system."
 The agent handles the tools, the C#, the scenes, and screenshots its own work to check it. See
@@ -130,22 +154,24 @@ Tracked in [TOOL_BACKLOG.md](TOOL_BACKLOG.md):
 ### What happens to the old npx server?
 
 It doesn't disappear — it becomes the **lifeline**. Run it as a slim second server
-(`npx -y sbox-mcp-server@2 --lifeline`) and it exposes the **7 editor-down tools** (`read_log`,
+(`npx -y sbox-mcp-server@3.0.1 --lifeline`) and it exposes the **7 editor-down tools** (`read_log`,
 `get_compile_errors`, `search_docs`, `get_doc_page`, `list_doc_categories`, `run_self_test`,
 `get_bridge_status`).
 
-Why keep it? Because the native server is hosted **inside the editor and dies with it** — when
-s&box crashes or hangs, port 7269 goes silent and nothing there can tell you why. The lifeline
+Why keep it? Because sbox-cli only talks to a **running editor** — when s&box crashes, hangs,
+or one library fails to compile (which stops ALL the project's code loading, bridge
+included), nothing on that connection can tell you why. The lifeline
 runs *outside* the editor, so it still answers "why did the editor crash." **Fallback now,
 lifeline forever.** The plugin wires both servers for you; installing it manually is one extra
 `claude mcp add` (see [INSTALL.md](../INSTALL.md) step 4).
 
 ---
 
-### The port isn't answering / tools are missing — where do I look?
+### The `sbox` server won't connect / tools are missing — where do I look?
 
-[TROUBLESHOOTING.md](TROUBLESHOOTING.md) covers the v2 failure modes (port 7269 not answering,
-stale HTTP.sys registration, bridge tools missing from `search_tools`, external addon edits not
-recompiling, play-mode refusals, modal-dialog stalls). For engine limitations you work *around*
+[TROUBLESHOOTING.md](TROUBLESHOOTING.md) covers the failure modes (sbox-cli missing or not
+connecting, bridge tools missing from `search_tools`, one library's compile failure blocking
+all code, a stale global addon hanging startup, external addon edits not recompiling,
+play-mode refusals, modal-dialog stalls). For engine limitations you work *around*
 rather than fix (input synthesis, asset shadowing, Razor quirks, GPU stalls), see
 [BRIDGE_GOTCHAS.md](BRIDGE_GOTCHAS.md).

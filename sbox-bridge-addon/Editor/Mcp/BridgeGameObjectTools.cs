@@ -9,16 +9,16 @@ using Editor.Mcp;
 /// <summary>
 /// GameObject lifecycle, hierarchy, transforms, tags, selection, and bulk layout (align,
 /// distribute, scatter, snap-to-ground, grid duplicate) in the open scene. Objects are referenced
-/// by GUID from get_scene_hierarchy or find_objects.
+/// by GUID from scene_tree or find_game_objects.
 /// </summary>
-[McpToolset( "bridge_gameobject", "GameObject lifecycle, hierarchy, transforms, tags, selection, and bulk layout (align, distribute, scatter, snap-to-ground, grid duplicate) in the open scene. Objects are referenced by GUID from get_scene_hierarchy or find_objects." )]
+[McpToolset( "bridge_gameobject", "GameObject lifecycle, hierarchy, transforms, tags, selection, and bulk layout (align, distribute, scatter, snap-to-ground, grid duplicate) in the open scene. Objects are referenced by GUID from scene_tree or find_game_objects." )]
 public static class BridgeGameObjectTools
 {
 	/// <summary>
 	/// Align several GameObjects on one axis so they share a coordinate. mode = first (match the first
 	/// object), min, max, or average; defaults to first. Returns { aligned, axis, mode, target } —
-	/// aligned is the object count and target the shared coordinate; verify positions with
-	/// get_scene_hierarchy or a screenshot.
+	/// aligned is the object count and target the shared coordinate; verify positions with scene_tree
+	/// or a screenshot.
 	/// </summary>
 	/// <param name="ids">GUIDs of the GameObjects to align (&gt;= 2).</param>
 	/// <param name="axis">Axis to align on. One of: x | y | z.</param>
@@ -40,26 +40,6 @@ public static class BridgeGameObjectTools
 		=> McpGate.Run( "commit_placement_plan", McpGate.Args( ( "planId", planId ) ) );
 
 	/// <summary>
-	/// Create a new GameObject in the active scene. Returns its GUID for future reference.
-	/// </summary>
-	/// <param name="name">Display name (e.g. 'Player', 'Enemy Spawn Point'). Defaults to 'New Object'.</param>
-	/// <param name="position">World position. As "x,y,z" (or JSON {x,y,z}).</param>
-	/// <param name="rotation">World rotation. As "pitch,yaw,roll" degrees.</param>
-	/// <param name="scale">Uniform scale (number) or per-axis scale — object {x,y,z} or comma string "x,y,z". As "x,y,z" (or JSON {x,y,z}).</param>
-	/// <param name="parent">GUID of parent GameObject. Omit for scene root.</param>
-	[McpTool( "create_gameobject" )]
-	public static Task<object> CreateGameobject( string name = null, string position = null, string rotation = null, string scale = null, string parent = null )
-		=> McpGate.Run( "create_gameobject", McpGate.Args( ( "name", name ), ( "position", position ), ( "rotation", rotation ), ( "scale", scale ), ( "parent", parent ) ) );
-
-	/// <summary>
-	/// Delete a GameObject from the active scene by its GUID.
-	/// </summary>
-	/// <param name="id">GUID of the GameObject to delete.</param>
-	[McpTool( "delete_gameobject" )]
-	public static Task<object> DeleteGameobject( string id )
-		=> McpGate.Run( "delete_gameobject", McpGate.Args( ( "id", id ) ) );
-
-	/// <summary>
 	/// Evenly space GameObjects along an axis between the lowest and highest (keeps the two ends fixed,
 	/// spreads the rest evenly). Returns { distributed, axis, from, to } — the object count and the
 	/// fixed end coordinates the rest were spread between.
@@ -72,8 +52,8 @@ public static class BridgeGameObjectTools
 
 	/// <summary>
 	/// Clone a GameObject with all its components. Returns { duplicated, original, gameObject } —
-	/// gameObject.id is the clone's new GUID; pass it to set_transform / add_component_with_properties.
-	/// If offset is omitted the clone lands exactly on top of the original.
+	/// gameObject.id is the clone's new GUID; pass it to set_game_object / add_component. If offset is
+	/// omitted the clone lands exactly on top of the original.
 	/// </summary>
 	/// <param name="id">GUID of the GameObject to duplicate.</param>
 	/// <param name="name">New name for the clone.</param>
@@ -81,22 +61,6 @@ public static class BridgeGameObjectTools
 	[McpTool( "duplicate_gameobject" )]
 	public static Task<object> DuplicateGameobject( string id, string name = null, string offset = null )
 		=> McpGate.Run( "duplicate_gameobject", McpGate.Args( ( "id", id ), ( "name", name ), ( "offset", offset ) ) );
-
-	/// <summary>
-	/// Query the scene for GameObjects by name (case-insensitive substring), component type name,
-	/// and/or tag — combine filters (AND). Returns { count, total, showing, truncated,
-	/// objects:[{id,name}] } — total is EVERY match in the scene, showing/count how many rows were
-	/// returned (limit default 50, max 500), truncated:true when rows were cut so you can raise limit
-	/// or narrow the filter. Read-only; works during play. Use it to get GUIDs to feed into
-	/// align/distribute/set_tint/group/delete/etc.
-	/// </summary>
-	/// <param name="name">Name substring (case-insensitive).</param>
-	/// <param name="component">Component type name, e.g. 'PointLight', 'SkinnedModelRenderer'.</param>
-	/// <param name="tag">Tag the object must have.</param>
-	/// <param name="limit">Max results (default 50, max 500).</param>
-	[McpTool.ReadOnly( "find_objects" )]
-	public static Task<object> FindObjects( string name = null, string component = null, string tag = null, int? limit = null )
-		=> McpGate.Run( "find_objects", McpGate.Args( ( "name", name ), ( "component", component ), ( "tag", tag ), ( "limit", limit ) ) );
 
 	/// <summary>
 	/// Find GameObjects within a world-space radius of exactly one explicit position or originId,
@@ -141,33 +105,8 @@ public static class BridgeGameObjectTools
 		=> McpGate.Run( "get_bounds", McpGate.Args( ( "id", id ) ) );
 
 	/// <summary>
-	/// Get the scene tree — GameObjects with their names, GUIDs, components, and parent/child
-	/// relationships. Pair maxDepth with rootId to drill into a subtree without paying for the whole
-	/// scene. On a dressed scene (hundreds of objects) pass namesOnly:true first — it returns just
-	/// {id,name,childCount} per object (no components/enabled) for a lighter 'what is in this scene'
-	/// overview (~30% smaller; size still scales with object count, so keep maxDepth low); then drill
-	/// into one subtree with rootId.
-	/// </summary>
-	/// <param name="maxDepth">Maximum recursion depth. Defaults to 10. Use 1 or 2 for cheap top-level overviews.</param>
-	/// <param name="rootId">Optional GUID of a GameObject to start traversal from. Omit to walk from the scene roots.</param>
-	/// <param name="namesOnly">true = compact tree: {id, name, childCount, children} only, no components or enabled flags. Default false.</param>
-	[McpTool.ReadOnly( "get_scene_hierarchy" )]
-	public static Task<object> GetSceneHierarchy( int? maxDepth = null, string rootId = null, bool? namesOnly = null )
-		=> McpGate.Run( "get_scene_hierarchy", McpGate.Args( ( "maxDepth", maxDepth ), ( "rootId", rootId ), ( "namesOnly", namesOnly ) ) );
-
-	/// <summary>
-	/// Get the GameObjects currently selected by the user in the s&amp;box editor. Returns { count,
-	/// selected } where each entry is a serialized GameObject (id, name, enabled, position, rotation,
-	/// scale, components, childCount) — use the ids with set_transform, add_component_with_properties,
-	/// etc. Handy for 'do X to what I have selected' requests.
-	/// </summary>
-	[McpTool.ReadOnly( "get_selected_objects" )]
-	public static Task<object> GetSelectedObjects()
-		=> McpGate.Run( "get_selected_objects", McpGate.Args() );
-
-	/// <summary>
 	/// Read the tags currently on a GameObject. (Pair with set_tags to add/remove/clear, and
-	/// find_objects to query by tag.).
+	/// find_game_objects to query by tag.).
 	/// </summary>
 	/// <param name="id">GUID of the GameObject.</param>
 	[McpTool.ReadOnly( "get_tags" )]
@@ -229,17 +168,6 @@ public static class BridgeGameObjectTools
 		=> McpGate.Run( "randomize_transforms", McpGate.Args( ( "ids", ids ), ( "randomYaw", randomYaw ), ( "scaleMin", scaleMin ), ( "scaleMax", scaleMax ), ( "seed", seed ) ) );
 
 	/// <summary>
-	/// Change the display name of a GameObject identified by its GUID (the GUID itself never changes,
-	/// so existing references stay valid). Returns { renamed, id, oldName, newName }. Name-based
-	/// lookups (e.g. find_objects) will see the new name immediately.
-	/// </summary>
-	/// <param name="id">GUID of the GameObject.</param>
-	/// <param name="name">New display name.</param>
-	[McpTool( "rename_gameobject" )]
-	public static Task<object> RenameGameobject( string id, string name )
-		=> McpGate.Run( "rename_gameobject", McpGate.Args( ( "id", id ), ( "name", name ) ) );
-
-	/// <summary>
 	/// Swap the model on one object (id) or many (ids) — e.g. retheme a row of props in one call.
 	/// </summary>
 	/// <param name="model">New model path, e.g. 'models/dev/sphere.vmdl'.</param>
@@ -273,36 +201,6 @@ public static class BridgeGameObjectTools
 		=> McpGate.Run( "scatter_props", McpGate.Args( ( "model", model ), ( "center", center ), ( "radius", radius ), ( "count", count ), ( "randomYaw", randomYaw ), ( "snapToGround", snapToGround ), ( "scaleMin", scaleMin ), ( "scaleMax", scaleMax ), ( "tint", tint ), ( "seed", seed ), ( "group", group ), ( "name", name ), ( "dryRun", dryRun ) ) );
 
 	/// <summary>
-	/// Select a GameObject in the editor (highlights it in the hierarchy and scene view). Replaces the
-	/// current selection unless addToSelection=true. Returns { selected, id }; confirm the result with
-	/// get_selected_objects.
-	/// </summary>
-	/// <param name="id">GUID of the GameObject to select.</param>
-	/// <param name="addToSelection">If true, adds to current selection instead of replacing it.</param>
-	[McpTool( "select_object" )]
-	public static Task<object> SelectObject( string id, bool? addToSelection = null )
-		=> McpGate.Run( "select_object", McpGate.Args( ( "id", id ), ( "addToSelection", addToSelection ) ) );
-
-	/// <summary>
-	/// Enable or disable a GameObject (disabled objects are invisible and inactive, including their
-	/// components and children). Returns { id, enabled } confirming the new state.
-	/// </summary>
-	/// <param name="id">GUID of the GameObject.</param>
-	/// <param name="enabled">true to enable, false to disable.</param>
-	[McpTool( "set_enabled" )]
-	public static Task<object> SetEnabled( string id, bool enabled )
-		=> McpGate.Run( "set_enabled", McpGate.Args( ( "id", id ), ( "enabled", enabled ) ) );
-
-	/// <summary>
-	/// Reparent a GameObject. Set parentId to null or omit to move to scene root.
-	/// </summary>
-	/// <param name="id">GUID of the GameObject to reparent.</param>
-	/// <param name="parentId">GUID of the new parent. Null or omitted = scene root.</param>
-	[McpTool( "set_parent" )]
-	public static Task<object> SetParent( string id, string parentId = null )
-		=> McpGate.Run( "set_parent", McpGate.Args( ( "id", id ), ( "parentId", parentId ) ) );
-
-	/// <summary>
 	/// Add, remove, and/or clear gameplay tags on one object (id) or many (ids). Tags drive collision
 	/// groups, queries, and triggers.
 	/// </summary>
@@ -327,22 +225,6 @@ public static class BridgeGameObjectTools
 	[McpTool( "set_tint" )]
 	public static Task<object> SetTint( string id = null, string[] ids = null, string tint = null, string color = null )
 		=> McpGate.Run( "set_tint", McpGate.Args( ( "id", id ), ( "ids", ids ), ( "tint", tint ), ( "color", color ) ) );
-
-	/// <summary>
-	/// Atomically set position, rotation, and/or scale on a GameObject. All supplied values are parsed
-	/// before mutation; values apply in world space by default. Prefer space='local' or space='world';
-	/// local remains a legacy alias. Returns legacy { transformed, gameObject } plus before/after
-	/// transform and bounds receipts.
-	/// </summary>
-	/// <param name="id">GUID of the GameObject.</param>
-	/// <param name="position">New position. As "x,y,z" (or JSON {x,y,z}).</param>
-	/// <param name="rotation">New rotation. As "pitch,yaw,roll" degrees.</param>
-	/// <param name="scale">New scale — uniform number, per-axis object {x,y,z}, or comma string "x,y,z". As "x,y,z" (or JSON {x,y,z}).</param>
-	/// <param name="local">Legacy alias: true selects local space and false selects world space.</param>
-	/// <param name="space">Explicit transform space. If supplied with local, both values must agree. One of: world | local.</param>
-	[McpTool( "set_transform" )]
-	public static Task<object> SetTransform( string id, string position = null, string rotation = null, string scale = null, bool? local = null, string space = null )
-		=> McpGate.Run( "set_transform", McpGate.Args( ( "id", id ), ( "position", position ), ( "rotation", rotation ), ( "scale", scale ), ( "local", local ), ( "space", space ) ) );
 
 	/// <summary>
 	/// Drop a GameObject straight down onto the surface below it (physics raycast). Works best on

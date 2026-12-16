@@ -69,7 +69,7 @@ internal static class StatsAchievementsHelpers
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }
@@ -155,7 +155,7 @@ public class AddLeaderboardStatHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject."
-						: $"Place ONE in the scene: add_component_to_new_object (component=\"{className}\") after the hotload, or re-run with targetId.",
+						: $"Place ONE in the scene: create_game_object (components=\"{className}\") after the hotload, or re-run with targetId.",
 					$"Report from any game code: {className}.Report( \"kills\", 1 ) -- amounts accumulate locally and flush as batched Stats.Increment deltas every {flushInterval.ToString( System.Globalization.CultureInfo.InvariantCulture )}s (also on disable/destroy).",
 					"Stats are PER LOCAL PLAYER -- each client reports its own player's stats; no host gating needed.",
 					"The stat must be registered for the project ident on sbox.game before leaderboards read it; pair with create_leaderboard_panel (read side)."
@@ -359,10 +359,10 @@ public class CreateAchievementSetHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject."
-						: $"Place ONE in the scene: add_component_to_new_object (component=\"{className}\") after the hotload, or re-run with targetId.",
+						: $"Place ONE in the scene: create_game_object (components=\"{className}\") after the hotload, or re-run with targetId.",
 					$"Report progress from game code: {className}.Instance?.Progress( \"{defs[0].Id}\", 1 ) or force with Unlock( id ). Progress persists to Sandbox.FileSystem.Data (\"{saveFile}\").",
 					makeToast
-						? $"The toast HUD ({toastClass}) renders only under a ScreenPanel host -- add_screen_panel, then add_component_with_properties (component=\"{toastClass}\") on the panel object."
+						? $"The toast HUD ({toastClass}) renders only under a ScreenPanel host -- add_screen_panel, then add_component (type=\"{toastClass}\") on the panel object."
 						: "No toast HUD was generated (makeToast=false) -- subscribe to the static OnAchievementUnlocked yourself.",
 					"add_achievement_trigger creates world trigger zones that call Progress/Unlock on this set by class name."
 				}
@@ -815,10 +815,10 @@ public class AddAchievementTriggerHandler : IBridgeHandler
 					wroteFile ? $"trigger_hotload to compile {className} into the game assembly." : $"{className} already existed (reuseClass) -- no hotload needed if it was compiled before.",
 					attached
 						? $"{className} is attached and configured on the new zone object."
-						: $"After the hotload: add_component_with_properties on the zone object id with component=\"{className}\" and properties {{\"AchievementId\":\"{achievementId}\"}} (plus Amount/UnlockDirectly/OnceOnly/DestroyAfterFire/TriggerTag overrides as needed).",
+						: $"After the hotload: add_component on the zone object id with type=\"{className}\" and properties {{\"AchievementId\":\"{achievementId}\"}} (plus Amount/UnlockDirectly/OnceOnly/DestroyAfterFire/TriggerTag overrides as needed).",
 					$"The zone fires when an object tagged '{triggerTag}' enters -- make sure the player GameObject carries that tag (set_tags).",
 					$"It calls {setClass}.Instance.{( unlock ? "Unlock" : "Progress" )}(...) -- a {setClass} must be alive in the scene.",
-					"Verify in play mode: start_play, walk into the zone (drive_player), and watch for the unlock toast / log line."
+					"Verify in play mode: play_start, walk into the zone (drive_player), and watch for the unlock toast / log line."
 				}
 			} );
 		}
@@ -986,11 +986,11 @@ public class CreateSpeedrunLeaderboardHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject."
-						: $"Place ONE in the scene: add_component_to_new_object (component=\"{className}\") after the hotload, or re-run with targetId.",
+						: $"Place ONE in the scene: create_game_object (components=\"{className}\") after the hotload, or re-run with targetId.",
 					$"Drive it from game code: {className}.Instance?.StartTimer() at run start, StopTimer() at the finish line (pairs with add_achievement_trigger / create_trigger_zone), ResetTimer() to abort.",
 					$"StopTimer submits Stats.SetValue(\"{statName}\", seconds) ONLY when the run beats the persisted local best -- configure the '{statName}' stat with MIN aggregation on sbox.game so the global board keeps best times too.",
 					makePanel
-						? $"The panel ({panelClass}) renders only under a ScreenPanel/WorldPanel host -- add_screen_panel, then add_component_with_properties (component=\"{panelClass}\"). It has a Friends filter button and a local-best overlay row."
+						? $"The panel ({panelClass}) renders only under a ScreenPanel/WorldPanel host -- add_screen_panel, then add_component (type=\"{panelClass}\"). It has a Friends filter button and a local-best overlay row."
 						: "No panel was generated (makePanel=false)."
 				}
 			} );
@@ -1392,11 +1392,11 @@ public class CreateEloRatingSystemHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject."
-						: $"Place ONE in the scene and network it (its GameObject must be networked for [Sync(FromHost)] to replicate): add_component_to_new_object after the hotload, then network_spawn.",
+						: $"Place ONE in the scene and network it (its GameObject must be networked for [Sync(FromHost)] to replicate): create_game_object after the hotload, then network_spawn.",
 					$"HOST-ONLY reporting: {className}.Instance?.ReportMatch( winnerSteamId, loserSteamId ) for 1v1, ReportTeamMatch( winnerIds, loserIds ) for teams (team-average elo, uniform delta). Calls on clients are IsProxy-no-ops.",
 					$"Read anywhere: GetRating( steamId ) (unknown players = DefaultRating). Subscribe to the static OnRatingChanged (steamId, newRating) -- it fires on EVERY machine via an [Rpc.Broadcast].",
 					$"Ratings persist HOST-side to Sandbox.FileSystem.Data (\"{saveFile}\") on every report and on destroy -- only the host's disk has the ledger.",
-					"Tune KFactor with set_property: 32 = fast movement (default), 16 = stable veterans."
+					"Tune KFactor with set_component: 32 = fast movement (default), 16 = stable veterans."
 				}
 			} );
 		}

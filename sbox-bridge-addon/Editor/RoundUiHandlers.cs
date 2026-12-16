@@ -112,8 +112,8 @@ public class CreateRoundTimerHudHandler : IBridgeHandler
 				{
 					"trigger_hotload to compile the panel into the game assembly.",
 					"If you have no round machine yet: create_round_phase_machine or create_round_state_machine, then hotload again.",
-					"add_screen_panel to a HUD GameObject, then add this panel to the SAME object: add_component_with_properties (component=\"" + className + "\").",
-					"Tune LowTimeSeconds with set_property -- at/below it the time gets the 'low' class (red by default; style it in the scss).",
+					"add_screen_panel to a HUD GameObject, then add this panel to the SAME object: add_component (type=\"" + className + "\").",
+					"Tune LowTimeSeconds with set_component -- at/below it the time gets the 'low' class (red by default; style it in the scss).",
 					"Verify in play mode with capture_view (renderUI=true): the label shows the phase/state name, the clock counts down once per second."
 				}
 			} );
@@ -414,11 +414,11 @@ public class ScaffoldMapVoteFlowHandler : IBridgeHandler
 				nextSteps = new[]
 				{
 					"trigger_hotload to compile " + className + " + " + panelClass + " into the game assembly.",
-					"Attach " + className + " to a persistent, network-spawned GameObject (your game-manager object): add_component_with_properties (component=\"" + className + "\").",
+					"Attach " + className + " to a persistent, network-spawned GameObject (your game-manager object): add_component (type=\"" + className + "\").",
 					( maps.Count == 0 ? "Fill the MapScenes list in the inspector (e.g. \"scenes/arena.scene\") -- it was generated EMPTY and StartVote() refuses with a warning until it has entries." : "MapScenes was pre-filled with " + maps.Count + " entries -- confirm the .scene paths exist (list_scenes)." ),
 					"Show the UI: add_screen_panel, then add " + panelClass + " to the same object. It finds the controller automatically.",
 					"Open the vote from your round flow: on the host call GetComponent<" + className + ">()?.StartVote() -- e.g. from a post-round state's Begin() or " + className + ".OnVoteFinished to chain systems.",
-					"Verify: start_play, StartVote() via invoke_method, click a map button, watch the tally rise and the winner load after the linger."
+					"Verify: play_start, StartVote() via invoke_method, click a map button, watch the tally rise and the winner load after the linger."
 				}
 			} );
 		}

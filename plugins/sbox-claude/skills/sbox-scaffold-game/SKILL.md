@@ -14,8 +14,15 @@ Inherit the build skill's two disciplines: verify unfamiliar SDK APIs through li
 reflection, and inspect screenshots before claiming a visual result works. Open the
 `sbox-build-feature` skill's `references/gotchas.md` before building.
 
-**Invocation (v2, native MCP):** find bridge tools with `search_tools`, call them by
-plain name through `call_tool`, and batch fixed sequences with `call_tools`.
+**Invocation (v3, sbox-cli):** find tools with `search_tools`, call them by name
+through `call_tool {name, arguments}`, and batch fixed sequences with `call_tools`.
+Two layers: NATIVE tools (`editor_status`, `scene_tree`, `create_game_object`,
+`set_game_object`, `add_component`, `set_component`, `get_game_object`,
+`play_start`/`play_stop`, `save_scene`, `compile_status`) do the basic editing and
+record undo — they take vectors as `"x,y,z"` strings. BRIDGE tools do what only the
+bridge does here: the `create_*` generators, `edit_script`, `trigger_hotload`,
+`checkpoint_scene`, `assign_model`/`add_collider`/`set_tint`/`set_tags`,
+`set_component_reference`, framed screenshots, `playtest`, and the runtime-property tools.
 
 ## The sequencing constraint
 
@@ -38,15 +45,20 @@ Phase-A compile succeeds.
 ## Step 0 — Confirm the bridge and protect the scene
 
 ```
-get_bridge_status
-is_playing
+editor_status
 ```
 
-If the editor is playing, call `stop_play` before mutation. Inspect the scene:
+It reports the project, active scene, `IsPlaying` and compile state. No answer, or
+no `bridge_*` tools in `search_tools`? Run the `sbox-setup` checks (and the
+lifeline's `get_compile_errors`) before anything else. If the editor is playing, call
+`play_stop` before mutation. Inspect the scene:
 
 ```
-get_scene_hierarchy   maxDepth=1
+scene_tree   maxDepth=1
 ```
+
+If you will scaffold into an existing scene, take `checkpoint_scene` first so the
+whole build can be rolled back with `restore_checkpoint`.
 
 If it contains user work, ask whether to scaffold into it or create a fresh scene;
 default to a fresh scene with `create_scene name="FirstPersonStarter"`. If the user
@@ -59,9 +71,10 @@ choose another direction.
 list_libraries
 ```
 
-- Prefer an installed first-person controller such as `facepunch.playercontroller`
-  or `fish.scc`. Use `describe_type` to identify the exact component and movement
-  properties. You will build its rig in Phase B.
+- Prefer a first-person controller the project already compiles: the engine's
+  `PlayerController`, or one in the project's `Code/`. Libraries in `Libraries/` don't
+  count: s&box 26.12 no longer compiles them. Use `describe_type` to identify the exact
+  component and movement properties. You will build its rig in Phase B.
 - Otherwise generate `FpController` in Phase A. Its current template supports
   `first_person`, `third_person`, and `top_down`; this workflow requests
   `first_person` explicitly.
@@ -126,10 +139,11 @@ After every custom script exists and `GoalTrigger` has the win call, compile onc
 
 ```
 trigger_hotload
+editor_status       (poll until IsCompiling is false; LastCompileSucceeded must be true)
 compile_status
 ```
 
-If the optional lifeline is enabled, use `get_compile_errors` if the native server stalls. Fix any current
+If the optional lifeline is enabled, use `get_compile_errors` if the `sbox` server stalls. Fix any current
 error in the generated files and repeat hotload/status. Do not start Phase B until
 `ObjectiveManager`, `GoalTrigger`, and any generated controller resolve through
 `describe_type`.
@@ -141,7 +155,7 @@ error in the generated files and repeat hotload/status. Do not start Phase B unt
 Use known local/core geometry:
 
 ```
-create_gameobject   name="Floor" position={x:0,y:0,z:0} scale={x:20,y:20,z:1}
+create_game_object  name="Floor" position="0,0,0" scale="20,20,1"
 assign_model        id=<floorId> model="models/dev/box.vmdl"
 add_collider        id=<floorId> type="box"
 ```
@@ -154,7 +168,7 @@ create/assign/collider sequence. Batch those independent repetitions.
 For the generated-controller path, use the player ID returned in Phase A:
 
 ```
-add_component_with_properties id=<playerId> component="FpController"
+add_component  id=<playerId> type="FpController"
 ```
 
 Do not create another camera: `createCamera=true` already built the child camera.
@@ -163,10 +177,10 @@ Set `<controllerType>` to `FpController`.
 For a reused library controller, build the rig now with its already-loaded type:
 
 ```
-add_component_to_new_object    name="Player" component="CharacterController" position={x:0,y:0,z:50} tags=["player"]
-add_component_with_properties  id=<playerId> component=<verifiedControllerType>
-add_component_to_new_object    name="Camera" component="CameraComponent" parentId=<playerId>
-set_transform                  id=<cameraId> local=true position={x:0,y:0,z:64}
+create_game_object  name="Player" components="CharacterController" position="0,0,50"
+set_tags            id=<playerId> add=["player"]
+add_component       id=<playerId> type=<verifiedControllerType>
+create_game_object  name="Camera" components="CameraComponent" parent=<playerId> position="0,0,114"
 ```
 
 Use `describe_type` before setting any library-specific follow, look, speed, or input
@@ -177,11 +191,11 @@ properties.
 Choose and record a goal position; the minimal room uses `0,900,20`:
 
 ```
-create_gameobject               name="Goal" position={x:0,y:900,z:20} scale={x:2,y:2,z:2}
-assign_model                    id=<goalId> model="models/dev/box.vmdl"
-set_tint                        id=<goalId> color="0,1,0,1"
-add_collider                    id=<goalId> type="box" isTrigger=true
-add_component_with_properties  id=<goalId> component="GoalTrigger"
+create_game_object  name="Goal" position="0,900,20" scale="2,2,2"
+assign_model        id=<goalId> model="models/dev/box.vmdl"
+set_tint            id=<goalId> color="0,1,0,1"
+add_collider        id=<goalId> type="box" isTrigger=true
+add_component       id=<goalId> type="GoalTrigger"
 ```
 
 `GoalTrigger.OnStart` also calls `GetOrAddComponent<BoxCollider>()` and marks it as a
@@ -191,9 +205,9 @@ The player root must retain the `player` tag used by the generated trigger filte
 ### B4. Place and wire the objective manager
 
 ```
-add_component_to_new_object name="ObjectiveManager" component="ObjectiveManager"
-set_component_reference id=<objectiveManagerId> component="ObjectiveManager" property="Player" targetId=<playerId>
-get_property id=<objectiveManagerId> component="ObjectiveManager" property="Player"
+create_game_object       name="ObjectiveManager" components="ObjectiveManager"
+set_component_reference  id=<objectiveManagerId> component="ObjectiveManager" property="Player" targetId=<playerId>
+get_game_object          id=<objectiveManagerId> includeComponentProperties=true
 ```
 
 Require the read-back to resolve the player target. This reference drives the
@@ -216,7 +230,7 @@ reload before the new action is available in play mode.
 ```
 save_scene
 compile_status
-get_scene_hierarchy   maxDepth=2
+scene_tree            maxDepth=2
 screenshot_from       id=<playerId>
 screenshot_from       id=<goalId>
 ```
@@ -231,8 +245,8 @@ capture again. `screenshot_from` takes `id`, not `target`.
 Save first, then enter play and rediscover IDs from the active play scene:
 
 ```
-start_play
-get_scene_hierarchy   maxDepth=2
+play_start
+scene_tree   maxDepth=2
 ```
 
 Record `<runtimePlayerId>` and `<runtimeObjectiveManagerId>` from this hierarchy.
@@ -292,9 +306,9 @@ Winning locks the manager against a later loss, so restart play and rediscover r
 IDs:
 
 ```
-stop_play
-start_play
-get_scene_hierarchy   maxDepth=2
+play_stop
+play_start
+scene_tree   maxDepth=2
 ```
 
 Run a playtest that moves the fresh player below `KillZ` (the default uses `-1200`,
@@ -313,7 +327,7 @@ Poll status, then require:
 get_runtime_property id=<freshRuntimeObjectiveManagerId> component="ObjectiveManager" property="IsLost"
 ```
 
-The value must be `true`. Finish with `stop_play`.
+The value must be `true`. Finish with `play_stop`.
 
 If runtime teleport succeeds but the trigger does not fire, inspect the runtime goal
 and player tags/components, confirm `GoalTrigger` compiled and is enabled, and capture
@@ -339,12 +353,12 @@ Never turn a partial transcript into "fully verified."
 
 ## Adapt without gold-plating
 
-- Reuse installed libraries after live type verification.
+- Reuse controllers and components the project already compiles, after live type verification.
 - Keep the same structure when changing names, theme, geometry, or goal position.
 - Ship the minimal playable loop before optional health, pickups, hazards, or HUD
   polish.
 - When placement says a component type is missing, return to the Phase-A compile gate;
   do not keep retrying scene mutation.
-- When a reference fails, inspect `get_all_properties`; use
-  `set_component_reference` only for GameObject/component references and
-  `set_property` for primitive/value properties.
+- When a reference fails, inspect `get_game_object includeComponentProperties=true`;
+  use `set_component_reference` only for GameObject/component references and native
+  `set_component` for primitive/value properties.

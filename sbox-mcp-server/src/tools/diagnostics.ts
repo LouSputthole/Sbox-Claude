@@ -38,21 +38,8 @@ export function steamRootsFor(platform: NodeJS.Platform, home: string): string[]
   }
 }
 
-export function locateSboxLog(opts?: {
-  env?: string | undefined;
-  platform?: NodeJS.Platform;
-  home?: string;
-}): { path: string | null; tried: string[] } {
-  const tried: string[] = [];
-
-  const env = opts?.env ?? process.env.SBOX_LOG_PATH;
-  if (env) {
-    tried.push(env);
-    if (existsSync(env)) return { path: env, tried };
-  }
-
-  const platform = opts?.platform ?? process.platform;
-  const home = opts?.home ?? homedir();
+/** `<library>/steamapps/common/sbox` for every Steam library we can find (existing or not). */
+export function sboxEngineCandidates(platform: NodeJS.Platform = process.platform, home: string = homedir()): string[] {
   const libs: string[] = [];
   for (const steam of steamRootsFor(platform, home)) {
     const vdf = join(steam, "steamapps", "libraryfolders.vdf");
@@ -67,9 +54,25 @@ export function locateSboxLog(opts?: {
       /* ignore unreadable vdf — the root itself is still probed */
     }
   }
+  return [...new Set(libs)].map((lib) => join(lib, "steamapps", "common", "sbox"));
+}
+
+export function locateSboxLog(opts?: {
+  env?: string | undefined;
+  platform?: NodeJS.Platform;
+  home?: string;
+}): { path: string | null; tried: string[] } {
+  const tried: string[] = [];
+
+  const env = opts?.env ?? process.env.SBOX_LOG_PATH;
+  if (env) {
+    tried.push(env);
+    if (existsSync(env)) return { path: env, tried };
+  }
+
   const candidates: string[] = [];
-  for (const lib of [...new Set(libs)]) {
-    const p = join(lib, "steamapps", "common", "sbox", "logs", "sbox-dev.log");
+  for (const engine of sboxEngineCandidates(opts?.platform, opts?.home)) {
+    const p = join(engine, "logs", "sbox-dev.log");
     tried.push(p);
     if (existsSync(p)) candidates.push(p);
   }
@@ -272,7 +275,7 @@ export function registerDiagnosticTools(
   // ── frame_camera ─────────────────────────────────────────────────── (bridge)
   server.tool(
     "frame_camera",
-    "Aim the s&box EDITOR viewport camera at a GameObject (by id) or a world point (position + optional radius), then call take_screenshot to capture that view. This is how Claude points its own screenshots at what it's working on — frame a spawned object, then screenshot to verify it actually looks right.",
+    "Aim the s&box EDITOR viewport camera at a GameObject (by id) or a world point (position + optional radius), then call editor_camera_screenshot to capture that view. This is how Claude points its own screenshots at what it's working on — frame a spawned object, then screenshot to verify it actually looks right.",
     {
       id: z.string().optional().describe("GUID of a GameObject to frame on"),
       position: Vector3Schema
@@ -562,7 +565,7 @@ export function registerDiagnosticTools(
         .optional()
         .describe("Explicit camera rotation (pair with position)"),
       fov: z.number().optional().describe("Field of view for the temp camera"),
-      renderUI: z.boolean().optional().describe("Include UI/HUD (default true). Renders world + world-space UI but NOT fullscreen screen-space panels (lobby/title overlays) — so capture_view sees 'through' menus; use take_screenshot for screen-space UI."),
+      renderUI: z.boolean().optional().describe("Include UI/HUD (default true). Renders world + world-space UI but NOT fullscreen screen-space panels (lobby/title overlays) — so capture_view sees 'through' menus; use camera_screenshot for screen-space UI."),
       width: z.number().int().optional().describe("Width (default 1280)"),
       height: z.number().int().optional().describe("Height (default 720)"),
     },

@@ -110,10 +110,10 @@ public class CreateEventDirectorHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} + {timedName} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject."
-						: $"Place it: add_component_to_new_object (component=\"{className}\") after the hotload, or re-run with targetId.",
+						: $"Place it: create_game_object (components=\"{className}\") after the hotload, or re-run with targetId.",
 					$"Fill EventPrefabs (List<GameObject>) with the event prefabs/templates to spawn and a parallel Weights (List<float>) -- wire the list via assign_patrol_route (property=\"EventPrefabs\") or by hand in the inspector. A missing weight defaults to 1; a zero/negative weight or an invalid prefab is skipped.",
-					"Tune IntervalSeconds / MaxActive / EventLifetime / DedupeActive with set_property if the defaults don't fit.",
-					"Enter play mode and watch events spawn on the interval and self-destruct after EventLifetime (get_scene_hierarchy deltas). Networked spawns need a host session; solo falls back to a local Clone.",
+					"Tune IntervalSeconds / MaxActive / EventLifetime / DedupeActive with set_component if the defaults don't fit.",
+					"Enter play mode and watch events spawn on the interval and self-destruct after EventLifetime (scene_tree deltas). Networked spawns need a host session; solo falls back to a local Clone.",
 					"For an ADAPTIVE interval (player-count / inactivity / time-pressure factors), edit RollInterval() to multiply IntervalSeconds by factor methods around 1.0 and clamp the result -- see the ai-director cookbook recipe."
 				}
 			} );
@@ -136,7 +136,7 @@ public class CreateEventDirectorHandler : IBridgeHandler
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }

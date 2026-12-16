@@ -129,7 +129,7 @@ public class FindBrokenReferencesHandler : IBridgeHandler
 			issues,
 			note = total == 0
 				? "No broken references found."
-				: "Fix missing_model with assign_model; clear dead refs with set_property (value null) or set_component_reference to a live target; missing_prefab_file means a .scene/.prefab references a deleted/renamed prefab — fix the path or recreate it with create_prefab."
+				: "Fix missing_model with assign_model; clear dead refs with set_component (value null) or set_component_reference to a live target; missing_prefab_file means a .scene/.prefab references a deleted/renamed prefab — fix the path or recreate it with create_prefab."
 		} );
 	}
 }
@@ -311,7 +311,7 @@ public class DescribeProjectHandler : IBridgeHandler
 			code = new { csFiles = codeFiles, razorFiles },
 			customComponents = new { total = customComponents.Length, names = customComponents },
 			libraries,
-			note = "Orient here, then: get_scene_hierarchy for the open scene, describe_type for any component, list_prefabs/get_prefab_info for prefabs, find_broken_references for health."
+			note = "Orient here, then: scene_tree for the open scene, describe_type for any component, list_prefabs/get_prefab_info for prefabs, find_broken_references for health."
 		} );
 	}
 }

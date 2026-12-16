@@ -57,7 +57,7 @@ Compose these. The first three are the genre's spine; the rest are bolt-ons most
 
 Build the rules first, in isolation, then wrap them. Each step is independently runnable.
 
-1. **Model + win rule.** Write the `Board` class: tile array, `tryMove*`, `isSolved()`, `shuffle()`. No engine references. You can `console_run`/unit-test it before any GameObject exists.
+1. **Model + win rule.** Write the `Board` class: tile array, `tryMove*`, `isSolved()`, `shuffle()`. No engine references. You can `console_command`/unit-test it before any GameObject exists.
 2. **Component adapter + events.** `SlidingPuzzleLogic : Component` holds a `Board`, exposes data/commands/events interfaces, raises `OnStateChanged`/`OnSolved`.
 3. **One input path.** Keyboard `move()` first (simplest), then pointer pick. Verify a key actually slides a tile via screenshot.
 4. **Visual board.** Spawn one `GameObject` per tile, `Vector3.Lerp` toward target cells each frame. Screenshot to confirm layout.

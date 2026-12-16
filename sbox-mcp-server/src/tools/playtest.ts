@@ -23,7 +23,7 @@ export function registerPlaytestTools(server: McpServer, bridge: BridgeClient): 
   server.tool(
     "playtest",
     [
-      "Run a scripted gameplay-verification sequence in PLAY MODE and get a pass/fail transcript (start_play first; poll playtest_status until finished).",
+      "Run a scripted gameplay-verification sequence in PLAY MODE and get a pass/fail transcript (play_start first; poll playtest_status until finished).",
       "Each step is an object with ONE verb:",
       '• { "move": {"x":1,"y":0}, "frames":60 } — analog move in the controller frame (x=fwd/back, y=left/right); auto-sets UseInputControls=false and zeroes WishVelocity after. Movement is controller-specific/best-effort.',
       '• { "look": {"pitch":0,"yaw":90,"roll":0} } / { "lookDelta": {"yaw":2}, "frames":30 } — set/sweep EyeAngles.',

@@ -1,26 +1,40 @@
 # Agent Guide — working the platform
 
-How an AI agent should actually drive the s&box Claude Bridge on the native MCP server.
+How an AI agent should actually drive the s&box Claude Bridge through s&box's own MCP bridge,
+`sbox-cli` (v3).
 This is the operating manual behind the [relaunch overview](RELAUNCH.md); the full tool
 inventory is **[TOOLSETS.md](TOOLSETS.md)** and the plain-English toolset tour is
 **[ECOSYSTEM.md](ECOSYSTEM.md)**.
 
-Everything here uses the **plain tool names** (`find_objects`, `take_screenshot`,
-`create_prefab`). On the native server those are invoked through `call_tool` — you never
-type an `mcp__sbox__` prefix except for the handful of native entry points the client
-surfaces directly.
+Everything here uses the **plain tool names** (`find_game_objects`, `capture_view`,
+`create_prefab`). On the `sbox` server those are invoked through `call_tool` — you never
+type an `mcp__sbox__` prefix except for the 8 entry points the client surfaces directly
+(`search_tools`, `list_toolsets`, `describe_toolset`, `call_tool`, `call_tools`,
+`editor_status`, `instance_status`, `read_console`).
+
+**Two layers, one connection.** `sbox-cli` serves every `[McpTool]` in the editor:
+Facepunch's native built-ins and this bridge's tools. Use the **native** tools for basic
+scene / object / component / asset / play / console / perf / UI / Hammer / AnimGraph /
+package work — they record editor undo. Use the **bridge** tools for what only the bridge
+does: compile-verified `create_*` scaffolds, lints and validators, checkpoints, batch ops
+with dry-run, prefab round-trips, world builders, framed screenshots, playtests, real
+multiplayer tests, cinematics, reflection, `invoke_button` / `invoke_method`,
+`trigger_hotload`, `restart_editor`. 30 older bridge tools were retired in favour of
+native equivalents — the map is `scripts/superseded.json`. Native conventions: vectors and
+angles are `"x,y,z"` strings, objects by GUID, assets by relative path.
 
 ---
 
 ## 1. Discovery — find the tool, then call it
 
-The native server does **not** hand you a flat list of 273 tools. It gives you a few entry
+The `sbox` server does **not** hand you a flat list of 370+ tools. It gives you a few entry
 points and lets you search:
 
 | Entry point | Use it to |
 |---|---|
 | `search_tools "<terms>"` | Find tools by meaning — `search_tools "flicker light"` → `add_flicker_light`. Your primary way in. |
-| `list_toolsets` | See the 28 `bridge_*` groups and what each covers. |
+| `editor_status` | Orient: project, active scene, play state, `IsCompiling` / `LastCompileSucceeded`. Call it first. |
+| `list_toolsets` | See every group — native (`scene`, `asset`, `play`, …) and `bridge_*` — and what each covers. |
 | `describe_toolset "<name>"` | List the tools in one group with their descriptions. |
 | `call_tool {name, arguments}` | Run one tool. |
 | `call_tools [ … ]` | Run several in one round trip (e.g. write script → hotload → check compile). |
@@ -38,10 +52,11 @@ Inspect → Plan → Checkpoint → Modify → Validate → Test → Summarize. 
 all seven, but skip a step deliberately, not by accident.
 
 ### Inspect
-Start read-only. `describe_project` for one-call project orientation; `describe_scene` for
-one-call scene orientation (works in play mode too). Then drill in with `get_scene_hierarchy`
-(honor `maxDepth` / `rootId` so you don't dump the whole tree), `find_objects` (by name /
-component / tag), `get_all_properties` on a specific object.
+Start read-only. `editor_status` first; `describe_project` for one-call project
+orientation; `describe_scene` for one-call scene orientation (works in play mode too). Then
+drill in with native `scene_tree` (honor `maxDepth` so you don't dump the whole tree),
+`find_game_objects` (by name / component / tag), `get_game_object
+{includeComponentProperties: true}` on a specific object.
 
 ### Plan
 Decide the edits. For any unfamiliar s&box type, **reflect before you write**:
@@ -51,28 +66,31 @@ API shifts between SDK versions — reflection is ground truth, training data is
 ### Checkpoint
 Before **anything risky or batch-shaped**, `checkpoint_scene` (returns an `id` — keep it).
 If the edit goes wrong, `restore_checkpoint {id}` rebuilds the scene from the snapshot
-(guids preserved, so internal references stay wired). This is the agent-side undo — the
-engine's own per-edit undo is not reachable from an addon (see §6). The scene *file* on disk
+(guids preserved, so internal references stay wired). Native scene tools record editor undo
+per edit; bridge mutations don't (the engine's undo is not reachable from an addon), so the
+checkpoint is the undo for bridge work and for multi-step sequences. The scene *file* on disk
 is untouched until you `save_scene`.
 
 ### Modify
 Author and wire. `create_script` / `write_file` → `trigger_hotload` (a fresh type isn't in
-the TypeLibrary until a recompile) → attach with `add_component_with_properties` or
-`add_component_to_new_object`. Compose the scene with the `bridge_gameobject`,
-`bridge_visuals`, `bridge_world`, and scaffold toolsets.
+the TypeLibrary until a recompile — poll `editor_status` until `IsCompiling` is false) →
+attach with native `add_component` or `create_game_object {components}`. Place and move
+with native `create_game_object` / `set_game_object`; compose with the `bridge_visuals`,
+`bridge_world`, and scaffold toolsets.
 
 ### Validate
 Catch the silent breakage before you screenshot:
 - `find_broken_references` — missing models, dead GameObject/Component refs, missing prefab files.
 - `scene_validate` — no camera, stray root Rigidbodies, trigger-vs-trace mismatches.
 - `networking_lint` / `razor_lint` / `sandbox_lint` — footguns the compiler won't file-locate for you.
-- `compile_status` (native built-in) or the lifeline's `get_compile_errors` after any hotload.
+- `editor_status` → `LastCompileSucceeded`, native `compile_status`, or the lifeline's `get_compile_errors` after any hotload.
 
 ### Test
 - **`playtest`** — a scripted step list run in play mode with assertions evaluated **in-frame**
-  (`start_play` first; poll `playtest_status`; `playtest_abort` if it's stuck). This catches
+  (`play_start` first; poll `playtest_status`; `playtest_abort` if it's stuck). This catches
   transient state (a jump's airborne frame) that a separate call would miss.
-- **Screenshots** — `take_screenshot` (main camera / player view), `capture_view` /
+- **Screenshots** — native `camera_screenshot` (main camera / player view) and
+  `editor_camera_screenshot` (editor viewport); bridge `capture_view` /
   `screenshot_from` (framed object or free camera), `screenshot_orbit` (N angles in one call).
   **They return the PNG inline as an image block — look at it.** There is no file path to read
   back. Guessing about a visual outcome from code alone is the #1 source of long iteration
@@ -93,10 +111,10 @@ well."
 
 Every tool is one of two kinds, and it matters:
 
-- **`[McpTool.ReadOnly]`** (53 of them) — promises it never changes your project, scene, or
-  editor state. Clients may run these **without a permission prompt**. `find_objects`,
-  `describe_scene`, `get_property`, `raycast`, `list_prefabs`, all the lints, the read
-  screenshots, and more. Lean on them freely — they're cheap and safe.
+- **`[McpTool.ReadOnly]`** — promises it never changes your project, scene, or
+  editor state. Clients may run these **without a permission prompt**. Native
+  `scene_tree`, `find_game_objects`, `get_game_object`, `scene_trace`; bridge
+  `describe_scene`, `list_prefabs`, all the lints, and more. Lean on them freely — they're cheap and safe.
 - **Everything else — mutating.** May change the scene, write files, move the editor camera,
   play audio, install packages. These prompt for permission and are subject to the guards
   below. Note that "read-ish" tools that still touch editor state are **not** read-only —
@@ -105,8 +123,7 @@ Every tool is one of two kinds, and it matters:
 **Play-mode guard.** Scene-mutating tools **refuse during play mode** with a clear error
 ("… mutates the scene and is refused during play mode. Stop play first."). To tweak a live
 runtime object without leaving play, use `set_runtime_property` (changes are discarded when
-play stops); to persist, `stop_play` (or the native `play_stop`) and use `set_property` in
-edit mode.
+play stops); to persist, `play_stop` and use native `set_component` in edit mode.
 
 ---
 
@@ -123,7 +140,7 @@ it first on anything you can't eyeball:
 - `batch_reparent` dry-run reports each object's current parent and destination, and guards
   against cycles.
 
-Get the target ids from `find_objects` or `get_selected_objects`, dry-run, read the plan,
+Get the target ids from `find_game_objects` or `get_selection`, dry-run, read the plan,
 then run for real. For genuinely risky sequences, `checkpoint_scene` on top of dry-run.
 
 ---
@@ -133,22 +150,22 @@ then run for real. For genuinely risky sequences, `checkpoint_scene` on top of d
 **Errors are real.** A failed tool throws a readable tool error (the handler's own message) —
 not a `{ error: "..." }` field inside a success payload. So trust a success: if the call
 returned without throwing, it did the thing. When it throws, read the message; it's written
-for you (e.g. "material path can't be loaded", "no ground was hit below", "'create_gameobject'
+for you (e.g. "material path can't be loaded", "no ground was hit below", "'scatter_props'
 … refused during play mode").
 
 **Chaining is by GUID and path.** Tools hand you the handles the next tool needs — chase the
 returned fields:
 
 - Creation tools return the new object's **GUID** (`gameObject.id`). Feed it straight into
-  `set_transform`, `add_component_with_properties`, `set_tint`, `delete_gameobject`.
-- `find_objects` / `get_scene_hierarchy` / `get_selected_objects` are where you *get* GUIDs to
+  `set_game_object`, `add_component`, `set_tint`, `delete_game_object`.
+- `find_game_objects` / `scene_tree` / `get_selection` are where you *get* GUIDs to
   feed the mutating tools.
 - Asset and script tools return **paths**: `create_prefab` → path → `instantiate_prefab`;
-  `create_material` → path → `recompile_asset` → `assign_material`; `create_script` → className
-  → `add_component_with_properties`.
+  `create_material` → path → `asset_compile` → `assign_material`; `create_script` → className
+  → `add_component`.
 - `get_bounds` → `center` / `radius` → `capture_view` / `frame_camera` to frame a shot.
 - `scatter_props` / `group_objects` / `place_along_path` return a **group/folder GUID**, not the
-  individual children — use it with `get_scene_hierarchy {rootId}` to enumerate, or to move/delete
+  individual children — use it with `get_game_object` to enumerate its children, or to move/delete
   the whole batch.
 
 Wire cross-component references with `set_component_reference` (validates, can pick a specific
@@ -158,10 +175,13 @@ component type off the target), and prefab-asset references with `set_prefab_ref
 
 ## 6. When to use the lifeline
 
-The native server is hosted **inside the editor process and dies with it.** When s&box has
-crashed, hung, or won't finish compiling, port 7269 goes silent and every native tool is dead.
+`sbox-cli` talks to a **running editor**. When s&box has crashed, hung, or won't finish
+compiling, the `sbox` server can't answer and every tool behind it — native and bridge — is
+dead. A second failure mode: the editor runs but **one library failed to compile**, which
+stops s&box loading ALL of the project's code (bridge included) until the editor restarts —
+native tools answer, `bridge_*` tools are missing.
 
-That's the **lifeline** — a slim stdio server (`npx -y sbox-mcp-server@2 --lifeline`) exposing
+That's the **lifeline** — a slim stdio server (`npx -y sbox-mcp-server@3.0.1 --lifeline`) exposing
 the 7 editor-down tools that run *outside* the editor:
 
 - `read_log` — tail / filter `sbox-dev.log` (e.g. filter `"Error |"` to dig a whitelist
@@ -171,12 +191,12 @@ the 7 editor-down tools that run *outside* the editor:
 - `run_self_test`, `get_bridge_status`.
 
 Reach for it the moment the editor stops answering. Diagnose, fix, relaunch, then go back to
-the native server. (For addon-code changes specifically, the reliable recompile loop is *sync
+the `sbox` server. (For addon-code changes specifically, the reliable recompile loop is *sync
 files → `restart_editor` → verify via `handlerCount`* — the Libraries file-watcher is
 unreliable; see [BRIDGE_GOTCHAS.md](BRIDGE_GOTCHAS.md) #9.)
 
 Also remember what the harness **cannot** do: there is no analog input synthesis, and no
-engine auto-undo for bridge mutations. Checkpoints replace undo; a human replaces the final
+engine undo for bridge mutations (native scene tools do record undo). Checkpoints replace undo; a human replaces the final
 feel check.
 
 ---
@@ -191,7 +211,7 @@ Real prompts → real tool chains. Names are exactly as they appear in [TOOLSETS
 describe_scene                          # what's here? camera? lights?
 checkpoint_scene   → keep id            # lighting edits touch many objects
 apply_atmosphere   {mood: "horror"}     # one-call ambient + directional + fog + post-fx
-find_objects       {component: "PointLight"}  → light GUIDs
+find_game_objects  {component: "PointLight"}  → light GUIDs
 add_flicker_light  {lightId: "<guid>", preset: "Faulty"}   # the biggest atmosphere win per call
 set_fog            {type: "gradient", ...}    # deepen the haze if needed
 capture_view       {id: "<a landmark>"}  → look at the inline PNG, adjust
@@ -206,11 +226,11 @@ search_tools "vehicle"                  → create_vehicle_controller, tune_vehi
 describe_type "Rigidbody"               # confirm the physics surface before generating
 create_vehicle_controller {name: "CarController"}   → writes CarController.cs
 trigger_hotload
-compile_status                          # (or lifeline get_compile_errors) — clean?
-find_objects {name: "crate"}            → crate GUID
+editor_status                           # poll until IsCompiling false; LastCompileSucceeded?
+find_game_objects {name: "crate"}       → crate GUID
 batch_add_component {ids:["<crate>"], component:"Rigidbody"}   # + collider + CarController
 tune_vehicle {preset: "arcade"}         # arcade / drift / offroad / race by property name
-start_play
+play_start
 playtest {steps:[ {action:"Forward", frames:60},
                   {assert:{read:"Displacement", op:">", value:50, desc:"car moved"}} ]}
 playtest_status                         # PASS/FAIL transcript
@@ -221,7 +241,7 @@ tune from the inspector while playing (honest limit, [BRIDGE_GOTCHAS.md](BRIDGE_
 ### C. "Retint all 40 crates to a warm brown."
 
 ```
-find_objects {name: "crate"}            → 40 GUIDs
+find_game_objects {name: "crate"}       → 40 GUIDs
 batch_set_property {ids:[...], component:"ModelRenderer", property:"Tint",
                     value:"0.6,0.4,0.2,1", dryRun:true}   # read current values, confirm targets
 batch_set_property {ids:[...], ..., dryRun:false}          # apply
@@ -237,7 +257,7 @@ create_player_controller {mode:"first_person", placeInScene:true}   → writes +
 trigger_hotload
 compile_status                          # clean before you play
 scene_validate                          # camera present? controller present? no stray root Rigidbody?
-start_play
+play_start
 playtest {steps:[
    {move:{x:1,y:0}, frames:60},
    {assert:{read:"Displacement", op:">", value:50, desc:"walked forward"}},
@@ -246,8 +266,8 @@ playtest {steps:[
    {wait:40},
    {assert:{read:"PlayerController.IsOnGround", op:"==", value:true, desc:"landed"}} ]}
 playtest_status                         # verdict + per-step transcript
-take_screenshot                         # the live player view, inline — look at it
-stop_play
+camera_screenshot                       # the live player view, inline — look at it
+play_stop
 ```
 Prove movement with `read:"Displacement" op:">"` (facing-independent), and catch transient
 state (`IsAirborne`) in the frame right after the action — that's the whole reason the

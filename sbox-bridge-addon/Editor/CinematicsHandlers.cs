@@ -116,7 +116,7 @@ public class CreateCutsceneDirectorHandler : IBridgeHandler
 				nextSteps = new[]
 				{
 					$"trigger_hotload to compile {className} into the game assembly.",
-					$"Attach {className} to any GameObject (add_component_with_properties component=\"{className}\"). It drives Scene.Camera itself in OnPreRender -- it does NOT need to be on the camera.",
+					$"Attach {className} to any GameObject (add_component type=\"{className}\"). It drives Scene.Camera itself in OnPreRender -- it does NOT need to be on the camera.",
 					"Author shots in the inspector: fill the parallel lists ShotPositions (Vector3), ShotAngles (pitch/yaw/roll), ShotHoldSeconds, ShotBlendSeconds. Optionally ShotLookAt (per-shot GameObject) overrides ShotAngles by aiming at that object.",
 					$"Play from any game code: {className}.Play() (first director) or {className}.Play(\"name\") (matches CutsceneName). Subscribe {className}.OnCutsceneFinished, or gate logic on {className}.IsCutscenePlaying.",
 					lockInput
@@ -511,8 +511,8 @@ public class CreateDialogueSystemHandler : IBridgeHandler
 				nextSteps = new[]
 				{
 					$"trigger_hotload to compile {className} and {panelClass} into the game assembly.",
-					$"Attach {className} to a GameObject (add_component_with_properties component=\"{className}\"). Fill its Lines list with \"Speaker: text\" strings in the inspector.",
-					$"Attach {panelClass} under a ScreenPanel so the HUD renders: add_screen_panel, then add_component_with_properties component=\"{panelClass}\". It binds to {className}.Current automatically -- no wiring.",
+					$"Attach {className} to a GameObject (add_component type=\"{className}\"). Fill its Lines list with \"Speaker: text\" strings in the inspector.",
+					$"Attach {panelClass} under a ScreenPanel so the HUD renders: add_screen_panel, then add_component type=\"{panelClass}\". It binds to {className}.Current automatically -- no wiring.",
 					$"Start dialogue from any game code: {className}.StartDialogue(new[]{{\"Guide: Welcome.\", \"Guide: Press {advanceAction} to continue.\"}}) or set Lines then call instance Begin().",
 					$"Press the AdvanceAction ('{advanceAction}') to complete the typewriter reveal, then again to advance; the panel folds VisibleText into BuildHash so it re-renders as characters appear.",
 					$"Hooks: subscribe {className}.OnLineShown(index, speaker) for lipsync/audio per line (pair with add_lipsync), and {className}.OnDialogueFinished for the end. Pairs with create_interactable to trigger dialogue on use.",

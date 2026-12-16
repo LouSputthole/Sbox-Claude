@@ -13,7 +13,7 @@ export function registerBatchTools(
   // ── batch_delete ─────────────────────────────────────────────────
   server.tool(
     "batch_delete",
-    "Delete MANY GameObjects (and their entire subtrees) in one call. ALWAYS pass dryRun:true first — it reports each object's name and child count WITHOUT deleting, so you can confirm the target list. Returns { total, succeeded, failed, dryRun, results } with per-object ok/error. Destructive and NOT undoable — get ids from find_objects or get_selected_objects and verify the dry-run before applying. Scene-mutating: refused during play mode",
+    "Delete MANY GameObjects (and their entire subtrees) in one call. ALWAYS pass dryRun:true first — it reports each object's name and child count WITHOUT deleting, so you can confirm the target list. Returns { total, succeeded, failed, dryRun, results } with per-object ok/error. Destructive and NOT undoable — get ids from find_game_objects or get_selection and verify the dry-run before applying. Scene-mutating: refused during play mode",
     {
       ids: z
         .array(z.string())
@@ -41,7 +41,7 @@ export function registerBatchTools(
     {
       ids: z
         .array(z.string())
-        .describe("GUIDs of the target GameObjects (from find_objects or get_selected_objects)"),
+        .describe("GUIDs of the target GameObjects (from find_game_objects or get_selection)"),
       component: z
         .string()
         .describe("Component type name to add, e.g. 'BoxCollider', 'PointLight' (search with list_available_components)"),

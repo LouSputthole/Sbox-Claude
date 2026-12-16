@@ -91,7 +91,7 @@ export function registerPlayModeTools(
   // ── undo ─────────────────────────────────────────────────────────
   server.tool(
     "undo",
-    "Undo the last editor action via the editor's UndoSystem. Safety net for when a change goes wrong. Returns { undone: true } — it does not report WHAT was undone, so re-check state with get_scene_hierarchy or get_all_properties. Reverse it with redo. Note: file writes (write_file/create_script) are not editor undo steps.",
+    "Undo the last editor action via the editor's UndoSystem. Safety net for when a change goes wrong. Returns { undone: true } — it does not report WHAT was undone, so re-check state with scene_tree or get_game_object. Reverse it with redo. Note: file writes (write_file/create_script) are not editor undo steps.",
     {},
     async () => {
       const res = await bridge.send("undo");
@@ -107,7 +107,7 @@ export function registerPlayModeTools(
   // ── redo ─────────────────────────────────────────────────────────
   server.tool(
     "redo",
-    "Re-apply the editor action most recently reverted by undo (editor UndoSystem redo — the counterpart to the undo tool). Returns { redone: true } without details of what was redone, so verify the resulting state with get_scene_hierarchy or get_all_properties.",
+    "Re-apply the editor action most recently reverted by undo (editor UndoSystem redo — the counterpart to the undo tool). Returns { redone: true } without details of what was redone, so verify the resulting state with scene_tree or get_game_object.",
     {},
     async () => {
       const res = await bridge.send("redo");
@@ -148,7 +148,7 @@ export function registerPlayModeTools(
   // ── get_runtime_property ─────────────────────────────────────────
   server.tool(
     "get_runtime_property",
-    "Read a component property value during play mode. Must call start_play first",
+    "Read a component property value during play mode. Must call play_start first",
     {
       id: z.string().describe("GUID of the GameObject"),
       component: z.string().describe("Component type name"),
@@ -168,7 +168,7 @@ export function registerPlayModeTools(
   // ── set_runtime_property ─────────────────────────────────────────
   server.tool(
     "set_runtime_property",
-    "Set a component property value during play mode — tweak values live while the game runs. Errors if the game is not playing (start_play first). Returns { set, id, component, property, value } like set_property; read it back with get_runtime_property. Runtime changes are DISCARDED when play mode stops — use set_property in edit mode to persist.",
+    "Set a component property value during play mode — tweak values live while the game runs. Errors if the game is not playing (play_start first). Returns { set, id, component, property, value } like set_component; read it back with get_runtime_property. Runtime changes are DISCARDED when play mode stops — use set_component in edit mode to persist.",
     {
       id: z.string().describe("GUID of the GameObject"),
       component: z.string().describe("Component type name"),
@@ -189,7 +189,7 @@ export function registerPlayModeTools(
   // ── drive_player (EXPERIMENTAL) ──────────────────────────────────
   server.tool(
     "drive_player",
-    "EXPERIMENTAL — Drive the active PlayerController DURING PLAY MODE across multiple frames: synthesize sustained look (EyeAngles), analog movement (wish velocity), and/or hold a named action down long enough that Input.Pressed fires its rising edge. This is the reliable alternative to simulate_input, which only sets an action for ONE frame and so MISSES edge-triggered controls (Input.Pressed) and cannot inject analog move/look at all. Requires start_play first. Runs ASYNC across editor frames and returns immediately — the job keeps applying for `frames` (or `durationMs`) frames. After it runs, confirm with drive_player_status, then verify the actual effect with capture_view / get_runtime_property. Provide at least one of look / lookDelta / move / action.",
+    "EXPERIMENTAL — Drive the active PlayerController DURING PLAY MODE across multiple frames: synthesize sustained look (EyeAngles), analog movement (wish velocity), and/or hold a named action down long enough that Input.Pressed fires its rising edge. This is the reliable alternative to simulate_input, which only sets an action for ONE frame and so MISSES edge-triggered controls (Input.Pressed) and cannot inject analog move/look at all. Requires play_start first. Runs ASYNC across editor frames and returns immediately — the job keeps applying for `frames` (or `durationMs`) frames. After it runs, confirm with drive_player_status, then verify the actual effect with capture_view / get_runtime_property. Provide at least one of look / lookDelta / move / action.",
     {
       id: z
         .string()

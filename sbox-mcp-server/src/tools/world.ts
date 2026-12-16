@@ -415,7 +415,7 @@ export function registerWorldTools(
   // ── build_terrain_mesh ───────────────────────────────────────────
   server.tool(
     "build_terrain_mesh",
-    "Build a standalone heightmap terrain mesh (a MeshComponent) from a hills/clearings JSON spec — independent of MapBuilder. Use when you don't have a MapBuilder component in the scene and want one-shot terrain. Returns `built`, `id` (the new GameObject's GUID), `name`, `vertices`, and `faces`; pass `id` to assign_material, set_transform, or delete_gameobject. Note: raycast_terrain cannot sample this mesh (it requires MapBuilder).",
+    "Build a standalone heightmap terrain mesh (a MeshComponent) from a hills/clearings JSON spec — independent of MapBuilder. Use when you don't have a MapBuilder component in the scene and want one-shot terrain. Returns `built`, `id` (the new GameObject's GUID), `name`, `vertices`, and `faces`; pass `id` to assign_material, set_game_object, or delete_game_object. Note: raycast_terrain cannot sample this mesh (it requires MapBuilder).",
     {
       size: z.number().default(9600).describe("Total terrain size (world units, square)"),
       resolution: z.number().int().default(64).describe("Grid resolution per side"),
@@ -446,7 +446,7 @@ export function registerWorldTools(
   // ── set_prefab_ref ───────────────────────────────────────────────
   server.tool(
     "set_prefab_ref",
-    "Set a GameObject-typed property on a component to a loaded prefab. Use this when set_property can't handle prefab references (which it can't, because prefabs are GameObjects not primitives).",
+    "Set a GameObject-typed property on a component to a loaded prefab. Use this when set_component can't handle prefab references (which it can't, because prefabs are GameObjects not primitives).",
     {
       id: z.string().describe("GUID of the GameObject holding the component"),
       component: z.string().describe("Component type name"),

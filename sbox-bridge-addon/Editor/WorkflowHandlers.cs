@@ -32,7 +32,7 @@ public class CheckpointSceneHandler : IBridgeHandler
 	public Task<object> Execute( JsonElement p )
 	{
 		if ( Game.IsPlaying )
-			return Task.FromResult<object>( new { error = "Checkpoints capture the EDIT scene — stop play first (stop_play), or runtime state would poison the snapshot." } );
+			return Task.FromResult<object>( new { error = "Checkpoints capture the EDIT scene — stop play first (play_stop), or runtime state would poison the snapshot." } );
 
 		var scene = SceneEditorSession.Active?.Scene;
 		if ( scene == null )
@@ -240,7 +240,7 @@ public class DescribeSceneHandler : IBridgeHandler
 				contentBounds = hasBounds
 					? new { mins = mins.ToString(), maxs = maxs.ToString(), size = ( maxs - mins ).ToString() }
 					: null,
-				note = "Drill down: find_objects by component/tag, get_scene_hierarchy for structure, find_broken_references for health, screenshot_orbit to look at something."
+				note = "Drill down: find_game_objects by component/tag, scene_tree for structure, find_broken_references for health, screenshot_orbit to look at something."
 			} );
 		}
 		catch ( Exception ex )

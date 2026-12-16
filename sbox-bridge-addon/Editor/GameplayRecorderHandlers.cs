@@ -156,7 +156,7 @@ public class RecordGameplayClipHandler : IBridgeHandler
 	public Task<object> Execute( JsonElement p )
 	{
 		if ( !Game.IsPlaying )
-			return Task.FromResult<object>( new { error = "record_gameplay_clip requires play mode — call start_play first" } );
+			return Task.FromResult<object>( new { error = "record_gameplay_clip requires play mode — call play_start first" } );
 
 		var scene = Game.ActiveScene;
 		if ( scene == null )
@@ -198,7 +198,7 @@ public class RecordGameplayClipHandler : IBridgeHandler
 						return Task.FromResult<object>( new { error = $"ids entries must be GameObject GUIDs (got '{idStr}')" } );
 					var go = scene.Directory.FindByGuid( guid );
 					if ( go == null )
-						return Task.FromResult<object>( new { error = $"GameObject not found in the RUNNING scene: {idStr} (play-mode ids differ from editor ids — use get_scene_hierarchy while playing)" } );
+						return Task.FromResult<object>( new { error = $"GameObject not found in the RUNNING scene: {idStr} (play-mode ids differ from editor ids — use scene_tree while playing)" } );
 					options = options.WithCaptureGameObject( go );
 					job.TrackedNames.Add( go.Name );
 				}

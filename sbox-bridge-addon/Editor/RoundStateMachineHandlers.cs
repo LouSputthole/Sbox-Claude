@@ -118,7 +118,7 @@ public class CreateRoundStateMachineHandler : IBridgeHandler
 			var nextSteps = new[]
 			{
 				"1. trigger_hotload to compile the new types.",
-				$"2. Add the manager to a GameObject: add_component_to_new_object component:\"{className}\" -- the {stateClasses.Count} state components auto-attach on OnStart, so a non-coder only places the manager.",
+				$"2. Add the manager to a GameObject: create_game_object components:\"{className}\" -- the {stateClasses.Count} state components auto-attach on OnStart, so a non-coder only places the manager.",
 				$"3. React to transitions from any system: {className}.OnStateChanged += id => Log.Info( $\"round -> {{id}}\" );",
 				$"4. Drive it host-side: GetComponent<{className}>()?.Advance() to step (skips states whose CanEnter() is false), or .EnterIndex( i ) to jump. Fill in each {baseName} stub's Begin/Tick/OnTimeUp/Finish."
 			};
@@ -166,7 +166,7 @@ public class CreateRoundStateMachineHandler : IBridgeHandler
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }

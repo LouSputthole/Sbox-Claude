@@ -665,7 +665,7 @@ public class PlaytestHandler : IBridgeHandler
 	public Task<object> Execute( JsonElement p )
 	{
 		if ( !Game.IsPlaying )
-			return Task.FromResult<object>( new { error = "playtest requires play mode — call start_play first" } );
+			return Task.FromResult<object>( new { error = "playtest requires play mode — call play_start first" } );
 		if ( PlaytestRunner.IsActive() )
 			return Task.FromResult<object>( new { error = "a playtest is already running — poll playtest_status until it finishes" } );
 		if ( !p.TryGetProperty( "steps", out var stepsEl ) || stepsEl.ValueKind != JsonValueKind.Array )

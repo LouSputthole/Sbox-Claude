@@ -40,7 +40,7 @@ public static class BridgeVisualsTools
 	/// or any project .cs (run create_day_night_clock first; a bad token would break the whole
 	/// game-assembly compile). Returns {created, path, className, clockClass, sunYaw, intensity,
 	/// driveSkybox, placedOn, note, nextSteps[]}. Next: trigger_hotload → attach to the
-	/// DirectionalLight's GameObject → start_play, set_runtime_property TimeOfDay on the clock
+	/// DirectionalLight's GameObject → play_start, set_runtime_property TimeOfDay on the clock
 	/// (6/12/20/0) + capture_view to verify the looks. File/scene-mutating — refused during play mode.
 	/// </summary>
 	/// <param name="name">Class name for the generated component. Defaults to 'DayNightSun'.</param>
@@ -115,18 +115,18 @@ public static class BridgeVisualsTools
 	/// display (attribute 'Color' = albedo; the screen is scene-lit, not emissive/unlit). Returns
 	/// {created, camera{id,...}, display{id,...}|null, className, path, generatedCode,
 	/// attachedAndWired, resolution, nextSteps[]}. FIRST call generates the .cs → follow nextSteps:
-	/// trigger_hotload, then add_component_with_properties on the display with properties
-	/// {SourceCamera: &lt;camera GUID&gt;}; a REPEAT call reusing the same `name` after the hotload
-	/// attaches AND wires everything automatically (attachedAndWired=true). The feed only renders in
-	/// play mode — verify with start_play + capture_view. If `name`'s .cs file exists but isn't
-	/// compiled yet, the call errors — hotload first. Scene/file-mutating — refused during play mode.
+	/// trigger_hotload, then add_component on the display with properties {SourceCamera: &lt;camera
+	/// GUID&gt;}; a REPEAT call reusing the same `name` after the hotload attaches AND wires everything
+	/// automatically (attachedAndWired=true). The feed only renders in play mode — verify with
+	/// play_start + capture_view. If `name`'s .cs file exists but isn't compiled yet, the call errors —
+	/// hotload first. Scene/file-mutating — refused during play mode.
 	/// </summary>
 	/// <param name="name">Class name for the generated wiring component. Defaults to 'RenderTargetDisplay'. Reuse the same name for extra cameras — after a hotload the class is reused and wired in one shot.</param>
 	/// <param name="directory">Subdirectory for the generated .cs file. Defaults to 'Code'.</param>
 	/// <param name="cameraName">GameObject name for the camera. Defaults to 'RT Camera'.</param>
 	/// <param name="position">World position of the camera. As "x,y,z" (or JSON {x,y,z}).</param>
 	/// <param name="rotation">World rotation of the camera. As "pitch,yaw,roll" degrees.</param>
-	/// <param name="lookAtId">GUID of a GameObject to aim the camera at (overrides rotation; from get_scene_hierarchy / find_objects).</param>
+	/// <param name="lookAtId">GUID of a GameObject to aim the camera at (overrides rotation; from scene_tree / find_game_objects).</param>
 	/// <param name="priority">CameraComponent.Priority (integer). Defaults to 1.</param>
 	/// <param name="fieldOfView">Camera field of view in degrees (clamped 5-170). Engine default when omitted.</param>
 	/// <param name="resolution">Render-target size as 'width,height' pixels (min 16). Defaults to '512,512'.</param>
@@ -218,7 +218,7 @@ public static class BridgeVisualsTools
 	/// mood/horror), 'cubemap' (sky-tinted distance fog), 'volumetric' (a localized fog volume).
 	/// Re-running with the same targetId updates it rather than duplicating; without targetId each call
 	/// creates a new fog object. Returns { created, type, gameObject } — gameObject.id addresses the
-	/// fog object for later set_property/delete_gameobject; screenshot to verify the look.
+	/// fog object for later set_component/delete_game_object; screenshot to verify the look.
 	/// </summary>
 	/// <param name="type">Fog type (default gradient). One of: gradient | cubemap | volumetric.</param>
 	/// <param name="name">GameObject name when creating a new fog object.</param>

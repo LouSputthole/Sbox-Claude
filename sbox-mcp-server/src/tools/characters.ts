@@ -38,7 +38,7 @@ export function registerCharacterTools(
   // ── spawn_model ────────────────────────────────────────────────────
   server.tool(
     "spawn_model",
-    "Spawn a GameObject with a ModelRenderer showing a model — the quick way to place a prop. Pass an engine/project model path (e.g. 'models/citizen/citizen.vmdl', 'models/dev/box.vmdl'). Cloud (sbox.game) models must be installed first via install_asset, then pass the resulting path. Add physics separately with add_collider/add_physics if needed.",
+    "Spawn a GameObject with a ModelRenderer showing a model — the quick way to place a prop. Pass an engine/project model path (e.g. 'models/citizen/citizen.vmdl', 'models/dev/box.vmdl'). Cloud (sbox.game) models must be installed first via install_package, then pass the resulting path. Add physics separately with add_collider/add_physics if needed.",
     {
       model: z
         .string()
@@ -130,7 +130,7 @@ export function registerCharacterTools(
   // ── set_bodygroup ──────────────────────────────────────────────────
   server.tool(
     "set_bodygroup",
-    "Show/hide a bodygroup on a SkinnedModelRenderer (e.g. hide hands when holding a tool, swap head variants). Provide value (int index) or choice (string name). Returns { set, bodygroup } on success (errors if the object has no SkinnedModelRenderer or neither value nor choice is given); take_screenshot to verify the visual change.",
+    "Show/hide a bodygroup on a SkinnedModelRenderer (e.g. hide hands when holding a tool, swap head variants). Provide value (int index) or choice (string name). Returns { set, bodygroup } on success (errors if the object has no SkinnedModelRenderer or neither value nor choice is given); camera_screenshot to verify the visual change.",
     {
       id: z.string().describe("GUID of the GameObject with a SkinnedModelRenderer"),
       name: z.string().describe("Bodygroup name"),
@@ -151,7 +151,7 @@ export function registerCharacterTools(
   // ── pose_citizen ───────────────────────────────────────────────────
   server.tool(
     "pose_citizen",
-    "Pose a Citizen by setting CitizenAnimationHelper params (enables PlayAnimationsInEditorScene so the pose shows in-editor). Set holdType (None/Pistol/Rifle/Shotgun/HoldItem/Punch/Swing), moveStyle (Auto/Walk/Run), specialMove, sitting (bool), and/or duckLevel (0-1). Returns { posed, changed:[...], gameObject } — changed lists which helper params were applied; take_screenshot to verify the pose.",
+    "Pose a Citizen by setting CitizenAnimationHelper params (enables PlayAnimationsInEditorScene so the pose shows in-editor). Set holdType (None/Pistol/Rifle/Shotgun/HoldItem/Punch/Swing), moveStyle (Auto/Walk/Run), specialMove, sitting (bool), and/or duckLevel (0-1). Returns { posed, changed:[...], gameObject } — changed lists which helper params were applied; camera_screenshot to verify the pose.",
     {
       id: z.string().describe("GUID of the Citizen GameObject (must have a CitizenAnimationHelper)"),
       holdType: z.string().optional().describe("Hold pose, e.g. None, Pistol, Rifle, Shotgun, HoldItem"),
@@ -228,7 +228,7 @@ export function registerCharacterTools(
   // ── add_ragdoll ────────────────────────────────────────────────────
   server.tool(
     "add_ragdoll",
-    "Add ModelPhysics to a skinned model so it becomes a ragdoll (physics-driven bones). NOTE: the ragdoll only flops in PLAY mode — it won't move in the static editor view, so this one is verified structurally, not by screenshot. Returns { ragdoll, note, gameObject } — check gameObject.components for ModelPhysics, then verify at runtime with start_play + capture_view.",
+    "Add ModelPhysics to a skinned model so it becomes a ragdoll (physics-driven bones). NOTE: the ragdoll only flops in PLAY mode — it won't move in the static editor view, so this one is verified structurally, not by screenshot. Returns { ragdoll, note, gameObject } — check gameObject.components for ModelPhysics, then verify at runtime with play_start + capture_view.",
     {
       id: z.string().describe("GUID of the GameObject with a SkinnedModelRenderer"),
       motionEnabled: z

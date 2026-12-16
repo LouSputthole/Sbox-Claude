@@ -4,6 +4,7 @@ import { BridgeClient, STATUS_STALE_MS, ipcWarn } from "../transport/bridge-clie
 import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
+import { listSboxInstances, locateSboxCli } from "../sbox-cli.js";
 
 // The running MCP server's own version (from package.json) — compared against the
 // addon's reported BridgeVersion to catch a stale server vs. a newer addon (or vice
@@ -69,7 +70,14 @@ export function registerStatusTools(
       const versionsAligned =
         bridgeVersion == null || bridgeVersion === SERVER_VERSION;
 
+      // v3: the editor's tools are served by s&box's sbox-cli over a named pipe. Its instance
+      // list is the authoritative "is an editor up" signal, independent of the legacy IPC loop.
+      const editors = listSboxInstances();
+      const sboxCli = locateSboxCli().path;
+
       const status = {
+        editors,
+        sboxCli,
         connected,
         ipcDir,
         heartbeatAgeMs,
@@ -91,8 +99,12 @@ export function registerStatusTools(
       let text: string;
       if (!connected && processAlive) {
         text = `Bridge NOT responding — the editor PROCESS is alive (addon poll thread beat ${processHeartbeatAgeMs}ms ago) but its MAIN THREAD has not ticked for ${heartbeatAgeMs ?? "?"}ms${st.blockedBy ? ` (${st.blockedBy})` : ""}. This is almost always a modal dialog (e.g. "External Changes Detected") — bring the editor to the foreground and dismiss it. IPC: ${ipcDir}.`;
+      } else if (!connected && editors && editors.length > 0) {
+        text = `An s&box editor is running (${editors.map((e) => `${e.kind} pid ${e.pid}: ${e.project ?? "?"}`).join("; ")}) but the Claude Bridge library isn't answering. Its tools come through sbox-cli (search_tools "bridge"); if they're missing the library didn't load — check get_compile_errors: ONE failing library (any of the project's) stops s&box loading all of them until the editor restarts.`;
       } else if (!connected) {
-        text = `Bridge NOT connected — no recent heartbeat in ${ipcDir}. Is s&box running with the Claude Bridge addon?`;
+        text = sboxCli
+          ? `No s&box editor is running (sbox-cli --list is empty). Open your project in s&box, then restart the sbox MCP server (/mcp).`
+          : `Bridge NOT connected, and sbox-cli wasn't found — update s&box (sbox-cli ships with the engine since 2026-11) or set SBOX_CLI_PATH.`;
       } else if (roundTripOk) {
         text = `Bridge connected and responding — addon v${bridgeVersion ?? "?"} / server v${SERVER_VERSION}, ${handlerCount ?? "?"} handlers (IPC: ${ipcDir}, heartbeat ${heartbeatAgeMs ?? "?"}ms ago).${versionsAligned ? "" : ` ⚠️ Version mismatch — restart Claude Code (and/or republish the addon) so the MCP server and addon match.`}`;
       } else {

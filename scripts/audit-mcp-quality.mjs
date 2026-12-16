@@ -15,7 +15,7 @@
  * Usage: node scripts/audit-mcp-quality.mjs [--verbose]
  */
 
-import { readFileSync } from "fs";
+import { readFileSync, readdirSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 
@@ -26,38 +26,21 @@ const manifest = JSON.parse(
   readFileSync(join(__dirname, "tools-manifest.json"), "utf-8")
 );
 
-// Built-in inventory, Phase 0 live sweep (engine 26.07.08b). Re-inventory each
-// engine update: list_toolsets + search_tools "" against http://127.0.0.1:7269/mcp.
-const BUILTIN_TOOLS = new Set([
-  // asset
-  "asset_compile", "asset_dependencies", "asset_files", "asset_find_by_file",
-  "asset_info", "asset_read", "asset_search", "asset_thumbnail", "asset_types",
-  "asset_write", "create_asset",
-  // component
-  "get_component_type",
-  // editor
-  "call_tool", "call_tools", "compile_status", "console_command", "describe_toolset",
-  "editor_status", "list_toolsets", "read_console", "search_tools",
-  // log
-  "log_error", "log_info", "log_warning",
-  // package
-  "find_packages", "get_package", "install_package",
-  // play
-  "play_pause", "play_start", "play_stop",
-  // scene
-  "add_component", "camera_screenshot", "create_game_object", "delete_game_object",
-  "editor_camera_screenshot", "find_game_objects", "get_editor_camera", "get_game_object",
-  "get_selection", "list_scenes", "redo", "remove_component", "save_scene", "scene_trace",
-  "scene_tree", "set_component", "set_editor_camera", "set_game_object", "set_selection",
-  "spawn_model", "spawn_models", "undo",
-]);
-const BUILTIN_TOOLSETS = new Set([
-  "asset", "component", "editor", "log", "package", "play", "scene",
-]);
+// Built-in inventory = the newest live dump in docs/toolsets-live-*.json (refresh after each
+// engine update: `sbox-cli --call list_toolsets > docs/toolsets-live-<date>.json` from a
+// project folder with the editor open). Non-bridge_ toolsets are the built-ins.
+const docsDir = join(__dirname, "..", "docs");
+const liveDump = readdirSync(docsDir).filter((f) => /^toolsets-live-.*\.json$/.test(f)).sort().pop();
+if (!liveDump) { console.error("audit: no docs/toolsets-live-*.json built-in inventory found"); process.exit(1); }
+const liveToolsets = JSON.parse(readFileSync(join(docsDir, liveDump), "utf-8")).toolsets;
+const BUILTIN_TOOLS = new Set(liveToolsets.filter((t) => !t.name.startsWith("bridge_")).flatMap((t) => t.tools));
+const BUILTIN_TOOLSETS = new Set(liveToolsets.filter((t) => !t.name.startsWith("bridge_")).map((t) => t.name));
 
-// Tools we deliberately DON'T ship natively (must match emit-mcp-wrappers.mjs).
+// Tools we deliberately DON'T ship natively: name collisions + v3 superseded-by-native.
+const SUPERSEDED = JSON.parse(readFileSync(join(__dirname, "superseded.json"), "utf-8"));
 const EXPECTED_DROPPED = new Set([
   "spawn_model", "list_scenes", "save_scene", "undo", "redo", "remove_component",
+  ...Object.keys(SUPERSEDED),
 ]);
 const SERVER_SIDE = new Set([
   "read_log", "get_compile_errors", "execute_csharp", "search_docs",
@@ -75,7 +58,7 @@ const seen = new Set();
 for (const t of manifest.tools) {
   if (seen.has(t.name)) continue;
   seen.add(t.name);
-  if (SERVER_SIDE.has(t.name)) continue;
+  if (SERVER_SIDE.has(t.name) || t.name in SUPERSEDED) continue;
 
   // 1. built-in collisions
   if (BUILTIN_TOOLS.has(t.name) && !EXPECTED_DROPPED.has(t.name)) {

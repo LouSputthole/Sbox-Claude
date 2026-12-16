@@ -13,7 +13,7 @@ export function registerAuditTools(
   // ── find_broken_references ───────────────────────────────────────
   server.tool(
     "find_broken_references",
-    "Scan the project for broken references, two layers in one call: (1) every GameObject in the open scene — renderers with no Model (missing_model), component properties pointing at DESTROYED GameObjects/Components (dead_gameobject_ref / dead_component_ref), null component entries whose type no longer exists (missing_component); (2) every .scene/.prefab FILE — prefab references to deleted/renamed files (missing_prefab_file). Returns { total, showing, truncated, objectsScanned, filesScanned, issues } — each issue has { id, name, component, kind, detail } (file-level issues carry the file path in name). Fix missing models with assign_model, dead refs with set_property/set_component_reference, missing prefab files by fixing the path or recreating via create_prefab. Read-only; safe any time. Results cap at `limit` (default 100, max 500)",
+    "Scan the project for broken references, two layers in one call: (1) every GameObject in the open scene — renderers with no Model (missing_model), component properties pointing at DESTROYED GameObjects/Components (dead_gameobject_ref / dead_component_ref), null component entries whose type no longer exists (missing_component); (2) every .scene/.prefab FILE — prefab references to deleted/renamed files (missing_prefab_file). Returns { total, showing, truncated, objectsScanned, filesScanned, issues } — each issue has { id, name, component, kind, detail } (file-level issues carry the file path in name). Fix missing models with assign_model, dead refs with set_component/set_component_reference, missing prefab files by fixing the path or recreating via create_prefab. Read-only; safe any time. Results cap at `limit` (default 100, max 500)",
     {
       limit: z
         .number()
@@ -39,17 +39,17 @@ export function registerAuditTools(
   // ── batch_set_property ───────────────────────────────────────────
   server.tool(
     "batch_set_property",
-    "Set ONE component property to the same value across MANY GameObjects in a single call. Pass dryRun:true first: it performs the same type coercion and reference resolution as apply, reports current/proposed values, and sets wouldChange:false when they already match. Apply skips no-op setters. Returns { total, succeeded, failed, dryRun, changed, unchanged, results }. Scene-mutating: refused during play mode. Value coercion matches set_property.",
+    "Set ONE component property to the same value across MANY GameObjects in a single call. Pass dryRun:true first: it performs the same type coercion and reference resolution as apply, reports current/proposed values, and sets wouldChange:false when they already match. Apply skips no-op setters. Returns { total, succeeded, failed, dryRun, changed, unchanged, results }. Scene-mutating: refused during play mode. Value coercion matches set_component.",
     {
       ids: z
         .array(z.string())
-        .describe("GUIDs of the GameObjects to modify (from find_objects, get_scene_hierarchy, or get_selected_objects)"),
+        .describe("GUIDs of the GameObjects to modify (from find_game_objects, scene_tree, or get_selection)"),
       component: z
         .string()
         .describe("Component type name present on each object, e.g. 'ModelRenderer', 'PointLight'"),
       property: z
         .string()
-        .describe("Property name to set, e.g. 'Tint', 'Enabled', 'LightColor' (see get_all_properties)"),
+        .describe("Property name to set, e.g. 'Tint', 'Enabled', 'LightColor' (see get_game_object)"),
       value: z
         .any()
         .describe("New value — number, bool, string, enum name, 'x,y,z' vector, color, or asset path"),
@@ -72,7 +72,7 @@ export function registerAuditTools(
   // ── describe_project ─────────────────────────────────────────────
   server.tool(
     "describe_project",
-    "One-call project orientation: identity (name/ident/org/type), the open scene with object count, scene and prefab file lists (capped at 50 each, Libraries/.sbox excluded), code footprint (.cs/.razor counts), custom Component types (up to 100, engine types excluded), and installed libraries. Returns a structured summary — orient here first, then get_scene_hierarchy for the scene, describe_type for components, find_broken_references for project health. Read-only",
+    "One-call project orientation: identity (name/ident/org/type), the open scene with object count, scene and prefab file lists (capped at 50 each, Libraries/.sbox excluded), code footprint (.cs/.razor counts), custom Component types (up to 100, engine types excluded), and any folders left in Libraries/ (not compiled since s&box 26.12). Returns a structured summary — orient here first, then scene_tree for the scene, describe_type for components, find_broken_references for project health. Read-only",
     {},
     async (params) => {
       const res = await bridge.send("describe_project", params);

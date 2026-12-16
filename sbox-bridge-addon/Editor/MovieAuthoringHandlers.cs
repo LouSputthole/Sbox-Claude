@@ -125,7 +125,7 @@ public class AuthorMovieClipHandler : IBridgeHandler
 	public Task<object> Execute( JsonElement p )
 	{
 		if ( Game.IsPlaying )
-			return Task.FromResult<object>( new { error = "author_movie_clip works in EDIT mode only — in play mode MovieRecorder auto-advances with game time and a manual bake double-counts (stop_play first). To record live gameplay use record_gameplay_clip." } );
+			return Task.FromResult<object>( new { error = "author_movie_clip works in EDIT mode only — in play mode MovieRecorder auto-advances with game time and a manual bake double-counts (play_stop first). To record live gameplay use record_gameplay_clip." } );
 
 		var scene = SceneEditorSession.Active?.Scene;
 		if ( scene == null )
@@ -144,7 +144,7 @@ public class AuthorMovieClipHandler : IBridgeHandler
 		{
 			camGo = ClaudeBridge.ResolveGameObject( scene, camEl.GetString() );
 			if ( camGo == null )
-				return Task.FromResult<object>( new { error = $"cameraId GameObject not found: {camEl.GetString()} (get_scene_hierarchy / find_objects list ids)" } );
+				return Task.FromResult<object>( new { error = $"cameraId GameObject not found: {camEl.GetString()} (scene_tree / find_game_objects list ids)" } );
 			cam = camGo.GetComponent<CameraComponent>();
 			if ( cam == null )
 				return Task.FromResult<object>( new { error = $"'{camGo.Name}' has no CameraComponent — pass a camera GameObject, or omit cameraId to bake through a temp camera" } );

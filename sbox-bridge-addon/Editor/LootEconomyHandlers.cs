@@ -93,14 +93,14 @@ public class CreateGachaDropTableHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject."
-						: $"Place it on a per-player or manager GameObject: add_component_to_new_object (component=\"{className}\") after the hotload, or re-run with targetId.",
-					$"Fill RarityNames / RarityWeights (parallel, cumulative-weight) and Items (\"Rarity:Item\" entries, e.g. \"Legendary:Dragon Fang\") in the inspector or with set_property. The LAST rarity in the list is treated as the rarest tier (the pity target) -- order them Common -> Legendary.",
+						: $"Place it on a per-player or manager GameObject: create_game_object (components=\"{className}\") after the hotload, or re-run with targetId.",
+					$"Fill RarityNames / RarityWeights (parallel, cumulative-weight) and Items (\"Rarity:Item\" entries, e.g. \"Legendary:Dragon Fang\") in the inspector or with set_component. The LAST rarity in the list is treated as the rarest tier (the pity target) -- order them Common -> Legendary.",
 					$"Roll from any game code: GetComponent<{className}>()?.Roll(); -- Roll() routes to the host via [Rpc.Host] RequestRoll (re-validate the caller inside CanRollFor for a competitive game), and the result fans out via [Rpc.Broadcast] so every machine fires the static event.",
 					$"Subscribe to results: {className}.OnRolled += (rarity, item, isDuplicate) => {{ /* play the reveal, update the pull HUD */ }};",
 					$"Convert duplicates to shards/currency in the host-side OnDuplicate hook (marked TODO in the file): GetComponent<{className}>().OnDuplicate = item => wallet?.AddMoney( shardValue );",
 					pityAfter > 0
-						? $"PityAfter is {pityAfter}: after that many rolls with no rarest-tier hit, the next roll is forced to the rarest tier and the counter resets. Tune with set_property."
-						: "PityAfter is 0 (pity disabled). Set it with set_property to guarantee the rarest tier after N dry rolls."
+						? $"PityAfter is {pityAfter}: after that many rolls with no rarest-tier hit, the next roll is forced to the rarest tier and the counter resets. Tune with set_component."
+						: "PityAfter is 0 (pity disabled). Set it with set_component to guarantee the rarest tier after N dry rolls."
 				}
 			} );
 		}
@@ -347,11 +347,11 @@ public class CreateCurrencyPickupHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject -- make sure that object has a trigger Collider (SphereCollider, IsTrigger=true) so OnTriggerEnter fires."
-						: $"Place it on a coin prop that has a trigger Collider (SphereCollider, IsTrigger=true) + a ModelRenderer: add_component_to_new_object / create_pickup-style, or re-run with targetId.",
+						: $"Place it on a coin prop that has a trigger Collider (SphereCollider, IsTrigger=true) + a ModelRenderer: create_game_object / create_pickup-style, or re-run with targetId.",
 					$"Wire the deposit ONCE at startup (this is the reflection-free direct call -- rename {walletName} if your wallet class differs): {className}.Grant = ( player, amount ) => player.Components.Get<{walletName}>()?.AddMoney( amount );",
 					"MULTIPLAYER: NetworkSpawn the coin on the host (network_spawn) so the grant is host-authoritative -- the trigger grant + Destroy run only on the host and the despawn replicates. Single-player works with no networking.",
 					magnetRadius > 0f
-						? $"MagnetRadius is {magnetRadius.ToString( ci )}: the coin accelerates toward the nearest GameObject tagged '{"player"}' within that range each FixedUpdate (host-side). Tune MagnetRadius / MagnetAccel / MaxMagnetSpeed / PlayerTag with set_property."
+						? $"MagnetRadius is {magnetRadius.ToString( ci )}: the coin accelerates toward the nearest GameObject tagged '{"player"}' within that range each FixedUpdate (host-side). Tune MagnetRadius / MagnetAccel / MaxMagnetSpeed / PlayerTag with set_component."
 						: $"MagnetRadius is 0 (magnet off). Set it > 0 (and confirm players carry the PlayerTag '{"player"}') to make coins fly to the player.",
 					$"Value is {value}. OnCollected fires host-side after a grant: {className}.OnCollected += ( player, amount ) => {{ /* SFX / +N popup */ }};"
 				}
@@ -537,10 +537,10 @@ public class CreateOfflineProgressHandler : IBridgeHandler
 					$"trigger_hotload to compile {className} into the game assembly.",
 					placedOn != null
 						? $"{className} was attached to the target GameObject."
-						: $"Place it on your idle/save manager GameObject: add_component_to_new_object (component=\"{className}\") after the hotload, or re-run with targetId.",
+						: $"Place it on your idle/save manager GameObject: create_game_object (components=\"{className}\") after the hotload, or re-run with targetId.",
 					$"Fill in the idle math: edit the SimulateOffline(double seconds) TODO in {className}.cs -- it's called in TickSeconds ({tick.ToString( ci )}s) chunks so accumulation is frame-rate independent, e.g. GetComponent<Wallet>()?.AddMoney( (int)(rate * seconds) ).",
 					$"React to the catch-up total: {className}.OnOfflineProgressApplied += seconds => ShowWelcomeBack( seconds );",
-					$"MaxOfflineHours is {maxHours.ToString( ci )} -- offline time is clamped to this window (and negative elapsed from a clock rollback is treated as 0). Tune MaxOfflineHours / TickSeconds / AutosaveSeconds with set_property.",
+					$"MaxOfflineHours is {maxHours.ToString( ci )} -- offline time is clamped to this window (and negative elapsed from a clock rollback is treated as 0). Tune MaxOfflineHours / TickSeconds / AutosaveSeconds with set_component.",
 					"LastSeenUtc persists to FileSystem.Data (FileName, default offlineprogress.json) on a dirty-flag autosave heartbeat and on OnDisabled, so a crash loses at most AutosaveSeconds of wall-clock."
 				}
 			} );
@@ -700,7 +700,7 @@ internal static class LootEconomyHelpers
 		var typeDesc = Game.TypeLibrary.GetType( className );
 		if ( typeDesc == null )
 		{
-			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component_with_properties.";
+			note = $"Generated {className}.cs but it is not in the TypeLibrary yet -- trigger_hotload, then add it with add_component.";
 			return null;
 		}
 		try { go.Components.Create( typeDesc ); return ClaudeBridge.SerializeGo( go ); }

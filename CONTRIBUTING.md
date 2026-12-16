@@ -98,10 +98,13 @@ Generated files carry an `AUTO-GENERATED` header and are deleted + rewritten on 
 Editing addon C# and trusting silence is how you end up testing a stale assembly. The
 dependable loop:
 
-1. **Sync** changed files to a live project's `Libraries/<bridge>/Editor/` using
-   **absolute paths** (background shells lose cwd; a relative `cp` fails silently and you
-   test the old assembly).
-2. **`restart_editor`.** The Libraries file-watcher is unreliable for external edits
+0. **Compile offline first:** `scripts/compile-check/compile-check.ps1 -EnginePath <s&box>`
+   compiles `sbox-bridge-addon/Editor` the way the editor compiles a project's `Editor/`
+   folder. Zero errors there before you touch a live editor.
+1. **Sync** changed files to a live project's `Editor/ClaudeBridge/` (or re-run
+   `install.ps1 -ProjectPath <project>`) using **absolute paths** (background shells lose cwd;
+   a relative `cp` fails silently and you test the old assembly).
+2. **`restart_editor`.** The editor-code file-watcher is unreliable for external edits
    ([docs/BRIDGE_GOTCHAS.md](docs/BRIDGE_GOTCHAS.md) #9) — a restart is THE recompile loop
    (~5–7 min on a real project). If the addon itself is compile-broken (bridge tools dead),
    kill + relaunch `sbox-dev.exe -project "<full path to the .sbproj FILE>"` from the shell —

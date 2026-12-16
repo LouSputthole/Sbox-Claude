@@ -115,7 +115,7 @@ Then read the PNG. (`frame_camera` only moves the *editor viewport*, which the s
 
 **Cause:** An older `install.ps1` copied the addon into `<sbox>/addons/sbox-bridge-addon/`. s&box's global `addons/` folder is built-in only and **silently refuses to compile custom C#**, so nothing appears and nothing tells you why.
 
-**Fix:** Run the current installer, which targets your **project's** `Libraries/claudebridge/` folder, and clean up the stale copy:
+**Fix:** Run the current installer, which targets your **project's** `Editor/ClaudeBridge/` folder (since s&box 26.12, which stopped compiling `Libraries/`), and clean up the stale copy:
 
 ```powershell
 .\install.ps1 -RemoveStaleAddons
@@ -124,13 +124,7 @@ Then read the PNG. (`frame_camera` only moves the *editor viewport*, which the s
 ./install.sh --remove-stale
 ```
 
-By hand: copy `sbox-bridge-addon/claudebridge.sbproj` → `<your-project>/Libraries/claudebridge/claudebridge.sbproj`, and `sbox-bridge-addon/Editor/MyEditorMenu.cs` → `<your-project>/Libraries/claudebridge/Editor/MyEditorMenu.cs`.
-
-**Stale `.csproj` after moving machines/drives:** the auto-generated `Editor/claudebridge.editor.csproj` references s&box DLLs with absolute paths. If you copied it from another machine, delete it — s&box regenerates a correct one on next launch (the installer does this automatically):
-
-```powershell
-Remove-Item "<your-project>\Libraries\claudebridge\Editor\claudebridge.editor.csproj"
-```
+By hand: copy every `.cs` under `sbox-bridge-addon/Editor/` (subfolders included) into `<your-project>/Editor/ClaudeBridge/`. Don't copy the `.sbproj` or `claudebridge.editor.csproj`.
 
 ---
 
@@ -207,6 +201,8 @@ List the most-recent file there and read it. (And remember §4 — it's the Main
 ---
 
 ## 12. `Couldn't add project` / compiler-name collision on s&box startup
+
+*(Engines before 26.12 only; 26.12 no longer compiles `Libraries/`. The 26.12 equivalent is two copies under `Editor/`, which fails with CS0101 duplicate-type errors — keep only `Editor/ClaudeBridge/`.)*
 
 **Cause:** the project has **both** a local-dev `Libraries/claudebridge/` **and** an asset-library-installed copy (e.g. `Libraries/sboxskinsgg.claudebridge/`) claiming the same compiler name.
 

@@ -32,7 +32,7 @@ public static class BridgePhysicsTools
 	/// Add a physics joint/constraint component to a GameObject, optionally connected to a target body
 	/// (targetId). Returns { added, id, joint, targetId } — joint is the component type added
 	/// (FixedJoint/SpringJoint/SliderJoint). If targetId is omitted the joint is added unconnected;
-	/// wire it later via set_property. Both objects need physics (add_physics) for the constraint to
+	/// wire it later via set_component. Both objects need physics (add_physics) for the constraint to
 	/// simulate in play mode.
 	/// </summary>
 	/// <param name="id">GUID of the GameObject to add the joint to.</param>
@@ -48,7 +48,7 @@ public static class BridgePhysicsTools
 	/// Add a Rigidbody and collider to a GameObject, making it a dynamic physics object. Auto-selects
 	/// BoxCollider if no collider type specified. Returns { physicsAdded, id, components } listing
 	/// exactly which components were added (e.g. Rigidbody + BoxCollider) — enter play mode
-	/// (start_play) to see it simulate.
+	/// (play_start) to see it simulate.
 	/// </summary>
 	/// <param name="id">GUID of the GameObject.</param>
 	/// <param name="collider">Collider type to add. Defaults to 'box'. One of: box | sphere | capsule | mesh.</param>
@@ -60,8 +60,8 @@ public static class BridgePhysicsTools
 
 	/// <summary>
 	/// Spatial volume query: return the GameObjects whose colliders intersect a SPHERE (center +
-	/// radius) or a BOX (center + size) — the volume counterpart to raycast's ray. Use it for 'what's
-	/// near this point' / 'what's inside this trigger volume' checks (proximity, blast radius,
+	/// radius) or a BOX (center + size) — the volume counterpart to scene_trace's ray. Use it for
+	/// 'what's near this point' / 'what's inside this trigger volume' checks (proximity, blast radius,
 	/// spawn-clearance). Read-only.
 	/// </summary>
 	/// <param name="center">Center of the query volume (world space) — object {x,y,z} or comma string "x,y,z". As "x,y,z" (or JSON {x,y,z}).</param>
@@ -70,22 +70,4 @@ public static class BridgePhysicsTools
 	[McpTool.ReadOnly( "physics_overlap" )]
 	public static Task<object> PhysicsOverlap( string center, double? radius = null, string size = null )
 		=> McpGate.Run( "physics_overlap", McpGate.Args( ( "center", center ), ( "radius", radius ), ( "size", size ) ) );
-
-	/// <summary>
-	/// Perform a physics raycast (Scene.Trace.Ray) from start to end — pass both; the handler traces
-	/// the start→end segment. Useful for line-of-sight checks, object placement, and collision
-	/// detection. Returns { hit, hitPosition, normal, distance, gameObjectId, gameObjectName } — feed
-	/// gameObjectId into get_all_properties/set_transform, or visualize the result with debug_draw_ray.
-	/// A 'Default Surface not found' error is a known transient; call restart_editor and retry.
-	/// </summary>
-	/// <param name="start">Ray start position (world space) — object {x,y,z} or comma string "x,y,z". As "x,y,z" (or JSON {x,y,z}).</param>
-	/// <param name="end">Ray end position. Use either end or direction+maxDistance. As "x,y,z" (or JSON {x,y,z}).</param>
-	/// <param name="direction">Ray direction (normalized). Used with maxDistance instead of end. As "x,y,z" (or JSON {x,y,z}).</param>
-	/// <param name="maxDistance">Maximum ray distance when using direction. Defaults to 10000.</param>
-	/// <param name="radius">Sphere/box trace radius. 0 = thin ray (default).</param>
-	/// <param name="ignoreIds">GUIDs of GameObjects to ignore.</param>
-	/// <param name="all">If true, returns all hits along the ray. Defaults to false (first hit only).</param>
-	[McpTool.ReadOnly( "raycast" )]
-	public static Task<object> Raycast( string start, string end = null, string direction = null, double? maxDistance = null, double? radius = null, string[] ignoreIds = null, bool? all = null )
-		=> McpGate.Run( "raycast", McpGate.Args( ( "start", start ), ( "end", end ), ( "direction", direction ), ( "maxDistance", maxDistance ), ( "radius", radius ), ( "ignoreIds", ignoreIds ), ( "all", all ) ) );
 }

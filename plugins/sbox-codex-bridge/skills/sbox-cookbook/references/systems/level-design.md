@@ -147,7 +147,7 @@ Bake the navmesh **only if you have AI** — player-only economies/arenas ship w
 - **Freeze-class gotchas:** (1) navmesh bake over a huge terrain (above); (2) un-budgeted voxel collider rebuilds — cap rebuilds-per-frame and batch multiplayer edits into RPCs (`MaxVoxelEditsPerRpc`, `BacklogDirtyChunkRebuildBudgetMs`); (3) `Rigidbody` on hundreds of static props — keep scenery static; (4) a single slow per-frame handler blocks the whole editor frame (the bridge drains its whole queue each frame). See `references/engine/performance-threading.md` for the host-authority + frame-budget rules these all stem from.
 
 ## Verify live
-Author with `create_gameobject` / `create_prefab` / `instantiate_prefab` / `grid_duplicate` / `scatter_props`, light with `add_light` + `apply_atmosphere` + `set_skybox`, then **`screenshot_from` aimed at the changed area and read the PNG yourself** — `take_screenshot` only shoots the one fixed Main Camera, so a level edit elsewhere is invisible to it. Confirm collision with `raycast` / `physics_overlap`, and a nav route with `bake_navmesh` + `get_navmesh_path` before claiming the layout works.
+Author with `create_game_object` / `create_prefab` / `instantiate_prefab` / `grid_duplicate` / `scatter_props`, light with `add_light` + `apply_atmosphere` + `set_skybox`, then **`screenshot_from` aimed at the changed area and read the PNG yourself** — `camera_screenshot` only shoots the one fixed Main Camera, so a level edit elsewhere is invisible to it. Confirm collision with `scene_trace` / `physics_overlap`, and a nav route with `bake_navmesh` + `get_navmesh_path` before claiming the layout works.
 
 ---
 See also: `$sbox-api` (type/method reflection — verify any `MapInstance`/`Clutter`/`Terrain`/`NavMeshArea` member, API drifts per SDK), `$sbox-build-feature` (the screenshot-driven iteration loop), `references/engine/worldgen-rendering.md` (SDF/voxel/runtime mesh + host-authoritative spawn placement), `references/engine/performance-threading.md` (object-count budgets, frame-budget + RPC-batching rules behind the freeze-class gotchas).
@@ -260,7 +260,7 @@ Use this to auto-set base spawn intervals, clue count targets, or round duration
 
 `Code/Maps/{Clue,Fate,Fracture,Plaza,Legacy}/*MapLoader.cs` — each map ships a bespoke `*MapLoader : Component` alongside a generic `MapLoader.cs` base. The generic loader handles common setup (spawn points, game-mode hooks); each map's plugin overrides or adds set-pieces. Plaza has a full scripted tanker-explosion cutscene: `CutsceneDirector`, `TankerExplosion`, `CarTrack*`, `FireZone` — all in the map's folder, never touching shared code.
 
-Pattern: author a `MapLoader` base Component with virtual `OnMapLoaded()` / `OnRoundStart()` hooks, drop a concrete subclass into each map's prefab. Adding a new map = add a folder + one subclass. Shared gameplay code never changes. Maps become self-contained "plugins." The bridge's `create_gameobject` / `add_component_with_properties` can scaffold the stub.
+Pattern: author a `MapLoader` base Component with virtual `OnMapLoaded()` / `OnRoundStart()` hooks, drop a concrete subclass into each map's prefab. Adding a new map = add a folder + one subclass. Shared gameplay code never changes. Maps become self-contained "plugins." Native `create_game_object` / `add_component` can place the stub.
 
 ### Atmospheric level dressing: 3-state flicker light (mishmaps.backrooms)
 

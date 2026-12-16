@@ -87,7 +87,7 @@ The MovieMaker family wires and plays a `Sandbox.MovieMaker.MoviePlayer` bound t
 - `Play()` / `Play(MovieResource)` / `Play(IMovieClip)`, `UpdateTargets()`
 - `CreateTargets : bool`, `Binder : TrackBinder` (read-only)
 
-**Playback honesty (carry this through):** real playback **only advances in PLAY MODE**. In edit mode `play_movie` just sets state (the Movie Maker dock previews it), and the response says so (`:210`). To actually verify a clip: `start_play` → `play_movie` → `capture_view`/`take_screenshot`. And you can only verify a *real* clip — if `list_movies` returns nothing, there's nothing to play until someone authors one in the dock.
+**Playback honesty (carry this through):** real playback **only advances in PLAY MODE**. In edit mode `play_movie` just sets state (the Movie Maker dock previews it), and the response says so (`:210`). To actually verify a clip: `play_start` → `play_movie` → `capture_view`/`camera_screenshot`. And you can only verify a *real* clip — if `list_movies` returns nothing, there's nothing to play until someone authors one in the dock.
 
 ## Dialogue (`create_dialogue_system`)
 
@@ -184,12 +184,12 @@ void ITriggerListener.OnTriggerEnter( Collider other )
 void PlayClip() => Components.Get<Sandbox.MovieMaker.MoviePlayer>()?.Play();  // LOCAL per client
 ```
 
-To test the wiring from the bridge without gameplay: `start_play` → `play_movie` → `capture_view`. Remember real playback only advances in play mode — `play_movie` in edit mode only sets state (the dock previews it).
+To test the wiring from the bridge without gameplay: `play_start` → `play_movie` → `capture_view`. Remember real playback only advances in play mode — `play_movie` in edit mode only sets state (the dock previews it).
 
 ## Gotchas
 
 - **The MovieMaker path can't start from nothing.** The bridge does **not** author keyframes — `add_movie_player`/`play_movie` need a `.movie` that already exists in the dock. `list_movies` returning `count:0` means "go author one," not "the tool failed" (`MovieMakerHandlers.cs:78`). If you want a cutscene with zero authored assets, use `create_cutscene_director`.
-- **`.movie` playback only advances in PLAY MODE.** `play_movie` in edit mode sets `IsPlaying` but the clip won't move except in the dock preview — verify with `start_play` then `capture_view`, never from an edit-mode screenshot (`:210`).
+- **`.movie` playback only advances in PLAY MODE.** `play_movie` in edit mode sets `IsPlaying` but the clip won't move except in the dock preview — verify with `play_start` then `capture_view`, never from an edit-mode screenshot (`:210`).
 - **`hasCompiledClip:false` won't play.** A `.movie` that isn't compiled/loadable (`loadable:false` or `hasCompiledClip:false` from `list_movies`) has nothing to play — re-save it in the dock.
 - **A player controller can fight the camera takeover.** The director wins in `OnPreRender` *usually*, but a controller writing the camera in its own `OnPreRender` overrides it. Disable that controller during playback, re-enable on `OnCutsceneFinished`.
 - **Cutscene + dialogue are LOCAL — one machine playing it isn't everyone.** Wrap `Play()` / `StartDialogue()` in `[Rpc.Broadcast]`; don't assume the director or the HUD replicates (they carry no `[Sync]`).

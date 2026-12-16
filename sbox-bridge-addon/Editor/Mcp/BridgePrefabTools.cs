@@ -43,7 +43,7 @@ public static class BridgePrefabTools
 	/// engine's GameObject.Clone for registered prefabs, with a guid-remapped deserialize fallback for
 	/// freshly-written files (repeat instantiations never collide). Returns { instantiated, prefab,
 	/// method, gameObject, components, childCount } — gameObject.id is the new GUID for
-	/// set_transform/set_property follow-ups. Optional name/position/rotation override the spawned
+	/// set_game_object/set_component follow-ups. Optional name/position/rotation override the spawned
 	/// root.
 	/// </summary>
 	/// <param name="path">Path to the .prefab file (e.g. 'prefabs/enemies/grunt.prefab').</param>
@@ -66,7 +66,7 @@ public static class BridgePrefabTools
 		=> McpGate.Run( "list_prefabs", McpGate.Args( ( "filter", filter ), ( "maxResults", maxResults ) ) );
 
 	/// <summary>
-	/// Set a GameObject-typed property on a component to a loaded prefab. Use this when set_property
+	/// Set a GameObject-typed property on a component to a loaded prefab. Use this when set_component
 	/// can't handle prefab references (which it can't, because prefabs are GameObjects not primitives).
 	/// </summary>
 	/// <param name="id">GUID of the GameObject holding the component.</param>

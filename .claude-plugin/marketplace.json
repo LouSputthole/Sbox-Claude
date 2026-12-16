@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "sbox-claude",
-  "description": "Build s&box games by talking to Claude — or any AI. The Claude Bridge: an MCP server (209 tools / 200 handlers) that drives the s&box editor, plus sbox-cookbook — a code-grounded recipe brain mined from real, shipped open-source s&box games.",
+  "description": "Build s&box games by talking to Claude, or any AI. Claude Bridge 3.0 runs on s&box's official sbox-cli and adds 243 game-building tools to Facepunch's 131 built-ins, plus sbox-cookbook, a code-grounded recipe brain mined from 51 shipped open-source s&box games.",
   "owner": {
     "name": "sboxskins.gg",
     "url": "https://sboxskins.gg"
@@ -10,8 +10,8 @@
     {
       "name": "sbox-claude",
       "displayName": "s&box Claude Bridge",
-      "version": "2.3.0",
-      "description": "Connect Claude Code to the s&box game engine and build games by describing them. The Claude Bridge MCP server (209 tools / 200 handlers) drives GameObjects, scripts, scenes, components, physics, networking, UI, world-gen, lighting & atmosphere, characters + lipsync, navmesh & spatial queries, particles, scatter, console/C# execution, live docs + type reflection, a play-mode playtest harness — and networking/scene/save inspection & lint. Bundles five skills: sbox-cookbook (a code-grounded recipe brain — inventories, economies, save systems, shops, gacha, progression, multiplayer netcode, level design, and full genre playbooks, all mined from real shipped s&box games), sbox-api (Unity→s&box translation + API references), sbox-build-feature (the screenshot-driven build/verify workflow), sbox-scaffold-game, and sbox-setup onboarding — plus an optional sbox-game-dev specialist agent. The s&box-side bridge addon installs separately into your project's Libraries folder (see plugin README). Source-available (no redistribution).",
+      "version": "3.0.1",
+      "description": "Build s&box games by talking to Claude, now built on s&box's official sbox-cli. One connection gives Claude Facepunch's 131 built-in editor tools PLUS 243 bridge tools across 28 toolsets for actually making a game: 40+ compile-verified gameplay scaffolds (economy, rounds, saves, inventory, loot, dialogue, NPC brains, vehicles, game feel), networking/Razor/sandbox lints and scene validation, a playtest harness with in-frame assertions plus real multiplayer tests, framed/orbit/top-down/play-mode inline screenshots, whole-scene checkpoints with rollback, dry-run batch edits, real prefab round-trips, terrain/forest/cave world tools, and cinematics. 30 tools the built-ins now cover were retired so the AI always has one obvious tool per job. Ships the lifeline (editor-down diagnostics), the sbox-cookbook recipe brain mined from 51 shipped open-source games, the schema-grounded sbox-api skill, the screenshot-driven sbox-build-feature workflow, sbox-scaffold-game, sbox-setup onboarding, and the sbox-game-dev specialist agent. Needs s&box's November 2026 update or newer; the editor side installs into your project with install.ps1 / install.sh (see README).",
       "author": {
         "name": "sboxskins.gg",
         "url": "https://sboxskins.gg"
