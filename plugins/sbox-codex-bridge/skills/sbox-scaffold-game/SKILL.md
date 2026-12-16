@@ -75,9 +75,10 @@ choose another direction.
 list_libraries
 ```
 
-- Prefer an installed first-person controller such as `facepunch.playercontroller`
-  or `fish.scc`. Use `describe_type` to identify the exact component and movement
-  properties. You will build its rig in Phase B.
+- Prefer a first-person controller the project already compiles: the engine's
+  `PlayerController`, or one in the project's `Code/`. Libraries in `Libraries/` don't
+  count: s&box 26.12 no longer compiles them. Use `describe_type` to identify the exact
+  component and movement properties. You will build its rig in Phase B.
 - Otherwise generate `FpController` in Phase A. Its current template supports
   `first_person`, `third_person`, and `top_down`; this workflow requests
   `first_person` explicitly.
@@ -356,7 +357,7 @@ Never turn a partial transcript into "fully verified."
 
 ## Adapt without gold-plating
 
-- Reuse installed libraries after live type verification.
+- Reuse controllers and components the project already compiles, after live type verification.
 - Keep the same structure when changing names, theme, geometry, or goal position.
 - Ship the minimal playable loop before optional health, pickups, hazards, or HUD
   polish.

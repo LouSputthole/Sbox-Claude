@@ -181,7 +181,7 @@ dead. A second failure mode: the editor runs but **one library failed to compile
 stops s&box loading ALL of the project's code (bridge included) until the editor restarts —
 native tools answer, `bridge_*` tools are missing.
 
-That's the **lifeline** — a slim stdio server (`npx -y sbox-mcp-server@3.0.0 --lifeline`) exposing
+That's the **lifeline** — a slim stdio server (`npx -y sbox-mcp-server@3.0.1 --lifeline`) exposing
 the 7 editor-down tools that run *outside* the editor:
 
 - `read_log` — tail / filter `sbox-dev.log` (e.g. filter `"Error |"` to dig a whitelist

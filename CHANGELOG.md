@@ -2,6 +2,41 @@
 
 All notable changes to the s&box Claude Bridge. Also online: [sboxskins.gg/claudebridge/changelog](https://sboxskins.gg/claudebridge/changelog).
 
+## [3.0.1] -- 2026-12-15
+
+Works on s&box 26.12 (tested on 26.12.15b). 26.12 removed the Library Manager and the library
+system (Facepunch/sbox-public `bba2d74`, "Iteration 17", 2026-12-10), so nothing in a
+project's `Libraries/` folder is compiled any more and the v3.0.0 install location silently
+stopped loading.
+
+### Changed
+
+- **Install location:** the bridge now goes in the project's own `Editor/ClaudeBridge/` folder
+  (the project's editor code). `install.ps1` / `install.sh` copy every addon `.cs` there (they
+  used to copy only `MyEditorMenu.cs` and the `.sbproj`), replace an older copy, refuse when a
+  second bridge copy sits elsewhere under `Editor/`, and disable an old
+  `Libraries/*claudebridge*` copy by renaming its `.sbproj` to `.sbproj.disabled`.
+- `list_libraries` and `describe_project` say that 26.12 no longer compiles `Libraries/`;
+  `sbox-setup` turns its library beat into a leftover-library check.
+- `sandbox_lint` / the networking lint skip `Editor/ClaudeBridge/` like they skip `Libraries/`.
+- Docs, skills, agent and the Codex plugin give the new location; the Asset Library listing
+  only applies before 26.12.
+
+### Fixed
+
+- Compile error on 26.12: `EditorScene.TakeHighResScreenshot` was removed; the legacy
+  `take_screenshot` handler now calls `Game.TakeHighResScreenshot`, which captures the edited
+  scene outside play mode.
+- `scripts/validate-codex-release.mjs` still required the removed port-7269 HTTP entry, so the
+  Codex release gate failed on 3.0.0.
+
+### Added
+
+- `scripts/compile-check/compile-check.ps1`: compiles the addon against the installed engine
+  (engine Roslyn, Sandbox.Generator, the editor compiler's references) without an editor.
+- BRIDGE_GOTCHAS #23 (libraries removed) and #24 (`run_csharp` edits don't mark the scene
+  unsaved, so `save_scene` writes nothing).
+
 ## [3.0.0] -- 2026-12-05
 
 Built on s&box's official CLI. s&box's November 2026 update (engine 26.11.24a) replaced the

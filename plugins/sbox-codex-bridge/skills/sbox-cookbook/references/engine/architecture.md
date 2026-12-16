@@ -213,6 +213,8 @@ Combine with library attributes for tagged lookup-by-name (`[Role("traitor")]`, 
 
 ## Pattern: ship a feature as a Library addon
 
+> s&box 26.12 removed the library system: `Libraries/<Name>/` is no longer compiled. Keep the shape below (own namespace, public API, contract interface) but put the code in a folder under the game's `Code/` (or `Editor/` for editor-only code). The cited repos predate 26.12.
+
 Package cross-cutting functionality under `Libraries/<Name>/` with its own `<name>_library.sbproj` and namespace — not in the game's `Code/`. Expose a real public API: `OnLoad/OnUnload` hooks, `Action` events, an interface, and a `Settings` object whose asset-path roots are `const` so consumers and the editor agree. Put the cross-component contract interface in the library so external addons can be compatible WITHOUT referencing your addon, and query peers polymorphically (wirebox: `wirelib/Code/BaseWireOutputComponent.cs:48`; SBox-Visual-Novel-Base: `Libraries/VNBase/vnbase_library.sbproj`).
 
 ```csharp

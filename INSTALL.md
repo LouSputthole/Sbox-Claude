@@ -54,7 +54,7 @@ In Claude Code:
 /plugin install sbox-claude
 ```
 
-The plugin's `.mcp.json` wires **both servers** for you — `sbox` (`npx -y sbox-mcp-server@3.0.0 --cli`, which finds s&box's sbox-cli and connects to your open editor) and `sbox-lifeline` (the editor-down diagnostics server) — plus the workflow skills (`sbox-build-feature`, `sbox-api`, `sbox-cookbook`, `sbox-scaffold-game`), the `sbox-setup` onboarding wizard, and the `sbox-game-dev` specialist agent. Skip to **Verify** below.
+The plugin's `.mcp.json` wires **both servers** for you — `sbox` (`npx -y sbox-mcp-server@3.0.1 --cli`, which finds s&box's sbox-cli and connects to your open editor) and `sbox-lifeline` (the editor-down diagnostics server) — plus the workflow skills (`sbox-build-feature`, `sbox-api`, `sbox-cookbook`, `sbox-scaffold-game`), the `sbox-setup` onboarding wizard, and the `sbox-game-dev` specialist agent. Skip to **Verify** below.
 
 ### Option B — manual registration with the launcher
 

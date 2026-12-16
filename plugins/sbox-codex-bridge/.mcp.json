@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "sbox-mcp-server@3.0.0",
+        "sbox-mcp-server@3.0.1",
         "--cli"
       ],
       "enabled": true
@@ -13,7 +13,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "sbox-mcp-server@3.0.0",
+        "sbox-mcp-server@3.0.1",
         "--lifeline"
       ],
       "enabled": false

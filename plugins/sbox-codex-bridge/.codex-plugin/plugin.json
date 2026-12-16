@@ -1,6 +1,6 @@
 {
   "name": "sbox-codex-bridge",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Build s&box games with Codex through the official s&box sbox-cli plus 243 bridge game-building tools, an API brain, a code-grounded cookbook, and screenshot-driven workflows.",
   "author": {
     "name": "sboxskins.gg",

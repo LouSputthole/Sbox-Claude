@@ -13,7 +13,7 @@ s&box now ships its own MCP bridge, **`sbox-cli`** (`<engine>/bin/managed/sbox-c
 talks to the running editor over a local named pipe — no port — and serves **every**
 `[McpTool]` in the editor: Facepunch's ~130 built-ins and the bridge's ~240 tools, on one
 connection. The editor's old built-in HTTP server is gone. The plugin's `sbox` server is now
-`npx sbox-mcp-server@3.0.0 --cli`, a launcher that finds sbox-cli and runs it.
+`npx sbox-mcp-server@3.0.1 --cli`, a launcher that finds sbox-cli and runs it.
 
 Its tool list shows 8 entry points (`search_tools`, `list_toolsets`, `describe_toolset`,
 `call_tool`, `call_tools`, `editor_status`, `instance_status`, `read_console`); everything
@@ -154,7 +154,7 @@ Tracked in [TOOL_BACKLOG.md](TOOL_BACKLOG.md):
 ### What happens to the old npx server?
 
 It doesn't disappear — it becomes the **lifeline**. Run it as a slim second server
-(`npx -y sbox-mcp-server@3.0.0 --lifeline`) and it exposes the **7 editor-down tools** (`read_log`,
+(`npx -y sbox-mcp-server@3.0.1 --lifeline`) and it exposes the **7 editor-down tools** (`read_log`,
 `get_compile_errors`, `search_docs`, `get_doc_page`, `list_doc_categories`, `run_self_test`,
 `get_bridge_status`).
 

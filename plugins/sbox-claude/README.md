@@ -89,8 +89,8 @@ The agent runs the `sbox-build-feature` skill as its default workflow.
 
 ## What's bundled vs. fetched
 
-- The main tool surface is served by the **editor itself** through s&box's **sbox-cli** (ships with the engine); the small launcher that finds it is fetched via `npx -y sbox-mcp-server@3.0.0 --cli`
-- The `sbox-lifeline` stdio server is fetched the same way: `npx -y sbox-mcp-server@3.0.0 --lifeline` (both need Node 18+)
+- The main tool surface is served by the **editor itself** through s&box's **sbox-cli** (ships with the engine); the small launcher that finds it is fetched via `npx -y sbox-mcp-server@3.0.1 --cli`
+- The `sbox-lifeline` stdio server is fetched the same way: `npx -y sbox-mcp-server@3.0.1 --lifeline` (both need Node 18+)
 - The skills and agent are bundled with the plugin
 - The bridge **addon** (the s&box-side C# code) is **not bundled** — install it from the s&box Asset Library or via the install script (see above)
 

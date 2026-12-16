@@ -12,7 +12,7 @@ A short, friendly orientation for someone who just connected the bridge. A few b
 - They ask "how do I start?", "what can this do?", or run `/sbox-setup`.
 
 ## How the pieces fit (v3)
-- **`sbox`** server = s&box's own MCP bridge, `sbox-cli` (`<engine>/bin/managed/sbox-cli.exe`, named pipe — no port). The plugin starts it with `npx sbox-mcp-server@3.0.0 --cli`, which finds sbox-cli and runs `sbox-cli --connect` from the project folder. It serves EVERY `[McpTool]` in the editor: Facepunch's built-ins plus the Claude Bridge's tools.
+- **`sbox`** server = s&box's own MCP bridge, `sbox-cli` (`<engine>/bin/managed/sbox-cli.exe`, named pipe — no port). The plugin starts it with `npx sbox-mcp-server@3.0.1 --cli`, which finds sbox-cli and runs `sbox-cli --connect` from the project folder. It serves EVERY `[McpTool]` in the editor: Facepunch's built-ins plus the Claude Bridge's tools.
 - Its `tools/list` shows only 8 entry points: `search_tools`, `list_toolsets`, `describe_toolset`, `call_tool`, `call_tools`, `editor_status`, `instance_status`, `read_console`. Everything else — native or bridge — is found with `search_tools` and run with `call_tool {name, arguments}` (or `call_tools` for a batch).
 - **`sbox-lifeline`** server = editor-down diagnostics (`get_bridge_status`, `get_compile_errors`, `read_log`, docs search, `run_self_test`). It works when the editor is dead or the code didn't compile.
 
@@ -31,8 +31,8 @@ connections.** Use the manual commands below only when the matching entry is abs
 or automatic MCP registration is unavailable.
 
 ```
-claude mcp add sbox -- npx -y sbox-mcp-server@3.0.0 --cli
-claude mcp add sbox-lifeline -- npx -y sbox-mcp-server@3.0.0 --lifeline
+claude mcp add sbox -- npx -y sbox-mcp-server@3.0.1 --cli
+claude mcp add sbox-lifeline -- npx -y sbox-mcp-server@3.0.1 --lifeline
 ```
 
 If `editor_status` doesn't answer, or no bridge tools show up, stop and help fix it first — check in this order:

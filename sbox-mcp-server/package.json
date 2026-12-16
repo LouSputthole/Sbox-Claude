@@ -1,6 +1,6 @@
 {
   "name": "sbox-mcp-server",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "MCP Server for s&box game engine — enables Claude to build games through conversation",
   "type": "module",
   "main": "dist/index.js",

@@ -26,7 +26,7 @@ const DISPLAY = 's&box Codex Bridge';
 const cm = JSON.parse(readFileSync(join(SRC, '.claude-plugin', 'plugin.json'), 'utf8'));
 const ver = cm.version;
 const codexTag = `codex-v${ver}`;
-const codexReleaseDate = `2026-12-05`;
+const codexReleaseDate = `2026-12-15`;
 const codexArchiveUrl = `https://github.com/LouSputthole/Sbox-Claude/archive/refs/tags/${codexTag}.zip`;
 
 // ---- text transform: flip client-specific tokens; protect shared/repo/addon names ----
@@ -423,7 +423,7 @@ codex plugin marketplace add <new-extracted-repo-folder>
 codex plugin add ${IDENT}@sboxskins
 \`\`\`
 
-Update the \`sboxskinsgg.claudebridge\` library through s&box's Library Manager as well, then start a new Codex session.
+Update the bridge in your s&box project as well (pull the repository and run \`install.ps1\` / \`install.sh\` again), then start a new Codex session.
 
 ## Uninstall
 
@@ -437,7 +437,7 @@ If you no longer use anything from the sboxskins marketplace, remove that market
 codex plugin marketplace remove sboxskins
 \`\`\`
 
-Removing the Codex plugin does not remove the editor library from an s&box project. Remove \`sboxskinsgg.claudebridge\` separately through the Library Manager when you no longer need it.
+Removing the Codex plugin does not remove the bridge from an s&box project. Delete \`<your-project>/Editor/ClaudeBridge/\` separately when you no longer need it.
 
 ## Enable lifeline diagnostics (optional)
 
@@ -475,7 +475,7 @@ codex mcp add sbox-lifeline -- npx -y sbox-mcp-server@${ver} --lifeline
 
 ## Editor addon (required)
 
-1. In the s&box editor open **Editor → Library Manager** (this is *not* the Asset Browser — the bridge is a **Library**), search for **\`sboxskinsgg.claudebridge\`**, and install it *into your project*. It lands in \`<your-project>/Libraries/\`.
+1. s&box 26.12 removed the Library Manager and stopped compiling \`Libraries/\`. Clone https://github.com/LouSputthole/Sbox-Claude and run \`install.ps1\` (Windows) or \`install.sh\` with your project path; it copies the bridge into \`<your-project>/Editor/ClaudeBridge/\`.
 2. In **Project Settings → AI**, confirm **Enable MCP Communication** is on (default). Never install the bridge in s&box's global \`addons/\` folder: an old copy there hangs the editor at startup.
 3. Start a new Codex session and ask: **"Use $sbox-setup to check the bridge and orient me."**
 
@@ -503,9 +503,16 @@ files.set('CHANGELOG.md', `# Changelog
 
 ## [${ver}] - ${codexReleaseDate}
 
+Works on s&box 26.12, which removed the library system.
+
+- The bridge now installs into the project's \`Editor/ClaudeBridge/\` with the repository's \`install.ps1\` / \`install.sh\`; \`Libraries/\` is no longer compiled.
+- Fixed the bridge's one compile error on 26.12.15b (\`EditorScene.TakeHighResScreenshot\` was removed).
+
+## [3.0.0] - 2026-12-05
+
 Rebuilt on s&box's official \`sbox-cli\` (the editor's port-7269 HTTP server was removed in s&box's November 2026 update).
 
-- The \`sbox\` server is now \`sbox-mcp-server@${ver} --cli\`, which finds and runs s&box's \`sbox-cli\`; Facepunch's built-ins and the bridge's tools arrive on one connection.
+- The \`sbox\` server is now \`sbox-mcp-server@3.0.0 --cli\`, which finds and runs s&box's \`sbox-cli\`; Facepunch's built-ins and the bridge's tools arrive on one connection.
 - 30 bridge tools that s&box's built-ins now cover were retired (see the main repository's docs/V3-MIGRATION.md); skills rewritten for the two layers.
 
 ## [2.2.0] - 2026-07-24
@@ -531,15 +538,15 @@ files.set('TROUBLESHOOTING.md', [
   "",
   "## The editor hangs at startup: \"Base projects failed to compile\"",
   "",
-  "Move any old `sbox-bridge-addon` out of s&box's global `addons/` folder and restart. The bridge belongs in your project's `Libraries/` only.",
+  "Move any old `sbox-bridge-addon` out of s&box's global `addons/` folder and restart. The bridge belongs in your project's `Editor/ClaudeBridge/` only.",
   "",
   "## Native tools appear, but bridge tools do not",
   "",
-  "Install `sboxskinsgg.claudebridge` into the open project's `Libraries/` folder through **Editor → Library Manager**. Call `compile_status`; if editor tools are unavailable, enable the bundled `sbox-lifeline` in plugin MCP settings, or register the fallback below, then use `get_compile_errors`. Bridge toolsets register after a clean addon compile. One library that fails to compile stops s&box loading every library in the project (the bridge included) until the editor restarts, so fix that library first.",
+  "Install the bridge into the open project's `Editor/ClaudeBridge/` folder with the repository's `install.ps1` / `install.sh` (s&box 26.12 no longer compiles `Libraries/`). Call `compile_status`; if editor tools are unavailable, enable the bundled `sbox-lifeline` in plugin MCP settings, or register the fallback below, then use `get_compile_errors`. Bridge toolsets register after a clean addon compile. One compile failure stops s&box loading all of the project's code (the bridge included) until the editor restarts, so fix that first.",
   "",
   "## Project or addon edits do not recompile",
   "",
-  "For project `Code/` edits, call `trigger_hotload`, then `compile_status`. If an external edit was missed, `play_start` forces a project compile; stop play before more scene mutations. For addon files under `Libraries/claudebridge/Editor/`, use `restart_editor` and verify the live version through `get_bridge_status`.",
+  "For project `Code/` edits, call `trigger_hotload`, then `compile_status`. If an external edit was missed, `play_start` forces a project compile; stop play before more scene mutations. For bridge files under `Editor/ClaudeBridge/`, use `restart_editor` and verify the live version through `get_bridge_status`.",
   "",
   "## The editor crashed or every tool is unavailable",
   "",

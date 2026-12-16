@@ -6,22 +6,22 @@ The connection is s&box's `sbox-cli`, which needs a running editor. Open s&box o
 
 ## The editor hangs at startup: "Base projects failed to compile"
 
-Move any old `sbox-bridge-addon` out of s&box's global `addons/` folder and restart. The bridge belongs in your project's `Libraries/` only.
+Move any old `sbox-bridge-addon` out of s&box's global `addons/` folder and restart. The bridge belongs in your project's `Editor/ClaudeBridge/` only.
 
 ## Native tools appear, but bridge tools do not
 
-Install `sboxskinsgg.claudebridge` into the open project's `Libraries/` folder through **Editor → Library Manager**. Call `compile_status`; if editor tools are unavailable, enable the bundled `sbox-lifeline` in plugin MCP settings, or register the fallback below, then use `get_compile_errors`. Bridge toolsets register after a clean addon compile. One library that fails to compile stops s&box loading every library in the project (the bridge included) until the editor restarts, so fix that library first.
+Install the bridge into the open project's `Editor/ClaudeBridge/` folder with the repository's `install.ps1` / `install.sh` (s&box 26.12 no longer compiles `Libraries/`). Call `compile_status`; if editor tools are unavailable, enable the bundled `sbox-lifeline` in plugin MCP settings, or register the fallback below, then use `get_compile_errors`. Bridge toolsets register after a clean addon compile. One compile failure stops s&box loading all of the project's code (the bridge included) until the editor restarts, so fix that first.
 
 ## Project or addon edits do not recompile
 
-For project `Code/` edits, call `trigger_hotload`, then `compile_status`. If an external edit was missed, `play_start` forces a project compile; stop play before more scene mutations. For addon files under `Libraries/claudebridge/Editor/`, use `restart_editor` and verify the live version through `get_bridge_status`.
+For project `Code/` edits, call `trigger_hotload`, then `compile_status`. If an external edit was missed, `play_start` forces a project compile; stop play before more scene mutations. For bridge files under `Editor/ClaudeBridge/`, use `restart_editor` and verify the live version through `get_bridge_status`.
 
 ## The editor crashed or every tool is unavailable
 
 sbox-cli goes down with the editor. The bundled `sbox-lifeline` is disabled by default; enable it in plugin MCP settings. If that surface cannot toggle it, register this user-level fallback:
 
 ```bash
-codex mcp add sbox-lifeline -- npx -y sbox-mcp-server@3.0.0 --lifeline
+codex mcp add sbox-lifeline -- npx -y sbox-mcp-server@3.0.1 --lifeline
 ```
 
 ## A scene mutation is refused

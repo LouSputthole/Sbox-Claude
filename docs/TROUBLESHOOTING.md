@@ -14,7 +14,7 @@ Companion docs:
 
 **Symptom:** The `sbox` MCP server fails to start or shows as failed; `editor_status` never answers.
 
-**Diagnosis:** The plugin's `sbox` server is `npx sbox-mcp-server@3.0.0 --cli`, a launcher that finds `<engine>/bin/managed/sbox-cli.exe` and runs `sbox-cli --connect` from the project folder. sbox-cli attaches to a **running editor** that has the project open — there is no port. It fails when: s&box predates sbox-cli (no `sbox-cli.exe`), the editor isn't running or has a different project open, the editor refuses MCP (**Project Settings → AI → Enable MCP Communication** off), or the server started before the editor.
+**Diagnosis:** The plugin's `sbox` server is `npx sbox-mcp-server@3.0.1 --cli`, a launcher that finds `<engine>/bin/managed/sbox-cli.exe` and runs `sbox-cli --connect` from the project folder. sbox-cli attaches to a **running editor** that has the project open — there is no port. It fails when: s&box predates sbox-cli (no `sbox-cli.exe`), the editor isn't running or has a different project open, the editor refuses MCP (**Project Settings → AI → Enable MCP Communication** off), or the server started before the editor.
 
 **Fix:**
 1. Update s&box through Steam until `<engine>/bin/managed/sbox-cli.exe` exists. If the launcher can't find the engine, set `SBOX_CLI_PATH` (or `FACEPUNCH_ENGINE`).
@@ -65,7 +65,7 @@ Companion docs:
 **Fix:** Use the **lifeline** server — it runs outside the editor and keeps working when nothing else does. `read_log` tails `sbox-dev.log`; `get_compile_errors` surfaces the C# compile failure that most often explains a bad session. Diagnose, fix, relaunch the editor, then restart the `sbox` MCP server. If you never registered the lifeline:
 
 ```bash
-claude mcp add sbox-lifeline -- npx -y sbox-mcp-server@3.0.0 --lifeline
+claude mcp add sbox-lifeline -- npx -y sbox-mcp-server@3.0.1 --lifeline
 ```
 
 **Relaunching from a shell:** `sbox-dev.exe -project` wants the full path to the **`.sbproj`
