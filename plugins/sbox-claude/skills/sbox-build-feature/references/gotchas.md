@@ -24,7 +24,7 @@ results still win when an SDK or wrapper has changed.
 | Scene-mutating tools are refused during play mode | Stop play, mutate the edit scene, then start play again. |
 | `play_animation` is overridden by a Citizen animgraph | Use `set_animgraph_param` for Citizens; reserve `play_animation` for raw-sequence models. |
 | Code generators write C# strings that can still fail compilation | Hotload and verify with `compile_status`; when the optional lifeline is enabled, use `get_compile_errors`; `describe_type <Class>` should resolve after a successful compile. |
-| `trigger_hotload` may not recompile an externally edited project `.cs` file | Enter play with `play_start` to force a project compile, then stop play before scene edits. Addon changes under `Libraries/` require `restart_editor`. |
+| `trigger_hotload` may not recompile an externally edited project `.cs` file | Enter play with `play_start` to force a project compile, then stop play before scene edits. Externally synced bridge files under `Editor/ClaudeBridge/` may need `restart_editor`. |
 | Generated game code runs in the sandbox | Use only allowed BCL APIs. Add `using System;` when required, and compile-check any `System.Math`/`MathF` or `Random.Shared` usage. |
 | Asset and object reference properties need real typed values | Native `set_component`/`add_component` take asset paths as strings and fail on an unresolvable value; for GameObject/component references use the bridge's `set_component_reference` (GUID). Read back critical wiring. |
 | A Citizen attack needs an animgraph trigger | Set `helper.HoldType = HoldTypes.Punch`, call `helper.Target.Set("b_attack", true)`, and reset the hold type after about 0.4 seconds. |

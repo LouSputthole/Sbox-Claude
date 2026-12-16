@@ -1,6 +1,6 @@
 ---
 name: sbox-setup
-description: First-run onboarding for the s&box Claude Bridge. Run when a user first connects the bridge or asks how to get started — it verifies the connection, detects their installed libraries, recommends what to build with, and points them to help + feedback. Keep it warm and brief.
+description: First-run onboarding for the s&box Claude Bridge. Run when a user first connects the bridge or asks how to get started — it verifies the connection, flags leftover Libraries/ code that s&box 26.12 no longer compiles, recommends what to build with, and points them to help + feedback. Keep it warm and brief.
 ---
 
 # s&box Bridge — Setup & Welcome
@@ -12,7 +12,7 @@ A short, friendly orientation for someone who just connected the bridge. A few b
 - They ask "how do I start?", "what can this do?", or run `/sbox-setup`.
 
 ## How the pieces fit (v3)
-- **`sbox`** server = s&box's own MCP bridge, `sbox-cli` (`<engine>/bin/managed/sbox-cli.exe`, named pipe — no port). The plugin starts it with `npx sbox-mcp-server@3.0.0 --cli`, which finds sbox-cli and runs `sbox-cli --connect` from the project folder. It serves EVERY `[McpTool]` in the editor: Facepunch's built-ins plus the Claude Bridge library's tools.
+- **`sbox`** server = s&box's own MCP bridge, `sbox-cli` (`<engine>/bin/managed/sbox-cli.exe`, named pipe — no port). The plugin starts it with `npx sbox-mcp-server@3.0.0 --cli`, which finds sbox-cli and runs `sbox-cli --connect` from the project folder. It serves EVERY `[McpTool]` in the editor: Facepunch's built-ins plus the Claude Bridge's tools.
 - Its `tools/list` shows only 8 entry points: `search_tools`, `list_toolsets`, `describe_toolset`, `call_tool`, `call_tools`, `editor_status`, `instance_status`, `read_console`. Everything else — native or bridge — is found with `search_tools` and run with `call_tool {name, arguments}` (or `call_tools` for a batch).
 - **`sbox-lifeline`** server = editor-down diagnostics (`get_bridge_status`, `get_compile_errors`, `read_log`, docs search, `run_self_test`). It works when the editor is dead or the code didn't compile.
 
@@ -38,20 +38,20 @@ claude mcp add sbox-lifeline -- npx -y sbox-mcp-server@3.0.0 --lifeline
 If `editor_status` doesn't answer, or no bridge tools show up, stop and help fix it first — check in this order:
 1. **s&box is up to date** — `sbox-cli.exe` must exist in `<engine>/bin/managed/`. No sbox-cli = the engine predates it; update s&box through Steam.
 2. **The project is open in the editor**, and **Project Settings → AI → Enable MCP Communication** is on. sbox-cli only attaches to a running editor that allows it.
-3. **The Claude Bridge library is installed in the project's `Libraries/`** (Asset Library ident `sboxskinsgg.claudebridge`). Native tools answering but no `bridge_*` toolsets = library missing or not compiled.
-4. **It compiled.** Call the lifeline's `get_compile_errors` (or `editor_status` → `LastCompileErrors`). ONE library failing to compile stops s&box loading ALL of the project's code — bridge included — until the editor restarts. Fix the broken library, then restart the editor. (Real example: `fish.shrimple_ragdolls` broke when `ModelPhysics.Bodies` became `NetList<Body>`; declaring its property as `IReadOnlyList<ModelPhysics.Body>` fixed it.)
-5. **Nothing in the global `<engine>/addons/` folder.** Code belongs in the project's `Libraries/`. A stale addon in the global folder now makes the editor hang at startup with "Base projects failed to compile. Can't continue." — remove it.
+3. **The Claude Bridge is installed in the project's `Editor/ClaudeBridge/`.** s&box 26.12 removed the library system, so a copy only in `Libraries/` (the pre-26.12 location, e.g. `Libraries/sboxskinsgg.claudebridge/`) is never compiled. Fix: run `install.ps1` / `install.sh` from the Sbox-Claude repo. Native tools answering but no `bridge_*` toolsets = bridge missing or not compiled.
+4. **It compiled.** Call the lifeline's `get_compile_errors` (or `editor_status` → `LastCompileErrors`). ONE compile failure stops s&box loading ALL of the project's code — bridge included — until the editor restarts. Fix it, then restart the editor. CS0101 duplicate-type errors mean a second bridge copy (or a same-named type) sits under `Editor/`. (Real example: `fish.shrimple_ragdolls` broke when `ModelPhysics.Bodies` became `NetList<Body>`; declaring its property as `IReadOnlyList<ModelPhysics.Body>` fixed it.)
+5. **Nothing in the global `<engine>/addons/` folder.** Code belongs in the project's `Code/` or `Editor/`. A stale addon in the global folder now makes the editor hang at startup with "Base projects failed to compile. Can't continue." — remove it.
 6. The `sbox` server started before the editor? Restart that MCP server once the editor is up (sbox-cli `--connect` fails to start without an open editor).
 
-**3. Detect their libraries**
-Call `list_libraries` (via `call_tool`) and summarize in plain language. Call out the useful ones:
-- A character controller — `fish.scc` (Shrimple) or `facepunch.playercontroller` → "I can wire up player movement with this, no code from scratch."
-- World/build tools — splines, roads, interiors, tree/asset browsers → mention they're on hand.
-- `claudebridge` — that's me, the bridge itself.
+**3. Check for leftover libraries**
+Call `list_libraries` (via `call_tool`). Since s&box 26.12 nothing under `Libraries/` is compiled, so every entry is code the project no longer gets:
+- An old `claudebridge` / `sboxskinsgg.claudebridge` copy — harmless once the bridge runs from `Editor/ClaudeBridge/` (the installer disables it); the user can delete it.
+- Anything the game used (e.g. `fish.scc`) — its types are gone and game code using them fails with CS0246. Offer to move its runtime code into `Code/` and editor-only code into `Editor/`, or to replace it (the engine's own `PlayerController` component covers basic movement).
+If the list is empty, say nothing about it.
 
 **4. Recommend a first move**
-Based on what's installed and whether the scene is empty (peek with native `scene_tree` if useful), offer 2–3 concrete starts, e.g.:
-- "Spawn a controllable player" — using an installed controller if there is one.
+Based on the project and whether the scene is empty (peek with native `scene_tree` if useful), offer 2–3 concrete starts, e.g.:
+- "Spawn a controllable player" — with the engine's `PlayerController`.
 - "Block out a test scene — ground, a light or two, a few props."
 - "Set the mood — `apply_atmosphere`, fog, a skybox."
 

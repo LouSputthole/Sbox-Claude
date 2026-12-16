@@ -42,9 +42,10 @@ public static class BridgeProjectTools
 	/// <summary>
 	/// One-call project orientation: identity (name/ident/org/type), the open scene with object count,
 	/// scene and prefab file lists (capped at 50 each, Libraries/.sbox excluded), code footprint
-	/// (.cs/.razor counts), custom Component types (up to 100, engine types excluded), and installed
-	/// libraries. Returns a structured summary — orient here first, then scene_tree for the scene,
-	/// describe_type for components, find_broken_references for project health. Read-only.
+	/// (.cs/.razor counts), custom Component types (up to 100, engine types excluded), and any folders
+	/// left in Libraries/ (not compiled since s&amp;box 26.12). Returns a structured summary — orient
+	/// here first, then scene_tree for the scene, describe_type for components, find_broken_references
+	/// for project health. Read-only.
 	/// </summary>
 	[McpTool.ReadOnly( "describe_project" )]
 	public static Task<object> DescribeProject()

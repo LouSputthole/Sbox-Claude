@@ -58,7 +58,8 @@ search_tools   query="bridge"
 If it does not answer, confirm s&box is running with the project open and
 **Project Settings → AI → Enable MCP Communication** on, then restart the `sbox`
 MCP server. Native tools answering but no `bridge_*` tools = the Claude Bridge
-library is missing from `Libraries/` or the project's code failed to compile — check
+is missing from `Editor/ClaudeBridge/` (s&box 26.12 no longer compiles `Libraries/`)
+or the project's code failed to compile — check
 the lifeline's `get_bridge_status` / `get_compile_errors`. ONE library failing to
 compile stops s&box loading ALL of the project's code until the editor restarts.
 Do not continue until both layers respond.
@@ -85,9 +86,8 @@ win on exact signatures.
 
 - Make one coherent change at a time and keep file ownership clear.
 - Read the project's instructions before editing.
-- Never copy the repository's `claudebridge.sbproj` into a project's `Libraries/`.
-  The published copy uses `Org: sboxskinsgg`; the project working copy must remain
-  `Org: local`, or the compiler can see a duplicate assembly name.
+- Keep exactly one bridge copy in a project: `Editor/ClaudeBridge/`. A second copy
+  anywhere under `Editor/` compiles twice and blocks all of the project's code.
 
 ### 5. Hotload and prove the compile
 
@@ -99,7 +99,7 @@ compile_status     (errors and warnings with file and line)
 
 If an externally edited project `.cs` file did not compile, `play_start` forces a
 project compile; inspect the status, then `play_stop` before more scene mutation.
-Changes to the addon editor assembly under `Libraries/` require `restart_editor`.
+If externally synced bridge files under `Editor/ClaudeBridge/` don't take, use `restart_editor`.
 When the optional lifeline server is enabled, use its `get_compile_errors` and
 `read_log` tools when the `sbox` server is unavailable. Ignore old failure lines unless their timestamps and paths
 match the current change.

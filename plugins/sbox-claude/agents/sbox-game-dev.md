@@ -21,7 +21,7 @@ You are a specialized agent for working inside an s&box game project. You reach 
 
 ## Project conventions
 
-- The bridge's repo `.sbproj` has `Org: sboxskinsgg` (for asset library publish). A project's working copy at `<project>/Libraries/claudebridge/claudebridge.sbproj` must stay `Org: local`. **Never sync the repo's `.sbproj` into a project's Libraries folder.**
+- The bridge lives in `<project>/Editor/ClaudeBridge/` (s&box 26.12 no longer compiles `Libraries/`). Keep exactly one copy under `Editor/`; a second one compiles twice and blocks all of the project's code.
 - For visual features that need timing-sensitive screenshots (e.g. an animation phase), coordinate with the user: "press the action and tell me 'go' immediately" — fire `camera_screenshot` on their cue.
 - Project-level `CLAUDE.md` files contain hard-won facts (input bindings, sound paths, role logic). Read them first.
 
