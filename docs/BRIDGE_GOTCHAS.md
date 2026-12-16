@@ -295,9 +295,13 @@ restart, not your work. After restarting, re-take the screenshot.
 
 ---
 
-## 9. Libraries file-watcher is unreliable — externally-edited addon code may never recompile
+## 9. Editor-code file-watcher is unreliable — externally-edited addon code may never recompile
 
-Copying/editing `.cs` files under `Libraries/<addon>/Editor/` from OUTSIDE the editor
+(Measured on the pre-26.12 `Libraries/<addon>/Editor/` path. Since 26.12 the bridge lives in
+the project's `Editor/ClaudeBridge/`, which the project's editor compiler watches; until that is
+re-measured, assume the same.)
+
+Copying/editing `.cs` files under the addon's folder from OUTSIDE the editor
 (scripts, `cp`, git checkout) sometimes triggers a recompile and sometimes does nothing —
 observed on 26.07.08b: two syncs recompiled within seconds, then every later sync (cp,
 append, touch) was ignored until an editor restart, including on a freshly-booted editor.
@@ -309,7 +313,7 @@ Assume external addon edits DON'T hotload.
   `Compile of '<addon>' Failed:`), so don't read silence as staleness — check
   `status.json`'s `handlerCount` (or a version marker) to know which assembly is live.
 - Project `Code/` edits via `write_file`/`create_script` still hotload normally — this
-  gotcha is specifically the `Libraries/` editor-assembly path.
+  gotcha is about externally synced editor-assembly code.
 
 ---
 
@@ -576,8 +580,8 @@ continue." Nothing project-specific looks wrong. (Seen 2026-12-05, engine 26.11.
 **base project** at startup. A stale custom addon there (here: an old v1
 `sbox-bridge-addon` copy) that no longer compiles stops the editor before any project loads.
 
-**Fix:** Never put code in the global addons folder — custom code, the bridge included, goes
-in the project's `Libraries/`. Delete the stale folder and relaunch.
+**Fix:** Never put code in the global addons folder — custom code goes in the project's
+`Code/` or `Editor/` (the bridge: `Editor/ClaudeBridge/`). Delete the stale folder and relaunch.
 
 ## 22. ONE library failing to compile stops ALL of the project's code loading
 
@@ -594,6 +598,46 @@ updates are the usual trigger. Real case (2026-12-05): `fish.shrimple_ragdolls` 
 `get_compile_errors` — the culprit is often NOT the bridge. Fix the library (for the ragdolls
 case: declare the property as `IReadOnlyList<ModelPhysics.Body>`), or remove it, then
 **restart the editor**.
+
+## 23. s&box 26.12 stopped compiling `Libraries/` — the bridge moved into the project's `Editor/`
+
+**Symptom:** After updating to 26.12, no `bridge_*` tools; `compile_status` lists no compiler
+for any library; the log has no `Content <org>.<library>` lines; game code that used a library
+fails with CS0246. (Seen 2026-12-15, engine 26.12.15b.)
+
+**Why:** Facepunch removed the Library Manager and the library system (sbox-public `bba2d74`,
+"Iteration 17", 2026-12-10). `Project.StartCompilation` no longer scans `Libraries/`,
+`IsSourcePublish` is `[Obsolete("Library projects are no longer supported.")]`, and
+`PackageType.Library` is always null. Project types are now game, map, menu, tool, addon, mount
+and content; editor code belongs in the project's own `Editor/` folder (its editor project).
+
+**Fix:** Run `install.ps1` / `install.sh` — the bridge goes in `<project>/Editor/ClaudeBridge/`.
+Move other libraries' code into `Code/` (runtime) or `Editor/` (editor-only). Two side effects
+of sharing the project's editor assembly:
+- a type of yours with the same global-namespace name as a bridge type (`ClaudeBridge`,
+  `McpGate`, `*Handler`) is a CS0101 duplicate — rename yours;
+- the project's `.sbproj` compiler settings now apply to the bridge, so
+  `TreatWarningsAsErrors: true` fails on its obsolete-API warnings.
+
+## 24. `run_csharp` edits don't mark the scene unsaved — `save_scene` writes nothing
+
+**Symptom:** You change the scene through the built-in `run_csharp` (or your own reflection),
+call `save_scene`, it reports success, and the `.scene` file on disk is unchanged. (Seen
+2026-12-15, engine 26.12.15b.)
+
+**Why:** Direct object edits bypass the editor's change tracking, so the session thinks there
+is nothing to save. Built-in tools (`set_component`, `create_game_object`, …) and bridge tools
+record their edits; raw code does not.
+
+**Fix:** Mark the session dirty, then save:
+
+```csharp
+var session = SceneEditorSession.Active;
+session.HasUnsavedChanges = true;
+session.Save( false );
+```
+
+Prefer tools that record their edits when you can; `checkpoint_scene` before risky raw edits.
 
 ## Quick reference
 
@@ -622,5 +666,7 @@ case: declare the property as `IReadOnlyList<ModelPhysics.Body>`), or remove it,
 | HUD labels are solid boxes in captures | capture pass runs before the font atlas resolves | verify text via `Log.Info` / runtime property; images + layout are still trustworthy |
 | Terrain cut off / props floating in `capture_view` | clipmap centres on the main camera, not the temp one | judge terrain with `camera_screenshot` / play mode; never set `Terrain.ClipMapLodExtentTexels` or `Terrain.Enabled` (native `set_component` won't stop you) |
 | Every call times out but the game keeps running | a modal dialog blocks the main thread | `get_bridge_status` now says *process alive, main thread stalled*; dismiss it, or relaunch with the full `.sbproj` path |
-| "Base projects failed to compile. Can't continue." at startup | stale code in the global `<engine>/addons/` folder is compiled as a base project | delete it; code goes in the project's `Libraries/` |
+| "Base projects failed to compile. Can't continue." at startup | stale code in the global `<engine>/addons/` folder is compiled as a base project | delete it; code goes in the project's `Code/` / `Editor/` |
 | No `bridge_*` tools AND your own components missing | one library failed to compile, so none of the project's code loaded | `compile_status` / lifeline `get_compile_errors`; fix or remove that library; restart the editor |
+| No `bridge_*` tools after updating to 26.12; CS0246 for library types | 26.12 removed the library system; `Libraries/` isn't compiled | `install.ps1` / `install.sh` → `Editor/ClaudeBridge/`; move other library code into `Code/` / `Editor/` (#23) |
+| `save_scene` succeeds but the file doesn't change | `run_csharp` edits bypass change tracking | `SceneEditorSession.Active.HasUnsavedChanges = true; Save( false )` (#24) |

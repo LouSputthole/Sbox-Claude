@@ -1,6 +1,6 @@
 # FAQ
 
-Plain answers about the s&box Claude Bridge — current release v3.0.0 on `sbox-cli`, plus the
+Plain answers about the s&box Claude Bridge — current release v3.0.1 on `sbox-cli`, plus the
 v2.0.0 "Native" relaunch it grew from. For the v3 change see [V3-MIGRATION.md](V3-MIGRATION.md);
 for the v2 story the [relaunch overview](RELAUNCH.md); for the tool tour
 [ECOSYSTEM.md](ECOSYSTEM.md).
@@ -70,7 +70,7 @@ the plugin connects Claude Code to it for you (or one `claude mcp add` command d
 
 ### Do I need to be technical?
 
-No. You install the addon (one click from the s&box Library Manager), run one connect command
+No. You install the addon (run the installer from this repo; s&box 26.12 removed the Library Manager), run one connect command
 (or install the plugin, which does it for you), and then **talk to Claude Code in plain
 language** — "make a horror level," "add a car I can drive," "give me an inventory system."
 The agent handles the tools, the C#, the scenes, and screenshots its own work to check it. See

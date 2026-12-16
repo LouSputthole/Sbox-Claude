@@ -29,7 +29,7 @@ Companion docs:
 
 **Diagnosis:** Since the November 2026 update the global `<engine>/addons/` folder is compiled as a **base project** at startup. A stale addon there — e.g. an old v1 `sbox-bridge-addon` copy — that no longer compiles stops the editor before any project loads.
 
-**Fix:** Remove the custom folder from `<engine>/addons/` (keep only what Steam ships), then relaunch. Never put code in the global addons folder — the bridge belongs in the project's `Libraries/`.
+**Fix:** Remove the custom folder from `<engine>/addons/` (keep only what Steam ships), then relaunch. Never put code in the global addons folder — the bridge belongs in the project's `Editor/ClaudeBridge/`.
 
 ---
 
@@ -37,22 +37,22 @@ Companion docs:
 
 **Symptom:** `search_tools` finds the native built-ins (`scene_tree`, `asset_search`, …) but no bridge tools; `list_toolsets` shows no `bridge_*` toolsets.
 
-**Diagnosis:** The bridge's tools are `[McpTool]` methods discovered from the **claudebridge library's compiled editor assembly**. If the library isn't installed in the *open* project, or the project's code isn't compiling, the engine has nothing to discover. **One library failing to compile stops s&box loading ALL of the project's code** — game code, every library, the bridge — and libraries blocked at startup stay unloaded until an editor restart, even after the fix hotloads. (Also check location: the library must live in `<project>/Libraries/`, never the global `addons/` folder — see §2.)
+**Diagnosis:** The bridge's tools are `[McpTool]` methods discovered from the **project's compiled editor assembly**, which includes `Editor/ClaudeBridge/`. If the bridge isn't installed in the *open* project, or the project's code isn't compiling, the engine has nothing to discover. **On s&box 26.12 or newer, `Libraries/` is not compiled at all** — an install from before 26.12 sits there unused (`compile_status` lists no compiler for it). **One compile failure stops s&box loading ALL of the project's code** — game code and the bridge — and code blocked at startup stays unloaded until an editor restart, even after the fix hotloads. (Never the global `addons/` folder either — see §2.)
 
 **Fix:**
-1. Confirm the library is installed in this project: **Editor → Library Manager** → `sboxskinsgg.claudebridge`.
+1. Confirm the bridge is installed in this project: `<project>/Editor/ClaudeBridge/MyEditorMenu.cs` exists. If you only have `Libraries/claudebridge/` or `Libraries/sboxskinsgg.claudebridge/`, run `install.ps1` / `install.sh` (see [INSTALL.md](../INSTALL.md)).
 2. Check for compile failures with `editor_status` (`LastCompileSucceeded` / `LastCompileErrors`) and the built-in **`compile_status`** — or the lifeline's **`get_compile_errors`**. The failing library may not be the bridge. Real example: `fish.shrimple_ragdolls` broke when `ModelPhysics.Bodies` became `NetList<Body>`; declaring its property as `IReadOnlyList<ModelPhysics.Body>` fixed it.
-3. Fix the errors (or update/remove the broken library), then **restart the editor** so every library loads.
+3. Fix the errors, then **restart the editor** so all of the project's code loads. Errors like `CS0101 The namespace '<global namespace>' already contains a definition for 'X'` mean a second bridge copy (or a same-named type of yours) is under `Editor/` — keep only `Editor/ClaudeBridge/`.
 
 ---
 
 ## 4. Editing addon `.cs` files externally doesn't recompile
 
-**Symptom:** You copy/sync/git-checkout files under `Libraries/claudebridge/Editor/` from outside the editor, and nothing changes — old tool behavior keeps serving, and no compile output appears in the log.
+**Symptom:** You copy/sync/git-checkout files under `Editor/ClaudeBridge/` from outside the editor, and nothing changes — old tool behavior keeps serving, and no compile output appears in the log.
 
-**Diagnosis:** The **Libraries file-watcher is unreliable** for external edits — sometimes it recompiles, often it silently ignores the change until a restart (see [BRIDGE_GOTCHAS.md](BRIDGE_GOTCHAS.md) #9). Worse, successful compiles log *nothing* (only failures log `Compile of '<addon>' Failed:`), so a quiet log proves nothing either way.
+**Diagnosis:** External edits to editor code don't always trigger a recompile (see [BRIDGE_GOTCHAS.md](BRIDGE_GOTCHAS.md) #9; seen with the old `Libraries/` path, not yet re-measured for `Editor/` on 26.12). Successful compiles log *nothing* (only failures log `Compile of '<addon>' Failed:`), so a quiet log proves nothing either way.
 
-**Fix:** The dependable loop is: sync files → **`restart_editor`** → wait for the editor to come back (~90–150 s) → verify which assembly is live via `get_bridge_status`'s `handlerCount` (or a version marker) rather than trusting silence. Note this applies specifically to the `Libraries/` editor-assembly path — project `Code/` edits via `write_file` / `create_script` still hotload normally.
+**Fix:** Check `editor_status` (`IsCompiling`, `LastCompileSucceeded`) and `get_bridge_status`'s version / `handlerCount`. If the old assembly is still live: **`restart_editor`** → wait for the editor to come back (~90–150 s) → verify again rather than trusting silence.
 
 ---
 
@@ -104,9 +104,10 @@ file**, not the project directory — the directory form fails with a blocking n
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | `sbox` server won't connect | old s&box (no sbox-cli) / editor not running / MCP communication off | update s&box; open the project; **Project Settings → AI → Enable MCP Communication**; restart the server |
-| "Base projects failed to compile. Can't continue." | stale code in the global `<engine>/addons/` folder | remove it; code goes in the project's `Libraries/` |
-| No `bridge_*` tools in `search_tools` | library not installed, or ANY library failing to compile | Library Manager check; `compile_status` or lifeline `get_compile_errors`; fix, then restart the editor |
-| External addon `.cs` edits never take effect | Libraries file-watcher unreliable ([BRIDGE_GOTCHAS.md](BRIDGE_GOTCHAS.md) #9) | sync → `restart_editor` → verify via `handlerCount` |
+| "Base projects failed to compile. Can't continue." | stale code in the global `<engine>/addons/` folder | remove it; code goes in the project's `Editor/ClaudeBridge/` |
+| No `bridge_*` tools in `search_tools` | bridge only in `Libraries/` (not compiled since 26.12), or the project's code failing to compile | run the installer; `compile_status` or lifeline `get_compile_errors`; fix, then restart the editor |
+| External addon `.cs` edits never take effect | editor missed the external edit ([BRIDGE_GOTCHAS.md](BRIDGE_GOTCHAS.md) #9) | sync → `restart_editor` → verify via `handlerCount` |
+| `save_scene` reports success but nothing changes on disk | edits made through `run_csharp` don't mark the scene unsaved ([BRIDGE_GOTCHAS.md](BRIDGE_GOTCHAS.md) #24) | set `HasUnsavedChanges = true`, then save |
 | Everything dead, editor crashed/hung | sbox-cli has no editor to talk to | lifeline `read_log` / `get_compile_errors` |
 | "refused during play mode" | play mode active | `play_stop`, then retry |
 | Timeouts with the editor open | modal dialog blocking the main thread ("editor is blocked") | dismiss the dialog; if none, see GPU stall (gotcha #8) |

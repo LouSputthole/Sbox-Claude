@@ -2,7 +2,7 @@
 
 > Let non-coders build s&box games through conversation with Claude Code.
 
-## Status: v3.0.0
+## Status: v3.0.1
 
 **243 bridge tools / 28 toolsets / 7 lifeline / 278 handlers**, served by s&box's own
 **sbox-cli** next to Facepunch's 131 built-ins (374 tools on one connection, engine
@@ -10,6 +10,10 @@
 now matches or beats (`scripts/superseded.json`), and rewrote the skills for the two layers —
 see CHANGELOG `[3.0.0]` and [docs/V3-MIGRATION.md](docs/V3-MIGRATION.md). Run
 `get_bridge_status` for the installed live count — it's the assembly fingerprint.
+**v3.0.1 (2026-12-15): engine 26.12 removed the library system** (sbox-public `bba2d74`), so
+`Libraries/` is no longer compiled; the bridge installs into the project's own
+`Editor/ClaudeBridge/` (verified live on 26.12.15b: v3.0.0 files there compiled after one API fix,
+278 handlers, 387 tools on the connection).
 
 **Transport history:** v1 file IPC → v2 the editor's built-in HTTP MCP server
 (`127.0.0.1:7269/mcp`, July–Nov 2026) → **v3 sbox-cli** (`<engine>/bin/managed/sbox-cli.exe`,
@@ -74,11 +78,12 @@ sbox-claude/
 │   ├── emit-mcp-wrappers.mjs       # manifest → Editor/Mcp/*.cs + docs/TOOLSETS.md
 │   ├── audit-mcp-quality.mjs       # collision + description quality gate
 │   ├── audit-parity.mjs            # TS↔C# parity + version lock (CI)
-│   ├── verify-native-mcp.mjs       # live HTTP verify-gate (--port; check families incl. wave chains)
+│   ├── compile-check/              # offline addon compile against the installed engine (no editor)
+│   ├── verify-native-mcp.mjs       # v2-era live HTTP verify-gate (port 7269 — dead since Nov 2026)
 │   └── regen-graph.ps1             # knowledge-graph refresh (pass -RepoRoot explicitly)
 ├── sbox-mcp-server/                # TS server: legacy full surface + --lifeline mode
 │   └── src/tools/*.ts              # zod schemas = codegen SOURCE for the wrappers
-├── sbox-bridge-addon/Editor/       # the addon (synced into a project's Libraries/)
+├── sbox-bridge-addon/Editor/       # the addon (installed into a project's Editor/ClaudeBridge/)
 │   ├── MyEditorMenu.cs             # dispatch, registration, _sceneMutatingCommands
 │   ├── *Handlers.cs                # handler families (one file per domain)
 │   └── Mcp/                        # [McpTool] surface (generated + McpGate + screenshots)
@@ -86,24 +91,27 @@ sbox-claude/
 └── docs/                           # see docs/DOC-AUDIT.md for the full doc map
 ```
 
-The LIVE addon copy s&box actually compiles lives in a project, e.g.
-`Documents\s&box projects\untitled\Libraries\sboxskinsgg.claudebridge\` (Gravehold) — sync
-repo ↔ live copy when developing. **Never sync the repo `.sbproj` into a project copy.**
+The LIVE addon copy s&box actually compiles lives in a project's `Editor/ClaudeBridge/`
+(engine 26.12+; `install.ps1 -ProjectPath <project>` writes it) — sync repo ↔ live copy when
+developing. Pre-26.12 projects kept it in `Libraries/sboxskinsgg.claudebridge/`, which 26.12
+ignores.
 
 ## Dev workflow (the loop that works)
 
-1. Edit C# in the repo `sbox-bridge-addon/Editor/` (or generate: see below).
-2. Sync changed files to the live project's `Libraries/<bridge>/Editor/` — **absolute paths**
+1. Edit C# in the repo `sbox-bridge-addon/Editor/` (or generate: see below), then
+   `scripts/compile-check/compile-check.ps1 -EnginePath <s&box>` — compiles it against the
+   installed engine without an editor. 0 errors before going live.
+2. Sync changed files to the live project's `Editor/ClaudeBridge/` — **absolute paths**
    (background shells lose cwd; a relative `cp` fails silently and you test the old assembly).
-3. `restart_editor` (via native `call_tool`; works via lifeline/raw IPC too). The Libraries
-   file-watcher is unreliable for external edits (gotcha #9) — restart is THE recompile loop
+3. `restart_editor` (via native `call_tool`; works via lifeline/raw IPC too) if the change
+   doesn't hotload. External edits were unreliable on the old Libraries path (gotcha #9) — restart is THE recompile loop
    (~5-7 min on Gravehold). If the addon itself is compile-broken (bridge tools dead), kill +
    relaunch `sbox-dev.exe -project "<full path to the .sbproj FILE>"` via PowerShell — the
    directory form fails with a blocking native dialog (issue #14).
 4. Fingerprint: `get_bridge_status` → `handlerCount` must match the new registration count.
    Successful compiles log NOTHING; only failures log `Compile of 'X' Failed`.
-5. Verify live: `node scripts/verify-native-mcp.mjs` and/or `run_self_test` (8-step
-   create→render→screenshot→recompile→cleanup).
+5. Verify live: `run_self_test` (8-step create→render→screenshot→recompile→cleanup).
+   (`scripts/verify-native-mcp.mjs` still targets the removed 7269 HTTP server.)
 
 **Adding a tool → read [docs/ADDING-A-TOOL.md](docs/ADDING-A-TOOL.md).** Summary: one static
 `[McpTool]` method + 5-point XML summary + `<param>` docs on everything; ReadOnly only if it
@@ -128,21 +136,27 @@ hotload → compile check → TypeLibrary-load confirm. The verify-gate has caug
 bugs every release (see API differences below). Generated SANDBOXED game code ≠
 unsandboxed addon editor code.
 
-**Release**: bump `sbox-mcp-server/package.json` + `BridgeVersion` + plugin
-`plugin.json`/`.mcp.json` → `npm publish` → commit, push, tag → regen graph
-(`scripts/regen-graph.ps1 -RepoRoot <repo>`) → republish the addon via the s&box
-Asset Library GUI (Org sboxskinsgg, **IncludeSourceFiles=true** — false ships it broken).
+**Release**: bump `sbox-mcp-server/package.json` (+ lock) + `BridgeVersion` + plugin
+`plugin.json`/`.mcp.json` + marketplace.json + CHANGELOG → `node scripts/gen-codex-plugin.mjs`
+→ gates (`audit-parity`, `npm test`, compile-check) → `npm publish` → commit, push, tag → regen
+graph (`scripts/regen-graph.ps1 -RepoRoot <repo>`). Since 26.12 there is no Asset Library
+library channel: the addon ships through the repo + `install.ps1`/`install.sh`.
 
 ## Critical lessons learned
 
 ### Addon location & compilation
-- Addons go in the project's `Libraries/` folder, NOT global `sbox/addons/` (built-in only,
-  silently won't compile custom code).
+- **Engine 26.12+: the bridge goes in the project's own `Editor/ClaudeBridge/`.** 26.12 removed
+  the library system (sbox-public `bba2d74` "Iteration 17": "Removed the Library Manager and
+  library system"); `Libraries/` is not compiled. NOT global `sbox/addons/` either (compiled as
+  a base project at startup; a broken one hangs the editor).
+- In `Editor/` the bridge shares the project's editor assembly and `.sbproj` compiler settings:
+  same-named global types collide (CS0101), `TreatWarningsAsErrors` would fail on its
+  obsolete-API warnings.
 - s&box compiles **ALL `.cs` under `Editor/` including subfolders** — a duplicate `.cs`
   copy anywhere in the tree = `Ambiguity between 'X' and 'X'` = silent compile fail = the
   editor keeps running the OLD assembly. (`.bak` files are fine; real `.cs` dupes are not.)
-- Renaming a library FOLDER doesn't disable it — s&box compiles any `Libraries/*/` with a
-  `.sbproj`. To disable: rename the `.sbproj` (e.g. `.sbproj.disabled`).
+- Pre-26.12 only: renaming a library FOLDER doesn't disable it — s&box compiled any
+  `Libraries/*/` with a `.sbproj`. To disable: rename the `.sbproj` (e.g. `.sbproj.disabled`).
 - Never run TWO bridge copies at once: duplicate compiler-name crash at bootstrap, and both
   poll the same IPC dir (double-processed mutations).
 - All scene APIs **must run on the main editor thread** — timer callbacks queue work for a
@@ -175,6 +189,8 @@ Asset Library GUI (Org sboxskinsgg, **IncludeSourceFiles=true** — false ships 
 - **Runtime `ParticleEffect` components don't render** through the bridge, cloud `.vpcf`
   won't load by logical path, and the addon can't reach a particle compiler. Author
   particles in the editor's particle editor; `spawn_vpcf` plays compiled ones.
+- **`EditorScene.TakeHighResScreenshot` is gone (26.12)** — `Game.TakeHighResScreenshot(w,h)`
+  captures the edited scene outside play mode.
 - **`take_screenshot` is retired (v3)**: the built-in `camera_screenshot` renders a scene
   camera (Main Camera by default) and `editor_camera_screenshot` the viewport. Use
   `screenshot_from` / `screenshot_orbit` to frame a target; `capture_view` for play mode

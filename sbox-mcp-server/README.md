@@ -11,13 +11,13 @@ If you use Claude Code, the easiest install is the companion plugin. It register
 /plugin install sbox-claude
 ```
 
-You still need to install the s&box-side **bridge addon** into your project's `Libraries/` folder (see step 1 below). The plugin handles the Claude side; the addon handles the s&box side.
+You still need to install the s&box-side **bridge addon** into your project's `Editor/ClaudeBridge/` folder (see step 1 below). The plugin handles the Claude side; the addon handles the s&box side.
 
 ## Manual install — three steps
 
 ### 1. Install the bridge addon in s&box
 
-The bridge addon runs inside the s&box editor and receives commands from this MCP server. It MUST live inside a project's `Libraries/` folder — putting it in s&box's global `addons/` will silently fail to compile.
+The bridge addon runs inside the s&box editor and receives commands from this MCP server. It MUST live inside a project's own `Editor/` folder (the installer uses `Editor/ClaudeBridge/`; s&box 26.12 stopped compiling `Libraries/`) — putting it in s&box's global `addons/` hangs the editor at startup.
 
 ```powershell
 git clone https://github.com/LouSputthole/Sbox-Claude.git
@@ -124,7 +124,7 @@ The companion plugin's `sbox-build-feature` skill encodes this workflow plus the
 ## Requirements
 
 - **Node.js 18+**
-- **s&box** with the bridge addon installed in your project's `Libraries/` folder
+- **s&box** with the bridge addon installed in your project's `Editor/ClaudeBridge/` folder
 - **Claude Code**
 
 ## Documentation
