@@ -145,9 +145,10 @@ if (JSON.stringify(serverNames) !== JSON.stringify(["sbox", "sbox-lifeline"])) {
 }
 
 const nativeServer = mcp.mcpServers?.sbox;
-if (nativeServer?.type !== "http") fail("native sbox MCP server must use HTTP");
-if (nativeServer?.url !== "http://127.0.0.1:7269/mcp") {
-  fail("native sbox MCP URL drifted");
+// v3: the editor's HTTP server (port 7269) is gone; the sbox server is the pinned sbox-cli launcher.
+if (nativeServer?.command !== "npx") fail("native sbox MCP server must launch through npx");
+if (JSON.stringify(nativeServer?.args) !== JSON.stringify(["-y", "sbox-mcp-server@" + manifest.version, "--cli"])) {
+  fail("native sbox MCP args must exactly match the pinned --cli launcher invocation");
 }
 if (nativeServer?.enabled !== true) {
   fail("native sbox MCP server must be enabled by default");
