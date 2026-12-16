@@ -32,7 +32,7 @@ public static class ClaudeBridge
 
 	// Bridge build version — surfaced in status.json + the Status menu so a
 	// marketplace-addon-vs-MCP-server skew is visible at a glance.
-	internal const string BridgeVersion = "3.0.0";
+	internal const string BridgeVersion = "3.0.1";
 
 	// status.json doubles as a heartbeat. _startedAtIso is stamped once at start;
 	// the heartbeat timestamp is refreshed from the frame loop at most once per
@@ -54,6 +54,15 @@ public static class ClaudeBridge
 	// says so via `blockedBy` instead of looking identical to a crash (issue #14).
 	private static long _lastFrameTicksUtc;
 	private const double MainThreadStallMs = 5000;
+
+	// Since engine 26.12 the bridge lives in the project's own Editor/ folder (install.ps1 puts it
+	// in Editor/ClaudeBridge/), so project-code scanners must skip it like they skip Libraries/.
+	internal static bool IsBridgeOrPackageSource( string path )
+	{
+		var f = path.Replace( '\\', '/' );
+		return f.IndexOf( "/Libraries/", StringComparison.OrdinalIgnoreCase ) >= 0
+			|| f.IndexOf( "/Editor/ClaudeBridge/", StringComparison.OrdinalIgnoreCase ) >= 0;
+	}
 
 	// Request-file bookkeeping (issues #19 / #20). When the poller picks a request up it
 	// RENAMES req_<id>.json → req_<id>.json.processing (atomic, same directory) instead
@@ -986,7 +995,7 @@ public static class ClaudeBridge
 		// (no protocolVersion field) are accepted as v1.
 		if ( root.TryGetProperty( "protocolVersion", out var pvProp ) && pvProp.ValueKind == JsonValueKind.Number
 			&& pvProp.TryGetInt32( out var pv ) && pv > IpcProtocolVersion )
-			return MakeError( id, $"Request uses IPC protocol v{pv} but this addon (v{BridgeVersion}) speaks v{IpcProtocolVersion} — update the addon in Libraries/ or pin sbox-mcp-server to a matching version." );
+			return MakeError( id, $"Request uses IPC protocol v{pv} but this addon (v{BridgeVersion}) speaks v{IpcProtocolVersion} — update the bridge in the project's Editor/ClaudeBridge/ folder or pin sbox-mcp-server to a matching version." );
 
 		if ( string.IsNullOrEmpty( command ) )
 			return MakeError( id, "Missing 'command'" );
@@ -4935,7 +4944,7 @@ public class NetworkingLintHandler : IBridgeHandler
 		var files = Directory.GetFiles( scanDir, "*.cs", SearchOption.AllDirectories )
 			.Where( f => f.IndexOf( "\\obj\\", StringComparison.OrdinalIgnoreCase ) < 0
 					  && f.IndexOf( "/obj/", StringComparison.OrdinalIgnoreCase ) < 0
-					  && f.IndexOf( "Libraries", StringComparison.OrdinalIgnoreCase ) < 0 )
+					  && !ClaudeBridge.IsBridgeOrPackageSource( f ) )
 			.ToList();
 
 		var rxAuthField  = new System.Text.RegularExpressions.Regex( @"\[Sync\]\s*public", System.Text.RegularExpressions.RegexOptions.IgnoreCase );
@@ -4995,7 +5004,7 @@ public class SandboxLintHandler : IBridgeHandler
 					  && f.IndexOf( "/obj/",    StringComparison.OrdinalIgnoreCase ) < 0
 					  && f.IndexOf( "\\bin\\",  StringComparison.OrdinalIgnoreCase ) < 0
 					  && f.IndexOf( "/bin/",    StringComparison.OrdinalIgnoreCase ) < 0
-					  && f.IndexOf( "Libraries", StringComparison.OrdinalIgnoreCase ) < 0 )
+					  && !ClaudeBridge.IsBridgeOrPackageSource( f ) )
 			.ToList();
 
 		// Detection table — each entry: (regex, advice)
@@ -5656,11 +5665,12 @@ public class TakeScreenshotHandler : IBridgeHandler
 
 		try
 		{
-			EditorScene.TakeHighResScreenshot( 1920, 1080 );
+			// 26.12 removed EditorScene.TakeHighResScreenshot; Game.TakeHighResScreenshot captures the edited scene outside play mode.
+			Sandbox.Game.TakeHighResScreenshot( 1920, 1080 );
 			return Task.FromResult<object>( new
 			{
 				taken = true,
-				note  = "Screenshot taken via EditorScene.TakeHighResScreenshot(1920, 1080)",
+				note  = "Screenshot taken via Game.TakeHighResScreenshot(1920, 1080)",
 				path  = path ?? "<default editor location>"
 			} );
 		}
@@ -8910,7 +8920,12 @@ public class ListLibrariesHandler : IBridgeHandler
 		{
 			return Task.FromResult<object>( new { error = $"list_libraries failed: {ex.Message}" } );
 		}
-		return Task.FromResult<object>( new { count = libs.Count, libraries = libs } );
+		return Task.FromResult<object>( new
+		{
+			count = libs.Count,
+			libraries = libs,
+			note = "s&box 26.12 removed the library system: nothing under Libraries/ is compiled or loaded any more. Code there must move into the project's own Code/ (runtime) or Editor/ (editor-only) folder."
+		} );
 	}
 }
 
