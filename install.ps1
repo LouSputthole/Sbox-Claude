@@ -1,17 +1,18 @@
 <#
 .SYNOPSIS
-    Installs the s&box Claude Bridge into your project's Libraries folder.
+    Installs the s&box Claude Bridge into your project's Editor/ClaudeBridge folder.
 
 .DESCRIPTION
-    The bridge addon MUST live inside an s&box PROJECT's Libraries folder.
-    Putting it in s&box's global addons folder will NOT work — those addons
-    are built-in only and will not compile custom C#.
+    s&box 26.12 removed the library system: nothing in a project's Libraries/ folder is
+    compiled any more. The bridge is editor code, so it now lives in the project's own
+    Editor/ folder (the project's editor project), in Editor/ClaudeBridge/. Never put it in
+    s&box's global addons folder.
 
     This installer:
       1. Locates your s&box project (auto-detects or use -ProjectPath)
-      2. Creates <Project>/Libraries/claudebridge/{Editor/}
-      3. Copies the .sbproj and MyEditorMenu.cs into it
-      4. Tells s&box to regenerate its .csproj files on next launch
+      2. Replaces <Project>/Editor/ClaudeBridge/ with the repo's sbox-bridge-addon/Editor/*.cs
+      3. Refuses if another bridge copy is already under Editor/ (it would compile twice)
+      4. Disables an old Libraries/*claudebridge* copy by renaming its .sbproj (deletes nothing)
       5. Optionally cleans up any old broken install under sbox/addons/
 
 .EXAMPLE
@@ -111,45 +112,55 @@ Write-Host ""
 
 # ── Locate addon source ───────────────────────────────────────────
 $scriptDir   = Split-Path -Parent $MyInvocation.MyCommand.Path
-$addonSource = Join-Path $scriptDir "sbox-bridge-addon"
+$addonEditor = Join-Path $scriptDir "sbox-bridge-addon\Editor"
 
-if (-not (Test-Path $addonSource)) {
-    Write-Host "Cannot find sbox-bridge-addon folder beside install.ps1." -ForegroundColor Red
+if (-not (Test-Path (Join-Path $addonEditor "MyEditorMenu.cs"))) {
+    Write-Host "Cannot find sbox-bridge-addon\Editor\MyEditorMenu.cs beside install.ps1." -ForegroundColor Red
     Write-Host "Run this script from the root of the sbox-claude repo." -ForegroundColor Yellow
     exit 1
 }
 
-$srcSbproj = Join-Path $addonSource "claudebridge.sbproj"
-$srcCs     = Join-Path $addonSource "Editor\MyEditorMenu.cs"
+# ── Install into <Project>/Editor/ClaudeBridge ────────────────────
+# s&box 26.12 removed the library system: Libraries/ is no longer compiled. The project's own
+# Editor/ folder (its editor project, subfolders included) is where editor code compiles now.
+$editorRoot = Join-Path $ProjectPath "Editor"
+$destDir    = Join-Path $editorRoot "ClaudeBridge"
 
-if (-not (Test-Path $srcSbproj)) { Write-Host "Missing: $srcSbproj" -ForegroundColor Red; exit 1 }
-if (-not (Test-Path $srcCs))     { Write-Host "Missing: $srcCs"     -ForegroundColor Red; exit 1 }
-
-# ── Install into project's Libraries folder ───────────────────────
-$libsDir   = Join-Path $ProjectPath "Libraries"
-$destDir   = Join-Path $libsDir "claudebridge"
-$editorDir = Join-Path $destDir "Editor"
-
-New-Item -ItemType Directory -Force -Path $libsDir   | Out-Null
-New-Item -ItemType Directory -Force -Path $destDir   | Out-Null
-New-Item -ItemType Directory -Force -Path $editorDir | Out-Null
-
-Copy-Item $srcSbproj (Join-Path $destDir "claudebridge.sbproj")  -Force
-Copy-Item $srcCs     (Join-Path $editorDir "MyEditorMenu.cs")    -Force
-
-# If s&box previously scaffolded a stale .csproj here, delete it so the editor regenerates
-# one against the local s&box install path. This is the file that has hardcoded "A:\SteamLibrary"
-# paths and is the #1 source of "Compile of local.<project>.editor Failed" errors after a move.
-$staleCsproj = Join-Path $editorDir "claudebridge.editor.csproj"
-if (Test-Path $staleCsproj) {
-    Remove-Item $staleCsproj -Force
-    Write-Host "Removed stale claudebridge.editor.csproj (s&box will regenerate it)" -ForegroundColor Yellow
+# A second bridge copy anywhere else under Editor/ would compile twice (CS0101/CS0229 ambiguity
+# errors, and then none of the project's code loads). Refuse rather than guess which to delete.
+$otherCopies = @(Get-ChildItem $editorRoot -Recurse -Filter "MyEditorMenu.cs" -ErrorAction SilentlyContinue |
+    Where-Object { -not $_.FullName.StartsWith($destDir + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase) })
+if ($otherCopies.Count -gt 0) {
+    Write-Host "Another copy of the bridge is already in this project's Editor folder:" -ForegroundColor Red
+    $otherCopies | ForEach-Object { Write-Host ("  {0}" -f $_.DirectoryName) -ForegroundColor White }
+    Write-Host "Delete that folder (or move it out of the project), then re-run." -ForegroundColor Yellow
+    exit 1
 }
 
-Write-Host "Installed:" -ForegroundColor Green
-Write-Host ("  {0}" -f (Join-Path $destDir "claudebridge.sbproj")) -ForegroundColor White
-Write-Host ("  {0}" -f (Join-Path $editorDir "MyEditorMenu.cs")) -ForegroundColor White
+# Replace the folder wholesale so files removed upstream don't linger and compile.
+if (Test-Path $destDir) { Remove-Item -Recurse -Force $destDir }
+$copied = 0
+Get-ChildItem $addonEditor -Recurse -File -Filter "*.cs" | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' } | ForEach-Object {
+    $target = Join-Path $destDir $_.FullName.Substring($addonEditor.Length).TrimStart('\')
+    New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
+    Copy-Item $_.FullName $target -Force
+    $copied++
+}
+Write-Host ("Installed {0} files into {1}" -f $copied, $destDir) -ForegroundColor Green
 Write-Host ""
+
+# ── Disable a stale Libraries/ copy ───────────────────────────────
+# 26.12 ignores Libraries/, but an older engine would compile it next to Editor/ClaudeBridge and
+# fail on duplicate types. Renaming the .sbproj disables it on every engine and deletes nothing.
+$libsDir = Join-Path $ProjectPath "Libraries"
+if (Test-Path $libsDir) {
+    Get-ChildItem $libsDir -Directory | Where-Object { $_.Name -like "*claudebridge*" } | ForEach-Object {
+        Get-ChildItem $_.FullName -Filter "*.sbproj" | ForEach-Object {
+            Rename-Item $_.FullName ($_.Name + ".disabled")
+            Write-Host ("Disabled old library copy: {0} (safe to delete that folder)" -f $_.DirectoryName) -ForegroundColor Yellow
+        }
+    }
+}
 
 # ── Detect and warn about old wrong-location installs ─────────────
 $badInstalls = @()
@@ -183,16 +194,15 @@ if ($badInstalls.Count -gt 0) {
 Write-Host "Installation successful." -ForegroundColor Green
 Write-Host ""
 Write-Host "Next steps:" -ForegroundColor Cyan
-Write-Host "  1. Open or restart s&box and load this project." -ForegroundColor White
-Write-Host "  2. Open the dock: View -> Claude Bridge." -ForegroundColor White
-Write-Host "     The dock MUST be visible for the bridge to process requests." -ForegroundColor Yellow
-Write-Host "  3. Register the MCP server with Claude Code (one-time):" -ForegroundColor White
-Write-Host ('       claude mcp add sbox -- node "{0}\sbox-mcp-server\dist\index.js"' -f $scriptDir) -ForegroundColor Green
-Write-Host "     (or, if you prefer npm: claude mcp add sbox -- npx sbox-mcp-server)" -ForegroundColor White
-Write-Host "  4. In Claude Code, ask: 'check the bridge status'" -ForegroundColor White
+Write-Host "  1. With the project open in s&box, the editor recompiles the Editor folder by itself." -ForegroundColor White
+Write-Host "     If the bridge tools don't appear, restart the editor once." -ForegroundColor White
+Write-Host "  2. Connect Claude Code (one-time), either the plugin:" -ForegroundColor White
+Write-Host "       /plugin marketplace add LouSputthole/Sbox-Claude" -ForegroundColor Green
+Write-Host "       /plugin install sbox-claude" -ForegroundColor Green
+Write-Host "     or manually:  claude mcp add sbox -- npx -y sbox-mcp-server@3 --cli" -ForegroundColor Green
+Write-Host "  3. Start Claude Code in the project folder and ask: 'check the bridge status'" -ForegroundColor White
 Write-Host ""
-Write-Host "If the dock doesn't appear after restart, check:" -ForegroundColor Yellow
-Write-Host "  <sbox>\logs\sbox-dev.log" -ForegroundColor White
-Write-Host "  for any 'Compile of local.<project>.editor Failed' lines and report" -ForegroundColor White
-Write-Host "  them at https://github.com/lousputthole/sbox-claude/issues" -ForegroundColor White
+Write-Host "If the bridge tools are missing, ask for compile_status (or the lifeline's" -ForegroundColor Yellow
+Write-Host "get_compile_errors), or look in <sbox>\logs\sbox-dev.log for compile errors, and report" -ForegroundColor Yellow
+Write-Host "them at https://github.com/lousputthole/sbox-claude/issues" -ForegroundColor Yellow
 Write-Host ""
