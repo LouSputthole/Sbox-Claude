@@ -99,6 +99,9 @@ if (-not (Test-Path $ProjectPath)) {
     exit 1
 }
 
+# Full path: the duplicate check below compares it with FullName, so "..\game" or "C:/game" must match too.
+$ProjectPath = (Get-Item -LiteralPath $ProjectPath).FullName.TrimEnd('\')
+
 $sbprojFile = Get-ChildItem $ProjectPath -Filter "*.sbproj" -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $sbprojFile) {
     Write-Host "No .sbproj found in: $ProjectPath" -ForegroundColor Red
@@ -156,7 +159,7 @@ $libsDir = Join-Path $ProjectPath "Libraries"
 if (Test-Path $libsDir) {
     Get-ChildItem $libsDir -Directory | Where-Object { $_.Name -like "*claudebridge*" } | ForEach-Object {
         Get-ChildItem $_.FullName -Filter "*.sbproj" | ForEach-Object {
-            Rename-Item $_.FullName ($_.Name + ".disabled")
+            Move-Item $_.FullName ($_.FullName + ".disabled") -Force
             Write-Host ("Disabled old library copy: {0} (safe to delete that folder)" -f $_.DirectoryName) -ForegroundColor Yellow
         }
     }

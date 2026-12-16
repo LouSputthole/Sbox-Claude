@@ -27,6 +27,7 @@ stopped loading.
 - Compile error on 26.12: `EditorScene.TakeHighResScreenshot` was removed; the legacy
   `take_screenshot` handler now calls `Game.TakeHighResScreenshot`, which captures the edited
   scene outside play mode.
+- `install.ps1` / `install.sh` accept relative and forward-slash project paths.
 - `scripts/validate-codex-release.mjs` still required the removed port-7269 HTTP entry, so the
   Codex release gate failed on 3.0.0.
 

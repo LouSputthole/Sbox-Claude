@@ -84,6 +84,7 @@ if [[ ! -d "$PROJECT_PATH" ]]; then
     echo "Project path not found: $PROJECT_PATH"
     exit 1
 fi
+PROJECT_PATH="$(cd "$PROJECT_PATH" && pwd)"  # absolute: the copy below runs from another folder
 if ! compgen -G "$PROJECT_PATH/*.sbproj" > /dev/null; then
     echo "No .sbproj in: $PROJECT_PATH"
     echo "Doesn't look like an s&box project folder."
