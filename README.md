@@ -146,7 +146,7 @@ Three steps. Needs s&box's November 2026 update or newer (it ships sbox-cli). No
 > **Using Codex instead of Claude Code?** Install the first-party **[s&box Codex Bridge](plugins/sbox-codex-bridge/)** from this repository. It packages the same bridge, MCP servers, API brain, cookbook, and workflows for Codex:
 >
 > ```bash
-> codex plugin marketplace add LouSputthole/Sbox-Claude --ref codex-v3.0.0
+> codex plugin marketplace add LouSputthole/Sbox-Claude --ref codex-v3.0.1
 > codex plugin add sbox-codex-bridge@sboxskins
 > ```
 >
