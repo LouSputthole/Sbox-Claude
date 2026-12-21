@@ -59,7 +59,7 @@ The plugin's `.mcp.json` wires **both servers** for you — `sbox` (`npx -y sbox
 ### Option B — manual registration with the launcher
 
 ```bash
-claude mcp add sbox -- npx -y sbox-mcp-server@3 --cli
+claude mcp add sbox -- npx -y sbox-mcp-server@3.0.1 --cli
 ```
 
 The launcher looks for sbox-cli via `SBOX_CLI_PATH`, then the `FACEPUNCH_ENGINE` variable the s&box launcher sets, then every Steam library.
@@ -77,7 +77,7 @@ Start Claude Code **from your project folder** with the editor open: sbox-cli co
 sbox-cli talks to the editor process, so when the editor crashes or hangs **every tool goes with it**. The lifeline is a slim stdio server that answers "why did the editor crash" when nothing else can — `read_log`, `get_compile_errors`, `search_docs`, `get_doc_page`, `list_doc_categories`, `run_self_test`, `get_bridge_status`:
 
 ```bash
-claude mcp add sbox-lifeline -- npx -y sbox-mcp-server@3 --lifeline
+claude mcp add sbox-lifeline -- npx -y sbox-mcp-server@3.0.1 --lifeline
 ```
 
 Plugin users already have it (Option A wires it).
@@ -115,7 +115,7 @@ Now that you're connected:
 ## Updating
 
 - **Bridge code:** `git pull` in your clone and run the installer again; it replaces `Editor/ClaudeBridge/`. New `[McpTool]` methods hot-register within seconds of a clean compile — no re-registration needed on the Claude side.
-- **Launcher + lifeline:** `npx -y sbox-mcp-server@3` fetches the latest 3.x on first use (the plugin pins the exact release).
+- **Launcher + lifeline:** `npx -y sbox-mcp-server@3.0.1` runs that exact release, the same pin the plugin uses. Bump it when you update the bridge.
 - **sbox-cli:** ships with s&box, so it updates with the engine.
 - **Plugin:** update through Claude Code's plugin manager.
 
@@ -128,11 +128,13 @@ Step 1 above already installs from source. Other installer options:
 ```powershell
 .\install.ps1 -ListProjects        # show projects, then exit
 .\install.ps1 -RemoveStaleAddons   # also delete old <sbox>/addons/ installs
+.\install.ps1 -Lean                # verification tools only (~107 instead of 243)
 ```
 
 ```bash
 ./install.sh --list                 # show projects
 ./install.sh --remove-stale         # also clean old addons-folder installs
+./install.sh --lean                 # verification tools only (~107 instead of 243)
 ```
 
 To check that the addon compiles against your installed engine without opening the editor (handy right after an engine update): `.\scripts\compile-check\compile-check.ps1 -EnginePath "<s&box folder>"`. It needs any .NET SDK and an editor that has started once on that engine build.

@@ -11,6 +11,7 @@
 #   ./install.sh /path/to/your/sbox/project      # Explicit project path
 #   ./install.sh --list                          # List projects, then exit
 #   ./install.sh --remove-stale                  # Also delete old wrong-location installs
+#   ./install.sh --lean                          # Verification tools only (see sbox-bridge-addon/lean-exclude.txt)
 
 set -euo pipefail
 
@@ -20,12 +21,14 @@ PROJECTS_ROOT="${HOME}/Documents/s&box projects"
 
 REMOVE_STALE=0
 LIST_ONLY=0
+LEAN=0
 PROJECT_PATH=""
 
 for arg in "$@"; do
     case "$arg" in
         --remove-stale) REMOVE_STALE=1 ;;
         --list)         LIST_ONLY=1 ;;
+        --lean)         LEAN=1 ;;
         -*)             echo "Unknown flag: $arg" >&2; exit 1 ;;
         *)              PROJECT_PATH="$arg" ;;
     esac
@@ -122,6 +125,11 @@ rm -rf "$DEST_DIR"
 mkdir -p "$DEST_DIR"
 (cd "$ADDON_EDITOR" && find . -name '*.cs' -not -path '*/bin/*' -not -path '*/obj/*' -print0 \
     | while IFS= read -r -d '' f; do mkdir -p "$DEST_DIR/$(dirname "$f")"; cp -f "$f" "$DEST_DIR/$f"; done)
+if [[ "$LEAN" -eq 1 ]]; then
+    # Lean: drop the scene-building toolset wrappers; handlers stay, the tools just aren't exposed.
+    grep -v '^#' "$ADDON_SOURCE/lean-exclude.txt" | while read -r f; do [[ -n "$f" ]] && rm -f "$DEST_DIR/Mcp/$f"; done
+    echo "Lean install: scene-building toolsets left out (re-run without --lean for all tools)."
+fi
 echo "Installed $(find "$DEST_DIR" -name '*.cs' | wc -l | tr -d ' ') files into $DEST_DIR"
 echo ""
 
@@ -169,7 +177,7 @@ echo "     If the bridge tools don't appear, restart the editor once."
 echo "  2. Connect Claude Code (one-time), either the plugin:"
 echo "       /plugin marketplace add LouSputthole/Sbox-Claude"
 echo "       /plugin install sbox-claude"
-echo "     or manually:  claude mcp add sbox -- npx -y sbox-mcp-server@3 --cli"
+echo "     or manually:  claude mcp add sbox -- npx -y sbox-mcp-server@3.0.1 --cli"
 echo "  3. Start Claude Code in the project folder and ask: 'check the bridge status'"
 echo ""
 echo "If the bridge tools are missing, ask for compile_status (or the lifeline's"

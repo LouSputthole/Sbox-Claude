@@ -36,7 +36,7 @@ Claude Code connects to the **live s&box editor** through **sbox-cli**, the agen
 
 ## What's new in v3.0.0
 
-- **Runs on sbox-cli.** The plugin's `sbox` server is `npx -y sbox-mcp-server@3 --cli`, which
+- **Runs on sbox-cli.** The plugin's `sbox` server is `npx -y sbox-mcp-server@3.0.1 --cli`, which
   finds `<engine>/bin/managed/sbox-cli.exe` and connects to your open editor. Configs pointing
   at `http://127.0.0.1:7269/mcp` no longer work: s&box removed that server.
 - **Best of both.** One connection, 374 tools: Facepunch's built-ins (scene edits with undo,
@@ -121,9 +121,9 @@ Upgrading from v1.x? **[docs/V2-MIGRATION.md](docs/V2-MIGRATION.md)** is the mig
 | Piece | What it is | Where it lives |
 |---|---|---|
 | **sbox-cli** | Facepunch's official agent connection. Talks to a running editor over a per-user named pipe and serves every `[McpTool]` in it. Gated by Project Settings → AI → Enable MCP Communication (on by default) | ships with s&box (`<engine>/bin/managed/`) |
-| **Launcher** | `sbox-mcp-server --cli` finds sbox-cli (`SBOX_CLI_PATH`, `FACEPUNCH_ENGINE`, every Steam library) and hands stdio to `sbox-cli --connect`, so the plugin needs no machine-specific path | npm package `sbox-mcp-server@3` |
+| **Launcher** | `sbox-mcp-server --cli` finds sbox-cli (`SBOX_CLI_PATH`, `FACEPUNCH_ENGINE`, every Steam library) and hands stdio to `sbox-cli --connect`, so the plugin needs no machine-specific path | npm package `sbox-mcp-server@3.0.1` |
 | **Editor code** | The bridge: C# editor code whose 243 tools are `[McpTool]` methods the engine discovers, each dispatching into the bridge's handler layer on the main editor thread | your **project's `Editor/ClaudeBridge/` folder** (compiled as part of the project's editor code), installed by `install.ps1` / `install.sh` |
-| **Lifeline server** *(recommended)* | A slim stdio server for editor-down diagnostics; sbox-cli dies with the editor, the lifeline doesn't | npm package `sbox-mcp-server@3`, run with `--lifeline` |
+| **Lifeline server** *(recommended)* | A slim stdio server for editor-down diagnostics; sbox-cli dies with the editor, the lifeline doesn't | npm package `sbox-mcp-server@3.0.1`, run with `--lifeline` |
 
 **Invocation pattern.** sbox-cli's `tools/list` shows only the entry points (`search_tools`, `list_toolsets`, `describe_toolset`, `call_tool`, `call_tools`, `editor_status`, `instance_status`, `read_console`); everything else, built-in or bridge, is discovered live:
 
@@ -152,15 +152,15 @@ Three steps. Needs s&box's November 2026 update or newer (it ships sbox-cli). No
 >
 > Start a new Codex session after installation. The plugin README covers prerequisites, updates, uninstalling, and editor-addon setup.
 
-1. **Install the editor code** — s&box 26.12 removed the Library Manager and the library system, so nothing in a project's `Libraries/` folder is compiled any more. Clone this repo and run `.\install.ps1` (Windows) or `./install.sh` (add the project path if you have more than one). It copies the bridge into `<your-project>/Editor/ClaudeBridge/`, where the project's own editor code compiles, and disables any old `Libraries/*claudebridge*` copy. Never put it in s&box's global `addons/` folder: current engine builds compile that folder at startup and an old copy there hangs the editor ("Base projects failed to compile").
+1. **Install the editor code** — s&box 26.12 removed the Library Manager and the library system, so nothing in a project's `Libraries/` folder is compiled any more. Clone this repo and run `.\install.ps1` (Windows) or `./install.sh` (add the project path if you have more than one). It copies the bridge into `<your-project>/Editor/ClaudeBridge/`, where the project's own editor code compiles, and disables any old `Libraries/*claudebridge*` copy. Never put it in s&box's global `addons/` folder: current engine builds compile that folder at startup and an old copy there hangs the editor ("Base projects failed to compile"). Building your world from code? Add `-Lean` / `--lean`: it keeps the screenshot, playtest, multiplayer, recording, checkpoint and inspection tools and leaves out the scene-building scaffolds (list in `sbox-bridge-addon/lean-exclude.txt`).
 2. **Connect Claude Code** through s&box's sbox-cli (from your project folder, with the editor open):
    ```bash
-   claude mcp add sbox -- npx -y sbox-mcp-server@3 --cli
+   claude mcp add sbox -- npx -y sbox-mcp-server@3.0.1 --cli
    # or, without Node: claude mcp add sbox -- "<s&box folder>/bin/managed/sbox-cli.exe" --connect
    ```
 3. **(Recommended) Add the lifeline** — the editor-down diagnostics server. sbox-cli dies with the editor; the lifeline answers "why did the editor crash" when nothing else can:
    ```bash
-   claude mcp add sbox-lifeline -- npx -y sbox-mcp-server@3 --lifeline
+   claude mcp add sbox-lifeline -- npx -y sbox-mcp-server@3.0.1 --lifeline
    ```
 
 **Prefer the plugin?** `/plugin marketplace add LouSputthole/Sbox-Claude` then `/plugin install sbox-claude` — the plugin's `.mcp.json` wires **both** servers (sbox-cli launcher + lifeline) for you and ships the cookbook brain, agent and workflow skills. You still install the editor addon (step 1).

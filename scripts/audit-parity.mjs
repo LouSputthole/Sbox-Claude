@@ -203,6 +203,16 @@ if (!allSame || versionValues.length < 6) {
   failures.push(`VERSION MISMATCH: ${detail}`);
 }
 
+// 4g. Install commands users copy must pin the exact release: an unpinned @3 pulls whatever
+// 3.x is newest, which reviewers rightly flag as unpinned code.
+const PIN_DOCS = ["README.md", "INSTALL.md", "TROUBLESHOOTING.md", "install.ps1", "install.sh",
+  "docs/asset-library-listing.md", "docs/AGENT-GUIDE.md", "docs/FAQ.md"];
+for (const rel of PIN_DOCS) {
+  for (const m of readFile(join(ROOT, rel)).matchAll(/sbox-mcp-server@([\w.]+)/g)) {
+    if (m[1] !== pkgVersion && m[1] !== "latest") failures.push(`UNPINNED install command in ${rel}: sbox-mcp-server@${m[1]} (expected @${pkgVersion})`);
+  }
+}
+
 // ---------------------------------------------------------------------------
 // 5. Report
 // ---------------------------------------------------------------------------

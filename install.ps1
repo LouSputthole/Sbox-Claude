@@ -27,6 +27,10 @@
     # Lists all projects it can see, then exits
 
 .EXAMPLE
+    .\install.ps1 -Lean
+    # Verification tools only; leaves out the toolsets in sbox-bridge-addon\lean-exclude.txt
+
+.EXAMPLE
     .\install.ps1 -RemoveStaleAddons
     # Also deletes any old install under <sbox>/addons/sbox-bridge-addon
 #>
@@ -34,7 +38,8 @@
 param(
     [string]$ProjectPath = "",
     [switch]$ListProjects,
-    [switch]$RemoveStaleAddons
+    [switch]$RemoveStaleAddons,
+    [switch]$Lean
 )
 
 $ErrorActionPreference = "Stop"
@@ -143,13 +148,20 @@ if ($otherCopies.Count -gt 0) {
 # Replace the folder wholesale so files removed upstream don't linger and compile.
 if (Test-Path $destDir) { Remove-Item -Recurse -Force $destDir }
 $copied = 0
-Get-ChildItem $addonEditor -Recurse -File -Filter "*.cs" | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' } | ForEach-Object {
+# Lean: skip the scene-building toolset wrappers; handlers stay, the tools just aren't exposed.
+$leanSkip = @()
+if ($Lean) {
+    $leanSkip = @(Get-Content (Join-Path $scriptDir "sbox-bridge-addon\lean-exclude.txt") |
+        Where-Object { $_ -and -not $_.StartsWith("#") } | ForEach-Object { Join-Path $addonEditor "Mcp\$_" })
+}
+Get-ChildItem $addonEditor -Recurse -File -Filter "*.cs" | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' -and $leanSkip -notcontains $_.FullName } | ForEach-Object {
     $target = Join-Path $destDir $_.FullName.Substring($addonEditor.Length).TrimStart('\')
     New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
     Copy-Item $_.FullName $target -Force
     $copied++
 }
 Write-Host ("Installed {0} files into {1}" -f $copied, $destDir) -ForegroundColor Green
+if ($Lean) { Write-Host "Lean install: scene-building toolsets left out (re-run without -Lean for all tools)." -ForegroundColor Yellow }
 Write-Host ""
 
 # ── Disable a stale Libraries/ copy ───────────────────────────────
@@ -202,7 +214,7 @@ Write-Host "     If the bridge tools don't appear, restart the editor once." -Fo
 Write-Host "  2. Connect Claude Code (one-time), either the plugin:" -ForegroundColor White
 Write-Host "       /plugin marketplace add LouSputthole/Sbox-Claude" -ForegroundColor Green
 Write-Host "       /plugin install sbox-claude" -ForegroundColor Green
-Write-Host "     or manually:  claude mcp add sbox -- npx -y sbox-mcp-server@3 --cli" -ForegroundColor Green
+Write-Host "     or manually:  claude mcp add sbox -- npx -y sbox-mcp-server@3.0.1 --cli" -ForegroundColor Green
 Write-Host "  3. Start Claude Code in the project folder and ask: 'check the bridge status'" -ForegroundColor White
 Write-Host ""
 Write-Host "If the bridge tools are missing, ask for compile_status (or the lifeline's" -ForegroundColor Yellow

@@ -1,0 +1,19 @@
+# Toolset wrapper files the lean install (install.ps1 -Lean / install.sh --lean) leaves out.
+# Lean keeps verification: screenshots, playtest, debug, discovery, play mode, workflow
+# checkpoints, validation, components, networking + multiplayer harness, recording,
+# GameObject/scene/asset inspection. Handlers stay installed; only these tools are hidden.
+# One file name per line, relative to sbox-bridge-addon/Editor/Mcp/.
+BridgeScaffoldGameplayTools.cs
+BridgeScaffoldPolishTools.cs
+BridgeWorldTools.cs
+BridgeVisualsTools.cs
+BridgeCharacterTools.cs
+BridgeNpcTools.cs
+BridgeVehicleTools.cs
+BridgeUiTools.cs
+BridgeAudioTools.cs
+BridgeMaterialTools.cs
+BridgePrefabTools.cs
+BridgePhysicsTools.cs
+BridgeBatchTools.cs
+BridgeNavigationTools.cs

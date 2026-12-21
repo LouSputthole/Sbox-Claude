@@ -335,11 +335,11 @@ Method C, manual / any MCP client. Point your client at s&box's own CLI, either 
 
 or through our launcher, which finds the s&box folder for you (needs Node.js 18+):
 
-    claude mcp add sbox -- npx -y sbox-mcp-server@3 --cli
+    claude mcp add sbox -- npx -y sbox-mcp-server@3.0.1 --cli
 
 Recommended, add the lifeline, the editor-down diagnostics server:
 
-    claude mcp add sbox-lifeline -- npx -y sbox-mcp-server@3 --lifeline
+    claude mcp add sbox-lifeline -- npx -y sbox-mcp-server@3.0.1 --lifeline
 
 Start your AI from your project folder with the editor open: sbox-cli connects to the editor that has that project open.
 

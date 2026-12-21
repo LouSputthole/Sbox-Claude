@@ -2,6 +2,19 @@
 
 All notable changes to the s&box Claude Bridge. Also online: [sboxskins.gg/claudebridge/changelog](https://sboxskins.gg/claudebridge/changelog).
 
+## [Unreleased]
+
+### Added
+- `install.ps1 -Lean` / `install.sh --lean`: installs only the verification toolsets
+  (screenshots, playtest, multiplayer harness, recording, checkpoints, inspection), about 107
+  tools instead of 243. The scene-building toolsets in `sbox-bridge-addon/lean-exclude.txt`
+  are left out; their handlers still install.
+
+### Changed
+- Every copy-paste install command now pins the exact release (`sbox-mcp-server@3.0.1`, not
+  `@3`). `scripts/audit-parity.mjs` fails CI if a user-facing doc or installer drifts from the
+  package version.
+
 ## [3.0.1] -- 2026-12-15
 
 Works on s&box 26.12 (tested on 26.12.15b). 26.12 removed the Library Manager and the library
